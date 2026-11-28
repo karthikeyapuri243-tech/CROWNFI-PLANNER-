@@ -6,3 +6,18 @@ export const habitStarts=(h:DatedHabit)=>h.startDate||habitAddedDate(h);
 export const habitArchived=(h:DatedHabit)=>!!h.archivePeriods?.some(p=>!p.to);
 export const habitActiveOn=(h:DatedHabit,date:string)=>(!habitStarts(h)||date>=habitStarts(h))&&(!h.endDate||date<=h.endDate)&&!(h.archivePeriods||[]).some(p=>date>=p.from&&(!p.to||date<p.to));
 export const timeIntervalsOverlap=(start:number,end:number,otherStart:number,otherEnd:number)=>start<end&&otherStart<otherEnd&&start<otherEnd&&end>otherStart;
+
+export type RepeatRule='none'|'daily'|'weekdays'|'weekly'|'weekends'|'custom';
+export function nextRepeatDate(value:string,repeat:RepeatRule,days:number[]=[]):string{
+  const d=new Date(value+'T12:00:00');
+  if(!Number.isFinite(d.getTime()))throw new Error('Invalid recurrence date');
+  if(repeat==='none')return value;
+  if(repeat==='daily')d.setDate(d.getDate()+1);
+  else if(repeat==='weekly')d.setDate(d.getDate()+7);
+  else{
+    const valid=repeat==='weekdays'?[1,2,3,4,5]:repeat==='weekends'?[0,6]:days.filter(x=>Number.isInteger(x)&&x>=0&&x<=6);
+    if(!valid.length)throw new Error('Choose at least one recurrence day');
+    do{d.setDate(d.getDate()+1);}while(!valid.includes(d.getDay()));
+  }
+  return localDateKey(d);
+}

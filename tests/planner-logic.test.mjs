@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {habitStarts,habitArchived,habitActiveOn,timeIntervalsOverlap} from '../src/lib/plannerLogic.ts';
+import {habitStarts,habitArchived,habitActiveOn,timeIntervalsOverlap,nextRepeatDate} from '../src/lib/plannerLogic.ts';
 const habit={createdAt:'2026-11-01T12:00:00',startDate:'2026-11-03',endDate:'2026-11-30'};
 test('start and end dates are inclusive',()=>{
   assert.equal(habitActiveOn(habit,'2026-11-02'),false);
@@ -33,4 +33,12 @@ test('overlap rejects intersecting blocks but permits touching boundaries',()=>{
   assert.equal(timeIntervalsOverlap(540,600,480,540),false);
   assert.equal(timeIntervalsOverlap(540,600,550,560),true);
   assert.equal(timeIntervalsOverlap(540,540,530,560),false);
+});
+
+test('recurrence handles weekdays, weekends and custom weekdays',()=>{
+  assert.equal(nextRepeatDate('2026-11-27','weekdays'),'2026-11-30');
+  assert.equal(nextRepeatDate('2026-11-29','weekends'),'2026-12-05');
+  assert.equal(nextRepeatDate('2026-11-28','custom',[1,3,5]),'2026-11-30');
+  assert.equal(nextRepeatDate('2026-12-31','daily'),'2027-01-01');
+  assert.throws(()=>nextRepeatDate('2026-11-28','custom',[]));
 });
