@@ -1949,3 +1949,20 @@ button,input,textarea,select{font-family:inherit}
 :root[data-kram-size="small"] .page-today .today-task-title{font-size:13px}
 @media(min-width:901px){.page-today .today-actions{max-width:430px}.page-today .glance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.page-today .glance-panel:last-child{grid-column:1/-1}}
 @media(max-width:640px){.page-today .today-actions{margin-bottom:16px}.page-today .today-actions button{font-size:13px}.page-today .glance-panel{padding:13px}.page-today .glance-tasks .glance-row{gap:2px}.page-today .today-section-link{font-size:12px}}
+
+
+/* Workspace search and keyboard-accessible planner controls */
+.global-search-trigger{flex-shrink:0}
+.global-search-sheet .global-search-field{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 9px;border:1px solid var(--line);border-radius:13px;background:var(--bg);color:var(--muted)}
+.global-search-sheet .global-search-field input{min-width:0;flex:1;font-size:16px;border:0;background:transparent;padding:12px 2px}
+.global-search-sheet .global-search-field:focus-within{outline:2px solid var(--green);outline-offset:2px}
+.global-search-sheet .global-search-status{margin:0;color:var(--muted);font-size:13px}
+.global-search-results{display:grid;gap:3px;max-height:min(48dvh,420px);overflow:auto}
+.global-search-results>button{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;min-height:56px;padding:10px 13px;border:0;background:var(--surface2);border-radius:12px;color:var(--text)}
+.global-search-results>button>span{display:grid;gap:5px;min-width:0;overflow-wrap:anywhere}
+.global-search-results>button small{font-size:12px;color:var(--muted)}
+.global-search-results>button>svg{flex-shrink:0}
+.global-search-results>button:hover{background:var(--green-soft)}
+.global-search-sheet .icon-button,.todo-list-row .todo-schedule-button,.task-action-menu>summary{min-height:48px;min-width:48px}
+.timetable-day{min-height:48px}
+@media(max-width:480px){.top-actions{gap:2px}.global-search-trigger{width:40px;height:44px}.global-search-sheet{gap:12px}}
