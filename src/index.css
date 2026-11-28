@@ -1926,3 +1926,26 @@ button,input,textarea,select{font-family:inherit}
 .dark .task-action-popover button:last-child{color:#f0a6a6}
 .habit-inactive-row .icon-button,.habit-kind-card .icon-button{min-width:40px;min-height:40px}
 @media(max-width:480px){.appearance-swatches{gap:7px}.appearance-swatches button{width:40px;height:40px}.appearance-segments button{font-size:11px}.habit-kind-card .habit-info{flex-basis:110px}}
+
+
+/* KRAM 2: actionable Today layout. Scoped to preserve other screens and themes. */
+.page-today .today-actions{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 20px}
+.page-today .today-actions button{min-height:48px;height:auto;padding:12px 17px;font-size:14px;flex:1 1 130px}
+.page-today .today-section-link{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:48px;padding:6px 8px;border:0;background:transparent;color:var(--text);font-size:13px;font-weight:600;border-radius:10px;white-space:normal;text-align:right}
+.page-today .today-section-link:hover,.page-today .today-row-action:hover{background:var(--surface2)}
+.page-today .today-row-action{display:grid;place-items:center;flex:0 0 48px;width:48px;min-height:48px;border:0;border-radius:11px;background:transparent;color:var(--muted)}
+.page-today .today-row-action[aria-pressed="true"]{color:var(--green)}
+.page-today .today-task-title{border:0;background:transparent;text-align:left;padding:10px 0;min-height:48px;white-space:normal;font-size:15px;line-height:1.4;color:var(--text)}
+.page-today .today-count{font-size:12px;color:var(--muted);font-weight:500;margin-left:4px}
+.page-today .glance-panel .section-heading{min-height:48px;margin-bottom:2px}
+.page-today .glance-panel.compact-empty-glance{display:block;padding:14px}
+.page-today .glance-empty{flex-wrap:wrap;gap:8px;font-size:13px;min-height:48px}
+.page-today .glance-empty .today-section-link{margin-left:auto}
+.page-today .glance-tasks .glance-row{gap:4px;padding:3px 0;min-height:56px}
+.page-today .date-switch .icon-button,.schedule-date-row .icon-button{min-width:48px;min-height:48px}
+.page-today .date-current{min-height:48px}
+.page-today .today-secondary{margin:0 0 18px;min-width:0}
+:root[data-kram-size="large"] .page-today .today-task-title{font-size:17px}
+:root[data-kram-size="small"] .page-today .today-task-title{font-size:13px}
+@media(min-width:901px){.page-today .today-actions{max-width:430px}.page-today .glance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.page-today .glance-panel:last-child{grid-column:1/-1}}
+@media(max-width:640px){.page-today .today-actions{margin-bottom:16px}.page-today .today-actions button{font-size:13px}.page-today .glance-panel{padding:13px}.page-today .glance-tasks .glance-row{gap:2px}.page-today .today-section-link{font-size:12px}}
