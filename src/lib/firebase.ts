@@ -1,9 +1,11 @@
 import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider } from 'firebase/auth';
-import { initializeFirestore } from 'firebase/firestore';
+import { getAuth, GoogleAuthProvider, connectAuthEmulator } from 'firebase/auth';
+import { initializeFirestore, connectFirestoreEmulator } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 
-const app = initializeApp(firebaseConfig);
+// Test-only emulator mode: impossible in a production build or a non-loopback browser.
+const emulatorMode=import.meta.env.DEV&&import.meta.env.VITE_KRAM_EMULATOR==='1'&&['localhost','127.0.0.1'].includes(window.location.hostname);
+const app = initializeApp(emulatorMode?{apiKey:'demo-key',authDomain:'localhost',projectId:'demo-kram',appId:'1:123:web:demo'}:firebaseConfig);
 const auth = getAuth(app);
 const googleProvider = new GoogleAuthProvider();
 
@@ -15,7 +17,8 @@ googleProvider.setCustomParameters({
 // Use standard Firestore with ignoreUndefinedProperties to prevent iframe/sandboxing locks and handle undefined fields gracefully
 const db = initializeFirestore(app, {
   ignoreUndefinedProperties: true
-}, (firebaseConfig as any).firestoreDatabaseId || '(default)');
+}, emulatorMode?'(default)':(firebaseConfig as any).firestoreDatabaseId || '(default)');
+if(emulatorMode){connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});connectFirestoreEmulator(db,'127.0.0.1',8080);}
 
 export { auth, db, googleProvider };
 export default app;
