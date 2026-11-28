@@ -21,3 +21,10 @@ export function nextRepeatDate(value:string,repeat:RepeatRule,days:number[]=[]):
   }
   return localDateKey(d);
 }
+
+
+// A quit-habit check-in is one daily outcome. Selecting it again clears it.
+export function nextQuitCheckin(previous:{completed?:boolean;slipped?:boolean}|undefined,kind:'clean'|'slip'){
+  const same=kind==='clean'?!!previous?.completed:!!previous?.slipped;
+  return {completed:kind==='clean'&&!same,slipped:kind==='slip'&&!same,skipped:false};
+}
