@@ -1,4 +1,4 @@
-import { collection, deleteDoc, doc, getDocs, onSnapshot, query, runTransaction, where, writeBatch, type WriteBatch } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDocs, getDocsFromServer, onSnapshot, query, runTransaction, where, writeBatch, type WriteBatch } from 'firebase/firestore';
 import { auth, db } from './firebase';
 const TASKS='plannerV2Tasks', HABITS='plannerV2Habits', CHECKINS='plannerV2Checkins', BLOCKS='plannerV2Blocks';
 // A distinct, once-per-day activity record in the existing owner-protected check-in collection.
@@ -114,5 +114,28 @@ export async function restoreDeletedPlannerRoutine(item:DeletedPlannerRoutine){
   // Restore the same ID. The owner-only Firestore rules continue to apply.
   const batch=writeBatch(db);
   batch.set(doc(db,item.kind==='habit'?HABITS:BLOCKS,item.id),item.data);
+  await batch.commit();
+}
+
+/** Read only the signed-in account's server data, not credentials or local lock information. */
+export async function exportPlannerData(userId:string){
+  if(!userId||auth.currentUser?.uid!==userId)throw new Error('Account changed');
+  const names=[TASKS,HABITS,CHECKINS,BLOCKS];
+  const snapshots=await Promise.all(names.map(name=>getDocsFromServer(query(collection(db,name),where('userId','==',userId)))));
+  if(auth.currentUser?.uid!==userId)throw new Error('Account changed');
+  return {format:'kram-planner-backup',version:1,exportedAt:new Date().toISOString(),collections:Object.fromEntries(names.map((name,i)=>[name,snapshots[i].docs.map(d=>({...d.data(),id:d.id}))]))};
+}
+/** Copy scheduled tasks in one batch. Caller validates the destination against the loaded planner. */
+export async function copyPlannerTasks(userId:string,payloads:any[]){
+  if(auth.currentUser?.uid!==userId||!payloads.length||payloads.length>100)throw new Error('Invalid copy request');
+  const batch=writeBatch(db);
+  for(const payload of payloads)batch.set(doc(collection(db,TASKS)),{...payload,userId,createdAt:new Date().toISOString()});
+  await batch.commit();
+}
+/** Non-destructive bulk pinning; selection is scoped to personal tasks. */
+export async function pinPlannerTasks(userId:string,ids:string[],pinned:boolean){
+  if(auth.currentUser?.uid!==userId||!ids.length||ids.length>100)throw new Error('Invalid selection');
+  const batch=writeBatch(db);
+  for(const id of [...new Set(ids)])batch.update(doc(db,TASKS,id),{pinned,updatedAt:new Date().toISOString()});
   await batch.commit();
 }
