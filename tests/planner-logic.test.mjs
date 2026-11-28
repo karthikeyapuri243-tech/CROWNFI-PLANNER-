@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {habitStarts,habitArchived,habitActiveOn,timeIntervalsOverlap} from '../src/lib/plannerLogic.ts';
+import {habitStarts,habitArchived,habitActiveOn,timeIntervalsOverlap,nextQuitCheckin} from '../src/lib/plannerLogic.ts';
 const habit={createdAt:'2026-11-01T12:00:00',startDate:'2026-11-03',endDate:'2026-11-30'};
 test('start and end dates are inclusive',()=>{
   assert.equal(habitActiveOn(habit,'2026-11-02'),false);
@@ -33,4 +33,14 @@ test('overlap rejects intersecting blocks but permits touching boundaries',()=>{
   assert.equal(timeIntervalsOverlap(540,600,480,540),false);
   assert.equal(timeIntervalsOverlap(540,600,550,560),true);
   assert.equal(timeIntervalsOverlap(540,540,530,560),false);
+});
+
+test('quit habit clean and slip outcomes are exclusive and reversible',()=>{
+  const clean=nextQuitCheckin(undefined,'clean');
+  assert.deepEqual(clean,{completed:true,slipped:false,skipped:false});
+  const slip=nextQuitCheckin(clean,'slip');
+  assert.deepEqual(slip,{completed:false,slipped:true,skipped:false});
+  assert.deepEqual(nextQuitCheckin(slip,'slip'),{completed:false,slipped:false,skipped:false});
+  assert.deepEqual(nextQuitCheckin(slip,'clean'),clean);
+  assert.deepEqual(nextQuitCheckin(clean,'clean'),{completed:false,slipped:false,skipped:false});
 });
