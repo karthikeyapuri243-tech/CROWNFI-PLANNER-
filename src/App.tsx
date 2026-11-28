@@ -475,7 +475,7 @@ export default function App() {
         const permission=await LocalNotifications.checkPermissions();
         if(permission.display!=='granted'){setSmartMessage('Allow notifications in Android settings, then try again.');return;}
         const exact=await LocalNotifications.checkExactNotificationSetting();if(exact.exact_alarm!=='granted'){setSmartMessage('Allow Alarms & reminders for KRAM, then retry.');return;}
-        await LocalNotifications.createChannel({id:'kram-reminders',name:'KRAM reminders',description:'Task and habit reminders',importance:5,sound:'default',vibrationPattern:[180,90,180]});
+        await LocalNotifications.createChannel({id:'kram-reminders',name:'KRAM reminders',description:'Task and habit reminders',importance:5,sound:'default',vibration:false});
         await LocalNotifications.schedule({notifications:[{id:notificationId('test-'+Date.now()),title:'KRAM test reminder',body:'Notifications are working on this device.',schedule:{at:new Date(Date.now()+5000),allowWhileIdle:true},channelId:'kram-reminders',sound:'default'}]});
       }else{
         if(!('Notification' in window)||Notification.permission!=='granted'){setSmartMessage('Allow browser notifications first.');return;}
@@ -555,7 +555,7 @@ export default function App() {
         const exact=await LocalNotifications.checkExactNotificationSetting();
         if(cancelled||activeAccountRef.current!==uid)return;
         if(exact.exact_alarm!=='granted'){setReminderSyncError('Allow KRAM under Android Settings → Alarms & reminders, then reopen KRAM.');setReminderStatus('');return;}
-        await LocalNotifications.createChannel({id:'kram-reminders',name:'KRAM reminders',description:'Task and habit reminders',importance:5,sound:'default',vibrationPattern:[180,90,180]});
+        await LocalNotifications.createChannel({id:'kram-reminders',name:'KRAM reminders',description:'Task and habit reminders',importance:5,sound:'default',vibration:false});
         const now=new Date();
         const upcoming:Array<{id:number;title:string;body:string;schedule:{at:Date;allowWhileIdle:boolean};channelId:string;sound:string}>=[];
         const add=(key:string,title:string,body:string,at:Date)=>{if(at>now)upcoming.push({id:notificationId(key),title,body,schedule:{at,allowWhileIdle:true},channelId:'kram-reminders',sound:'default'});};
@@ -825,7 +825,7 @@ export default function App() {
   const openHabitForm=(template?:{name:string;emoji:string;target?:string;unit?:string})=>{setEditingHabit(null);setHabitName(template?.name||'');setHabitStartDate(todayKey());setHabitEndDate('');setHabitHasEnd(false);setHabitEmoji(template?.emoji||'✦');setHabitGoalType('build');const quantity=!!template?.target&&quantityHabitUnits.includes(template?.unit||'');setHabitTrackingType(quantity?'measurable':'check');setHabitTarget(quantity?template?.target||'':'');setHabitUnit(quantity?template?.unit||'litres':'litres');setHabitReminderTime('');setHabitReminderMinutesBefore(10);setHabitAllowedSkips(1);setHabitError('');setHabitOpen(true);};
   const openEditHabit=(h:Habit)=>{setEditingHabit(h);setHabitName(h.name);setHabitEmoji(h.emoji||'✦');setHabitGoalType(h.goalType==='quit'?'quit':'build');setHabitStartDate(habitStarts(h)||todayKey());setHabitHasEnd(!!h.endDate);setHabitEndDate(h.endDate||'');setHabitTrackingType(isQuantityHabit(h)?'measurable':'check');setHabitTarget(isQuantityHabit(h)?String(h.targetValue||''):'');setHabitUnit(isQuantityHabit(h)?h.unit||'litres':'litres');setHabitReminderTime(h.reminderTime||'');setHabitReminderMinutesBefore(h.reminderMinutesBefore??10);setHabitAllowedSkips(h.allowedSkipsPerWeek??1);setHabitError('');setHabitOpen(true);};
   const toggleHabitArchive=async(h:Habit)=>{if(!user||h.userId!==user.uid||habitArchiveBusy.current.has(h.id))return;habitArchiveBusy.current.add(h.id);try{const day=todayKey();const periods=h.archivePeriods||[];const restoring=habitArchived(h);const archivePeriods=restoring?periods.map(p=>p.to?p:{...p,to:day}):[...periods,{from:day,to:null}];await updatePlannerHabit(h.id,{archivePeriods});showMomentumToast(restoring?'Habit restored':'Habit archived · history kept');}catch(error){console.error(error);setHabitError('Could not update this habit.');}finally{habitArchiveBusy.current.delete(h.id);}};
-  const addHabit = async (e:React.FormEvent) => {
+  const addHabit = async (e:FormEvent) => {
     e.preventDefault();
     if(!user||!habitName.trim()||habitSavingRef.current)return;
     if(!habitStartDate||(habitHasEnd&&(!habitEndDate||habitEndDate<habitStartDate))){setHabitError('Choose a valid start and end date.');return;}
