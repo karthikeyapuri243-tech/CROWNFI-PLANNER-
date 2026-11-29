@@ -15,15 +15,16 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 
 // Release notes belong to this revision only. Replace this list (never append old releases)
 // whenever KRAM_UPDATE_REVISION changes.
-const KRAM_UPDATE_REVISION = '2026-11-28.16';
+const KRAM_UPDATE_REVISION = '2026-11-29.20';
 type Appearance={theme:'light'|'dark'|'system';accent:'default'|'violet'|'blue'|'amber'|'rose'|'teal';size:'small'|'standard'|'large';font:'system'|'rounded'|'readable';contrast:boolean;motion:boolean};
 const appearanceDefaults:Appearance={theme:'light',accent:'default',size:'standard',font:'system',contrast:false,motion:false};
 const readAppearance=():Appearance=>{try{const a=JSON.parse(localStorage.getItem('KRAM-appearance')||'null');if(!a)return {...appearanceDefaults,theme:localStorage.getItem('KRAM-theme')==='dark'?'dark':'light'};return {theme:['light','dark','system'].includes(a.theme)?a.theme:'light',accent:['default','violet','blue','amber','rose','teal'].includes(a.accent)?a.accent:'default',size:['small','standard','large'].includes(a.size)?a.size:'standard',font:['system','rounded','readable'].includes(a.font)?a.font:'system',contrast:a.contrast===true,motion:a.motion===true};}catch{return {...appearanceDefaults};}};
 const appearanceAccents=[{id:'default',name:'Charcoal',swatch:'#333136'},{id:'violet',name:'Violet',swatch:'#66518e'},{id:'blue',name:'Blue',swatch:'#315f99'},{id:'amber',name:'Amber',swatch:'#8a542e'},{id:'rose',name:'Rose',swatch:'#9a4768'},{id:'teal',name:'Teal',swatch:'#346e67'}] as const;
 const KRAM_UPDATE_NOTES = [
-  'Edit and archive habits without deleting check-in history; duplicate to-dos and ideas from the action menu.',
-  'System theme, accent colours, font and text-size preferences, high contrast, and reduced motion.',
-  'Personal task colours, categories, checklists, pinning, workspace search, calendar views and data export.'
+  'New warm light and graphite dark design, clearer navigation and larger controls.',
+  'Complete and edit tasks from Today; use workspace search with Ctrl or Command + K.',
+  'Separate build and quit habit check-ins, slip-day history and easier date navigation.',
+  'Internship priority queue, direct editing and dedicated deadline creation.'
 ];
 type ListKind = 'todo'|'someday';
 type TaskColour='default'|'violet'|'blue'|'amber'|'rose'|'teal';
@@ -368,7 +369,7 @@ export default function App() {
   const [updateMessage,setUpdateMessage] = useState('');
   const [notificationsEnabled,setNotificationsEnabled] = useState(()=>localStorage.getItem('KRAM-notifications')==='on');
   const [soundEnabled,setSoundEnabled] = useState(()=>localStorage.getItem('KRAM-sound')!=='off');
-  const [vibrationEnabled,setVibrationEnabled] = useState(()=>localStorage.getItem('KRAM-vibration')!=='off');
+  const [vibrationEnabled,setVibrationEnabled] = useState(()=>localStorage.getItem('KRAM-vibration')==='on');
   const [taskError,setTaskError] = useState('');
   const [savingTask,setSavingTask] = useState(false);
   const [quickTaskTitle,setQuickTaskTitle] = useState('');
@@ -437,6 +438,32 @@ export default function App() {
     document.addEventListener('keydown',key);
     return()=>{cancelAnimationFrame(frame);document.removeEventListener('keydown',key);if(previous?.isConnected&&!previous.closest('.modal-card,.block-lock-screen'))previous.focus({preventScroll:true});};
   },[modalVisible,copyDayOpen,exportOpen,workspaceSearchOpen,alertsOpen,taskOpen,habitOpen,blockOpen,internshipFormOpen,!!deleteTarget,whatsNewOpen,blockLockSetup,blockLockDisable,isLocked,user?.uid,authLoading]);
+
+  // Handle Android back without bypassing the block lock or interrupting an active save.
+  useEffect(()=>{
+    if(!user||!Capacitor.isNativePlatform())return;
+    let disposed=false;
+    let listener:{remove:()=>Promise<void>}|undefined;
+    void CapacitorApp.addListener('backButton',()=>{
+      if(isLocked||blockLockSetup||blockLockDisable){void CapacitorApp.minimizeApp();return;}
+      const dialogs=Array.from(document.querySelectorAll<HTMLElement>('.modal-card[aria-modal="true"]')).filter(el=>el.getClientRects().length>0);
+      const panel=dialogs[dialogs.length-1];
+      if(panel){
+        const close=panel.querySelector<HTMLButtonElement>('button[aria-label^="Close"]')||Array.from(panel.querySelectorAll<HTMLButtonElement>('button')).find(b=>b.textContent?.trim()==='Cancel');
+        if(close&&!close.disabled)close.click();
+        return;
+      }
+      const menu=Array.from(document.querySelectorAll<HTMLDetailsElement>('details.workspace-picker[open],details.task-action-menu[open]')).pop();
+      if(menu){menu.open=false;menu.querySelector('summary')?.focus();return;}
+      if(mobileMenu){setMobileMenu(false);return;}
+      if(placePicker){setPlacePicker(null);return;}
+      if(bulkMode){setBulkMode(false);setSelectedTaskIds([]);return;}
+      const home=workspaceMode==='internship'?'internship':'today';
+      if(tab!==home){setTab(home);return;}
+      void CapacitorApp.minimizeApp();
+    }).then(handle=>{if(disposed)void handle.remove();else listener=handle;}).catch(error=>console.warn('KRAM Android back listener unavailable',error));
+    return()=>{disposed=true;void listener?.remove();};
+  },[user?.uid,isLocked,blockLockSetup,blockLockDisable,mobileMenu,placePicker,bulkMode,workspaceMode,tab]);
 
   useEffect(() => onAuthStateChanged(auth, u => {const uid=u?.uid||null;if(activeAccountRef.current!==uid){activeAccountRef.current=uid;setDeletionNotice(null);setDeleteTarget(null);setMomentumToast('');setTasks([]);setInternshipTasks([]);setHabits([]);setBlocks([]);setCheckins([]);setTasksLoaded(false);setHabitsLoaded(false);setSyncError('');setSecondarySync({habits:'loading',checkins:'loading',blocks:'loading',work:'loading'});setInternshipError('');setWorkspaceMode('personal');setTab('today');setSelectedDate(todayKey());setTaskOpen(false);setWorkspaceSearchOpen(false);setWorkspaceSearchText('');setPlacePicker(null);setCopyDayOpen(false);setExportOpen(false);setBackupText('');setBulkMode(false);setSelectedTaskIds([]);setHabitOpen(false);setEditingHabit(null);setTaskFiltersOpen(false);setWorkFiltersOpen(false);setCompletedExpanded(false);setTaskQuery('');setPriorityFilter('All');setInternshipSearch('');setInternshipFilter('Open');setBlockOpen(false);setInternshipFormOpen(false);}const prefs=u?readPersonalPreferences(u.uid):{...defaultPersonalPreferences};setPersonalPrefs(prefs);setPersonalNameDraft(prefs.name);setPersonalPrefsError('');setUser(u);setAuthLoading(false); }),[]);
   const savePersonalPreferences=(patch:Partial<PersonalPreferences>)=>{
