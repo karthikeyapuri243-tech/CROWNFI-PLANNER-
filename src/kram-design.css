@@ -640,3 +640,28 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
  .app-shell .floating-dock .bottom-item>span:not(.dock-selection){font-size:clamp(10px,2.9vw,12px);font-weight:500;line-height:1.15;white-space:nowrap}
  .app-shell .page-progress,.app-shell .page-settings,.app-shell .page-more{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 20px)}
 }
+
+
+/* Mobile cleanup: concise metadata and consistent controls. */
+.app-shell .habit-suggestions{width:100%;margin-top:8px;text-align:left}
+.app-shell .habit-suggestions>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;padding:8px 12px;color:var(--muted);font-size:13px}
+.app-shell .habit-suggestions>summary::after{content:'+';font-size:20px}
+.app-shell .habit-suggestions[open]>summary::after{content:'−'}
+.app-shell .habit-suggestions .habit-template-grid{margin-top:4px}
+.app-shell .habit-suggestions .habit-template-grid button{min-height:44px;padding:8px}
+.app-shell .planner-header-menu{margin-left:auto;position:relative;z-index:12}
+.app-shell .planner-header-menu .task-action-popover{min-width:180px}
+.app-shell .task-main small:empty{display:none}
+.app-shell .task-main small{font-size:12px;line-height:1.35}
+.app-shell .todo-list-row .direct-add-today{width:44px;min-width:44px;height:44px;min-height:44px;background:transparent;border-color:transparent;border-radius:10px;box-shadow:none}
+@media(max-width:900px){
+ .app-shell .page-heading h1{font-size:26px;line-height:1.2}
+ .app-shell .page-heading{margin-bottom:12px;align-items:center}
+ .app-shell .planner-view-options{margin-block:6px;gap:6px}
+ .app-shell .planner-view-options .appearance-segments{width:100%}
+ .app-shell .planner-action-strip{gap:8px;margin-block:8px}
+ .app-shell .planner-action-strip button{min-height:44px;padding:8px 10px}
+ .app-shell .schedule-date-row{margin-block:6px}
+ .app-shell .floating-dock .bottom-item>span:not(.dock-selection){font-size:clamp(10px,2.9vw,12px);line-height:1.2}
+ .app-shell .floating-dock .bottom-item>svg{width:21px;height:21px}
+}
