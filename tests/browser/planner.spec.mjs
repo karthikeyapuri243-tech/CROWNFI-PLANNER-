@@ -35,7 +35,7 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
  await expect(page.locator('.page-today')).toBeVisible();
  const wisdom=page.locator('.page-today > .gita-compact');
  await expect(wisdom).toBeVisible();
- expect(await wisdom.evaluate(el=>el.nextElementSibling?.classList.contains('glance-grid'))).toBe(true);
+ expect(await wisdom.evaluate(el=>el.nextElementSibling?.classList.contains('today-progress-card'))).toBe(true);
  await wisdom.getByRole('button').click();
  await expect(wisdom.getByRole('button')).toHaveAttribute('aria-expanded','true');
  await wisdom.getByRole('button').click();
@@ -58,8 +58,7 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
  await page.locator('.skip-to-content').focus();
  await page.keyboard.press('Enter');
  await expect(page.locator('#main-content')).toBeFocused();
- await nav('More').click();
- await page.locator('.more-links').getByRole('button',{name:'To-do',exact:true}).click();
+ await nav('To-do').click();
  await page.getByRole('button',{name:'Quick add task',exact:true}).click();
  const quick=page.getByRole('dialog',{name:'Quick add task'});
  await quick.getByRole('textbox',{name:'Task name and optional time'}).fill('QA task');
