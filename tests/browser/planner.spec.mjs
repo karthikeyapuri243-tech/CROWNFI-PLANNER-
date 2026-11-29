@@ -49,6 +49,20 @@ test('signed-in task and habit management on desktop and mobile',async({page})=>
  await expect(page.locator('.calendar-day')).not.toHaveCount(0);
  await page.getByRole('group',{name:'Planner view'}).getByRole('button',{name:'Day'}).click();
  if(await page.locator('.planner-action-strip').getByRole('button',{name:/Unscheduled/}).isVisible()){await page.locator('.planner-action-strip').getByRole('button',{name:/Unscheduled/}).click();await expect(page.getByRole('dialog',{name:'Unscheduled tasks'})).toBeVisible();await page.getByRole('button',{name:'Close unscheduled tasks'}).click();}
+ if(await page.locator('.floating-add').isVisible()){
+   // Phone quick entry must not take the user away from the planner.
+   await page.locator('.floating-add').click();
+   const sheet=page.getByRole('dialog',{name:'Quick add task'});
+   await expect(sheet).toBeVisible();
+   await expect(page.locator('.page-schedule')).toBeVisible();
+   await sheet.getByRole('textbox',{name:'Task name and optional time'}).fill('QA mobile entry');
+   await sheet.getByRole('button',{name:'Add task',exact:true}).click();
+   await expect(sheet).toBeHidden();
+   await expect(page.locator('.page-schedule')).toBeVisible();
+   await page.locator('.planner-action-strip').getByRole('button',{name:/Unscheduled/}).click();
+   await expect(page.getByRole('dialog',{name:'Unscheduled tasks'}).getByText('QA mobile entry',{exact:true})).toBeVisible();
+   await page.getByRole('button',{name:'Close unscheduled tasks'}).click();
+ }
  await nav('Today').click();
  await expect(page.locator('.today-actions').getByRole('button',{name:'Add task',exact:true})).toBeVisible();
  const quickToday=page.locator('.today-quick-add');
