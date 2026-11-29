@@ -1,4 +1,4 @@
-import { collection, deleteDoc, doc, getDocs, getDocsFromServer, onSnapshot, query, runTransaction, where, writeBatch, type WriteBatch } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDocs, getDocsFromServer, onSnapshot, query, runTransaction, where, writeBatch, type WriteBatch, type DocumentReference } from 'firebase/firestore';
 import { auth, db } from './firebase';
 const TASKS='plannerV2Tasks', HABITS='plannerV2Habits', CHECKINS='plannerV2Checkins', BLOCKS='plannerV2Blocks';
 // A distinct, once-per-day activity record in the existing owner-protected check-in collection.
@@ -8,24 +8,48 @@ const savedEntryDays=new Set<string>();
 function entryDate(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 // Commit the first activity record and its planner change together. Concurrent devices
 // use the same per-account/per-day document ID, so they cannot double-count a day.
-async function withDailyEntry(userId:string|undefined,write:(batch:WriteBatch)=>void,earnEntry=false){
+// Return after server acknowledgment, or after Firestore confirms the exact write is
+// in its local pending-write queue while offline. Do not label local data as synced.
+async function commitWithLocalQueue(batch:WriteBatch,userId:string|undefined,ref?:DocumentReference,stamp?:{field:string;value:string}){
+ if(!ref||!stamp){await batch.commit();return;}
+ let localAccepted=false;
+ let settled=false;
+ let timer:ReturnType<typeof setTimeout>|undefined;
+ let stop:()=>void=()=>{};
+ return new Promise<void>((resolve,reject)=>{
+   const cleanup=()=>{stop();window.removeEventListener('offline',checkLocal);if(timer)clearTimeout(timer);};
+   const finish=()=>{if(settled)return;settled=true;cleanup();resolve();};
+   function checkLocal(){if(localAccepted&&(!navigator.onLine||timer===undefined))finish();}
+   // A slow connection may have accepted locally but not acknowledged yet.
+   timer=setTimeout(()=>{timer=undefined;checkLocal();},3500);
+   stop=onSnapshot(ref,{includeMetadataChanges:true},snap=>{
+     if(snap.exists()&&snap.metadata.hasPendingWrites&&snap.data()[stamp.field]===stamp.value){localAccepted=true;checkLocal();}
+   },()=>{/* The commit promise reports the actual write error. */});
+   window.addEventListener('offline',checkLocal);
+   batch.commit().then(finish,error=>{
+     if(settled){window.dispatchEvent(new CustomEvent('kram-write-rejected',{detail:{userId}}));console.error('KRAM queued write rejected',error);}
+     else{settled=true;cleanup();reject(error);}
+   });
+ });
+}
+async function withDailyEntry(userId:string|undefined,write:(batch:WriteBatch)=>void,earnEntry=false,ref?:DocumentReference,stamp?:{field:string;value:string}){
   const batch=writeBatch(db);
   write(batch);
   const date=entryDate();
   const id=earnEntry&&userId&&auth.currentUser?.uid===userId?userId+'_'+DAILY_ENTRY_ID+'_'+date:'';
   if(id&&!savedEntryDays.has(id))batch.set(doc(db,CHECKINS,id),{userId,habitId:DAILY_ENTRY_ID,date,completed:false,recordType:'daily-entry',verifiedActivity:true},{merge:true});
-  await batch.commit();
-  if(id)savedEntryDays.add(id);
+  await commitWithLocalQueue(batch,userId,ref,stamp);
+  if(id&&navigator.onLine)savedEntryDays.add(id);
 }
 async function createWithEntry(name:string,userId:string,data:any){
   const ref=doc(collection(db,name));
-  await withDailyEntry(userId,batch=>batch.set(ref,data),true);
+  await withDailyEntry(userId,batch=>batch.set(ref,data),true,ref,{field:'createdAt',value:data.createdAt});
   return ref;
 }
 
-export function subscribePlannerTasks(userId:string,cb:(items:any[])=>void,onError?:(error:Error)=>void){return onSnapshot(query(collection(db,TASKS),where('userId','==',userId)),s=>cb(s.docs.filter(d=>d.data().workspace!=='internship').map(d=>({id:d.id,...d.data()})).sort((a:any,b:any)=>(a.dueDate||'').localeCompare(b.dueDate||''))),e=>{console.error('KRAM task sync failed:',e);onError?.(e);});}
+export function subscribePlannerTasks(userId:string,cb:(items:any[])=>void,onError?:(error:Error)=>void,onPending?:(pending:boolean)=>void){return onSnapshot(query(collection(db,TASKS),where('userId','==',userId)),{includeMetadataChanges:true},s=>{onPending?.(s.metadata.hasPendingWrites);cb(s.docs.filter(d=>d.data().workspace!=='internship').map(d=>({id:d.id,...d.data()})).sort((a:any,b:any)=>(a.dueDate||'').localeCompare(b.dueDate||'')));},e=>{console.error('KRAM task sync failed:',e);onError?.(e);});}
 export async function createPlannerTask(userId:string,payload:any){return createWithEntry(TASKS,userId,{...payload,userId,createdAt:new Date().toISOString()});}
-export async function updatePlannerTask(id:string,payload:any,earnEntry=false){return withDailyEntry(auth.currentUser?.uid,batch=>batch.update(doc(db,TASKS,id),{...payload,updatedAt:new Date().toISOString()}),earnEntry);}
+export async function updatePlannerTask(id:string,payload:any,earnEntry=false){const ref=doc(db,TASKS,id),updatedAt=new Date().toISOString();return withDailyEntry(auth.currentUser?.uid,batch=>batch.update(ref,{...payload,updatedAt}),earnEntry,ref,{field:'updatedAt',value:updatedAt});}
 export async function createRecurringPlannerOccurrence(originalId:string,userId:string,nextDate:string,payload:any){
   const originalRef=doc(db,TASKS,originalId);
   const occurrenceRef=doc(db,TASKS,`${originalId}_${nextDate}`);
@@ -54,21 +78,21 @@ export async function deletePlannerTaskSeries(userId:string,rootId:string){
   }
   return matches.length;
 }
-export function subscribePlannerHabits(userId:string,cb:(items:any[])=>void,onError?:(error:Error)=>void){return onSnapshot(query(collection(db,HABITS),where('userId','==',userId)),s=>cb(s.docs.map(d=>({id:d.id,...d.data()}))),e=>{console.error(e);onError?.(e);});}
+export function subscribePlannerHabits(userId:string,cb:(items:any[])=>void,onError?:(error:Error)=>void,onPending?:(pending:boolean)=>void){return onSnapshot(query(collection(db,HABITS),where('userId','==',userId)),{includeMetadataChanges:true},s=>{onPending?.(s.metadata.hasPendingWrites);cb(s.docs.map(d=>({id:d.id,...d.data()})));},e=>{console.error(e);onError?.(e);});}
 export async function createPlannerHabit(userId:string,name:string,settings:any={}){return createWithEntry(HABITS,userId,{userId,name,emoji:settings.emoji||'✦',goalType:settings.goalType==='quit'?'quit':'build',trackingType:settings.trackingType||'check',targetValue:settings.targetValue||0,unit:settings.unit||'',reminderTime:settings.reminderTime||null,reminderMinutesBefore:settings.reminderMinutesBefore??10,allowedSkipsPerWeek:Math.max(0,Math.min(7,Number(settings.allowedSkipsPerWeek??1))),startDate:settings.startDate||null,endDate:settings.endDate||null,createdAt:new Date().toISOString()});}
-export async function updatePlannerHabit(id:string,payload:any,earnEntry=false){return withDailyEntry(auth.currentUser?.uid,batch=>batch.update(doc(db,HABITS,id),{...payload,updatedAt:new Date().toISOString()}),earnEntry);}
+export async function updatePlannerHabit(id:string,payload:any,earnEntry=false){const ref=doc(db,HABITS,id),updatedAt=new Date().toISOString();return withDailyEntry(auth.currentUser?.uid,batch=>batch.update(ref,{...payload,updatedAt}),earnEntry,ref,{field:'updatedAt',value:updatedAt});}
 export async function deletePlannerHabit(id:string){return deleteDoc(doc(db,HABITS,id));}
-export function subscribePlannerCheckins(userId:string,cb:(items:any[])=>void,onEntryDays?:(days:string[])=>void,onError?:(error:Error)=>void){return onSnapshot(query(collection(db,CHECKINS),where('userId','==',userId)),s=>{const entries=s.docs.filter(d=>d.data().habitId===DAILY_ENTRY_ID&&d.data().verifiedActivity===true);cb(s.docs.filter(d=>d.data().habitId!==DAILY_ENTRY_ID).map(d=>({id:d.id,...d.data()})));onEntryDays?.(entries.map(d=>String(d.data().date)).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)));if(!s.metadata.fromCache)entries.filter(d=>!d.metadata.hasPendingWrites).forEach(d=>savedEntryDays.add(d.id));},e=>{console.error(e);onError?.(e);});}
-export async function setPlannerHabitCheckin(userId:string,habitId:string,date:string,completed:boolean,value?:number,extra:Record<string,any>={},recordQuantity=false){const id=userId+'_'+habitId+'_'+date;return withDailyEntry(userId,batch=>batch.set(doc(db,CHECKINS,id),{userId,habitId,date,completed,...(value!==undefined?{value}:{}),...extra,updatedAt:new Date().toISOString()},{merge:true}),!extra.skipped&&(completed||(typeof value==='number'&&value>0&&recordQuantity)));}
+export function subscribePlannerCheckins(userId:string,cb:(items:any[])=>void,onEntryDays?:(days:string[])=>void,onError?:(error:Error)=>void,onPending?:(pending:boolean)=>void){return onSnapshot(query(collection(db,CHECKINS),where('userId','==',userId)),{includeMetadataChanges:true},s=>{onPending?.(s.metadata.hasPendingWrites);const entries=s.docs.filter(d=>d.data().habitId===DAILY_ENTRY_ID&&d.data().verifiedActivity===true);cb(s.docs.filter(d=>d.data().habitId!==DAILY_ENTRY_ID).map(d=>({id:d.id,...d.data()})));onEntryDays?.(entries.map(d=>String(d.data().date)).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)));if(!s.metadata.fromCache)entries.filter(d=>!d.metadata.hasPendingWrites).forEach(d=>savedEntryDays.add(d.id));},e=>{console.error(e);onError?.(e);});}
+export async function setPlannerHabitCheckin(userId:string,habitId:string,date:string,completed:boolean,value?:number,extra:Record<string,any>={},recordQuantity=false){const id=userId+'_'+habitId+'_'+date,ref=doc(db,CHECKINS,id),updatedAt=new Date().toISOString();return withDailyEntry(userId,batch=>batch.set(ref,{userId,habitId,date,completed,...(value!==undefined?{value}:{}),...extra,updatedAt},{merge:true}),!extra.skipped&&(completed||(typeof value==='number'&&value>0&&recordQuantity)),ref,{field:'updatedAt',value:updatedAt});}
 
-export function subscribePlannerBlocks(userId:string,cb:(items:any[])=>void,onError?:(error:Error)=>void){return onSnapshot(query(collection(db,BLOCKS),where('userId','==',userId)),s=>cb(s.docs.map(d=>({id:d.id,...d.data()}))),e=>{console.error(e);onError?.(e);});}
+export function subscribePlannerBlocks(userId:string,cb:(items:any[])=>void,onError?:(error:Error)=>void,onPending?:(pending:boolean)=>void){return onSnapshot(query(collection(db,BLOCKS),where('userId','==',userId)),{includeMetadataChanges:true},s=>{onPending?.(s.metadata.hasPendingWrites);cb(s.docs.map(d=>({id:d.id,...d.data()})));},e=>{console.error(e);onError?.(e);});}
 export async function createPlannerBlock(userId:string,payload:any){return createWithEntry(BLOCKS,userId,{...payload,userId,createdAt:new Date().toISOString()});}
-export async function updatePlannerBlock(id:string,payload:any,earnEntry=false){return withDailyEntry(auth.currentUser?.uid,batch=>batch.update(doc(db,BLOCKS,id),{...payload,updatedAt:new Date().toISOString()}),earnEntry);}
+export async function updatePlannerBlock(id:string,payload:any,earnEntry=false){const ref=doc(db,BLOCKS,id),updatedAt=new Date().toISOString();return withDailyEntry(auth.currentUser?.uid,batch=>batch.update(ref,{...payload,updatedAt}),earnEntry,ref,{field:'updatedAt',value:updatedAt});}
 export async function deletePlannerBlock(id:string){return deleteDoc(doc(db,BLOCKS,id));}
 
-export function subscribeInternshipTasks(userId:string,cb:(items:any[])=>void,onError?:(error:Error)=>void){return onSnapshot(query(collection(db,TASKS),where('userId','==',userId)),s=>cb(s.docs.filter(d=>d.data().workspace==='internship').map(d=>({id:d.id,...d.data()}))),e=>{console.error('KRAM internship sync failed:',e);onError?.(e);});}
+export function subscribeInternshipTasks(userId:string,cb:(items:any[])=>void,onError?:(error:Error)=>void,onPending?:(pending:boolean)=>void){return onSnapshot(query(collection(db,TASKS),where('userId','==',userId)),{includeMetadataChanges:true},s=>{onPending?.(s.metadata.hasPendingWrites);cb(s.docs.filter(d=>d.data().workspace==='internship').map(d=>({id:d.id,...d.data()})));},e=>{console.error('KRAM internship sync failed:',e);onError?.(e);});}
 export async function createInternshipTask(userId:string,payload:any){return createWithEntry(TASKS,userId,{...payload,workspace:'internship',userId,createdAt:new Date().toISOString()});}
-export async function updateInternshipTask(id:string,payload:any,earnEntry=false){return withDailyEntry(auth.currentUser?.uid,batch=>batch.update(doc(db,TASKS,id),{...payload,updatedAt:new Date().toISOString()}),earnEntry);}
+export async function updateInternshipTask(id:string,payload:any,earnEntry=false){const ref=doc(db,TASKS,id),updatedAt=new Date().toISOString();return withDailyEntry(auth.currentUser?.uid,batch=>batch.update(ref,{...payload,updatedAt}),earnEntry,ref,{field:'updatedAt',value:updatedAt});}
 export async function deleteInternshipTask(id:string){return deleteDoc(doc(db,TASKS,id));}
 
 export type DeletedPlannerTask = { userId:string; restoreId:string; data:Record<string,any> };
