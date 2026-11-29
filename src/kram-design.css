@@ -518,9 +518,6 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
 
 /* Targeted alignment fixes; retain the current palette and structure. */
 .app-shell .topbar{gap:6px}
-.app-shell .header-workspace-switch{display:flex;align-items:center;gap:2px;padding:2px;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-inline:auto;min-width:0}
-.app-shell .header-workspace-switch button{min-height:44px;white-space:nowrap;padding:0 10px;font-size:12px;font-weight:600;border:0;border-radius:9px;background:transparent;color:var(--text)}
-.app-shell .header-workspace-switch button[aria-pressed=true]{background:var(--forest);color:var(--surface)}
 .app-shell .page-today .glance-panel{padding:0 0 8px}
 .app-shell .page-today .glance-grid{gap:12px}
 .app-shell .page-today .glance-panel .section-heading{background:var(--surface2);border-radius:9px;padding:0 10px;border-bottom:0;min-height:48px}
@@ -547,7 +544,6 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
  .app-shell .topbar{padding-inline:12px}
  .app-shell .topbar .mobile-brand{flex:0 0 auto}
  .app-shell .topbar .top-actions{margin-left:0;gap:2px}
- .app-shell .header-workspace-switch button{padding-inline:7px;font-size:11px}
  .app-shell .page-schedule .page-heading,.app-shell .page-habits .page-heading{align-items:center;gap:8px;margin-bottom:10px}
  .app-shell .page-schedule .planner-view-options{gap:6px}
  .app-shell .page-schedule .planner-view-options>.appearance-segments{flex:1;min-width:0}
@@ -569,6 +565,12 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
  .app-shell .page-habits .habit-kind-card .habit-check{justify-self:center}
  .app-shell .page-habits .habit-kind-card .habit-visible-edit{justify-self:center}
 }
-@media(max-width:360px){.app-shell .topbar{padding-inline:8px;gap:4px}.app-shell .header-workspace-switch button{padding-inline:5px;font-size:10px}}
-:root.dark:not(.kram-high-contrast) .app-shell .header-workspace-switch button[aria-pressed=true]{color:var(--bg)}
-:root.kram-high-contrast .app-shell .header-workspace-switch button[aria-pressed=true]{background:var(--surface2);color:var(--text);outline:2px solid var(--text);outline-offset:-2px}
+@media(max-width:360px){.app-shell .topbar{padding-inline:8px;gap:4px}}
+
+/* A compact workspace switch with a full-size touch target. */
+.app-shell .header-workspace-switch{display:grid;place-items:center;flex:0 0 60px;width:60px;min-height:44px;margin-left:auto;margin-right:0;padding:0;border:0;background:transparent;color:var(--text)}
+.app-shell .workspace-toggle-track{width:52px;height:28px;display:flex;align-items:center;padding:3px;box-sizing:border-box;border:1px solid var(--line);border-radius:999px;background:var(--surface2)}
+.app-shell .workspace-toggle-thumb{width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:var(--surface);color:var(--text);box-shadow:0 1px 3px #0002;transform:translateX(0);transition:transform .16s ease}
+.app-shell .header-workspace-switch[aria-checked=true] .workspace-toggle-track{background:var(--green-soft);border-color:var(--green)}
+.app-shell .header-workspace-switch[aria-checked=true] .workspace-toggle-thumb{transform:translateX(22px)}
+.app-shell .topbar .top-actions{margin-left:0}

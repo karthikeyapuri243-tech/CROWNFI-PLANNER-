@@ -40,11 +40,13 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
  await expect(wisdom.getByRole('button')).toHaveAttribute('aria-expanded','true');
  await wisdom.getByRole('button').click();
  await expect(wisdom.getByRole('button')).toHaveAttribute('aria-expanded','false');
- const workspace=page.getByRole('group',{name:'Workspace',exact:true});
- await expect(workspace.getByRole('button',{name:'Personal',exact:true})).toHaveAttribute('aria-pressed','true');
- await workspace.getByRole('button',{name:'Internship',exact:true}).click();
+ const workspace=page.getByRole('switch',{name:'Internship workspace',exact:true});
+ await expect(workspace).toHaveAttribute('aria-checked','false');
+ await workspace.click();
+ await expect(workspace).toHaveAttribute('aria-checked','true');
  await expect(page.locator('.page-internship')).toBeVisible();
- await workspace.getByRole('button',{name:'Personal',exact:true}).click();
+ await workspace.click();
+ await expect(workspace).toHaveAttribute('aria-checked','false');
  await expect(page.locator('.page-today')).toBeVisible();
  await capture('today-empty');
  await page.locator('.skip-to-content').focus();
