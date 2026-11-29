@@ -304,3 +304,36 @@ body{font-family:var(--font-ui);font-size:var(--text-body);line-height:1.5;backg
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 :root.kram-reduced-motion .app-shell *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+
+/* Phone ergonomics: compact reading area, reachable actions, safe keyboard space. */
+.app-shell .quick-entry-sheet{gap:var(--space-3);width:min(100%,480px)}
+.app-shell .quick-entry-label,.app-shell .quick-entry-date{display:grid;gap:var(--space-2);font-size:var(--text-caption);font-weight:600}
+.app-shell .quick-entry-sheet input{width:100%;min-width:0;min-height:48px;padding:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:16px}
+.app-shell .quick-entry-sheet .entry-segments{display:grid;grid-template-columns:1fr 1fr}
+.app-shell .quick-entry-sheet .entry-segments button{min-height:var(--tap)}
+.app-shell .quick-entry-sheet .quick-preview{min-height:36px;background:var(--surface2);border-radius:var(--radius-ctl)}
+.app-shell .quick-entry-sheet .modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2)}
+.app-shell .quick-entry-sheet .modal-actions button{min-height:48px}
+.app-shell .today-quick-add{position:static;margin:0 0 var(--space-4)}
+.app-shell .today-quick-add .quick-add-submit{min-height:44px;min-width:52px}
+.app-shell .today-quick-add input{font-size:16px}
+@media(max-width:767px){
+ .app-shell .topbar{height:auto;min-height:52px;padding-top:max(4px,env(safe-area-inset-top));padding-bottom:4px}
+ .app-shell .page-heading{margin-bottom:var(--space-3)}
+ .app-shell .page-today .date-switch{margin-bottom:var(--space-2)}
+ .app-shell .page-today .now-next-card{padding:var(--space-4);margin-bottom:var(--space-3)}
+ .app-shell .page-today .now-next-card h2{font-size:var(--text-h2)}
+ .app-shell .page-today .today-actions{gap:var(--space-2);margin-bottom:var(--space-2)}
+ .app-shell .page-today .today-actions button{min-height:44px}
+ .app-shell .page-today .glance-panel{padding:var(--space-3)}
+ .app-shell .quick-entry-sheet{width:100%;max-width:100%;padding:var(--space-4) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));border-radius:20px 20px 0 0}
+ .app-shell .quick-entry-sheet .modal-actions{position:sticky;bottom:0;background:var(--surface);padding-top:var(--space-2)}
+ .app-shell .momentum-toast{bottom:calc(var(--nav-h) + 76px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px);font-size:var(--text-caption);pointer-events:auto}
+ .app-shell .momentum-toast .undo-delete-button{min-height:44px;padding:0 var(--space-3)}
+ .app-shell .habit-kind-card{gap:var(--space-2);padding:var(--space-3)}
+ .app-shell .habit-kind-card .habit-emoji,.app-shell .habit-kind-card .habit-check,.app-shell .habit-kind-card .habit-visible-edit,.app-shell .habit-kind-card>.icon-button{min-width:44px;min-height:44px}
+ .app-shell .habit-kind-card .habit-info{min-height:44px}
+ .app-shell .habit-kind-card .habit-added-date{font-size:var(--text-caption)!important}
+ .app-shell .floating-dock .bottom-item{touch-action:manipulation}
+ :root.kram-sheet-input-focused .app-shell .floating-dock{visibility:hidden}
+}
