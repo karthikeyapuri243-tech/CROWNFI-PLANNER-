@@ -584,3 +584,23 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
 .app-shell .page-today .today-agenda .section-heading{background:color-mix(in srgb,#6366a9 17%,var(--surface))}
 .app-shell .page-today .glance-habits .section-heading{background:color-mix(in srgb,#a87637 17%,var(--surface))}
 .app-shell .page-today .gita-compact{border:1px solid color-mix(in srgb,#a87637 55%,var(--surface));border-radius:14px;margin:0 0 16px}
+
+
+/* Consistent task-entry ergonomics: one column, clear header, predictable actions. */
+.app-shell .modal-card:is(.quick-entry-sheet,.task-form-card,.internship-form-card,.habit-form-card,.compact-commitment){display:grid;align-content:start;grid-template-columns:minmax(0,1fr);gap:12px;box-sizing:border-box;scroll-padding-block:16px}
+.app-shell .modal-card:is(.quick-entry-sheet,.task-form-card,.internship-form-card,.habit-form-card,.compact-commitment) .modal-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:0 0 8px;border-bottom:1px solid var(--line)}
+.app-shell .modal-card .modal-heading>.icon-button{flex:0 0 44px;width:44px;height:44px}
+.app-shell .modal-card:is(.quick-entry-sheet,.task-form-card,.internship-form-card,.habit-form-card,.compact-commitment) .modal-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:0;padding:12px 0 0;border-top:1px solid var(--line);position:static;background:var(--surface)}
+.app-shell .modal-card:is(.quick-entry-sheet,.task-form-card,.internship-form-card,.habit-form-card,.compact-commitment) .modal-actions>button{width:100%;min-width:0;min-height:48px;white-space:normal;line-height:1.25;padding:10px 8px}
+.app-shell .modal-card .modal-actions>button:only-child{grid-column:1/-1}
+.app-shell .modal-card .form-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.app-shell .modal-card .form-two>*{min-width:0}
+.app-shell .modal-card :is(input,select,textarea){max-width:100%;box-sizing:border-box;scroll-margin-block:16px}
+.app-shell .quick-entry-sheet .quick-preview{margin:0;padding:8px 10px;min-height:0}
+.app-shell .quick-entry-sheet .entry-segments button{min-height:44px}
+@media(max-width:900px){
+ .app-shell .modal-backdrop:has(.modal-card:is(.quick-entry-sheet,.task-form-card,.internship-form-card,.habit-form-card,.compact-commitment)){inset:auto 0 auto;top:var(--kram-visible-top,0px);height:var(--kram-visible-height,100dvh);max-height:var(--kram-visible-height,100dvh);align-items:end;padding:0;overflow:hidden}
+ .app-shell .modal-backdrop .modal-card:is(.quick-entry-sheet,.task-form-card,.internship-form-card,.habit-form-card,.compact-commitment){width:min(100%,560px);max-width:100%;max-height:calc(var(--kram-visible-height,100dvh) - 8px);padding:12px 16px max(16px,env(safe-area-inset-bottom));overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+ :root.kram-sheet-input-focused .app-shell .modal-backdrop .modal-card{scroll-padding-block:12px;padding-bottom:16px}
+}
+@media(max-width:350px){.app-shell .modal-card .form-two{grid-template-columns:minmax(0,1fr)}}
