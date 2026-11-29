@@ -1,3 +1,20 @@
+:root {
+  /* Spacing: 4px grid. */
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:24px; --space-6:32px;
+  /* Layout sizes. */
+  --content-max:720px; --planner-max:1100px;
+  --sidebar-w:232px; --sidebar-icon-w:72px; --nav-h:64px; --tap:44px;
+  /* Type. */
+  --font-ui:"Inter","Plus Jakarta Sans",system-ui,sans-serif;
+  --font-serif:"Fraunces",Georgia,serif;
+  --text-caption:12.5px; --text-body:15px; --text-lg:17px; --text-h2:20px; --text-h1:28px;
+  /* Shape and depth. */
+  --radius-card:16px; --radius-ctl:12px; --radius-block:10px; --radius-pill:999px;
+  --shadow-raise:0 1px 2px rgba(31,42,36,.06),0 8px 24px rgba(31,42,36,.08);
+  /* Motion. */
+  --ease:cubic-bezier(.2,.8,.2,1); --dur:180ms;
+  --on-saffron:#1F2A24;
+}
 /* KRAM 2 design system — warm paper / graphite.
  * Loaded after legacy layout styles; no dependency on external fonts.
  * Keep semantic colors, custom accents, high contrast and reduced motion intact.
@@ -102,7 +119,7 @@
 
 /* Mobile-first shell: four destinations and a single reading column. */
 .app-shell .main-area{min-width:0;max-width:100%}
-.app-shell .page-content{max-width:720px;width:100%;margin-inline:auto;box-sizing:border-box;min-width:0;padding-inline:clamp(12px,3vw,28px)}
+.app-shell .page-content{max-width:var(--content-max);width:100%;margin-inline:auto;box-sizing:border-box;min-width:0;padding-inline:clamp(12px,3vw,28px)}
 .app-shell .topbar{display:flex;justify-content:space-between;align-items:center;min-height:56px;padding:8px 16px}
 .app-shell .topbar .mobile-brand{display:block;font-weight:700;font-size:22px;cursor:default}
 .app-shell .topbar .top-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
@@ -125,8 +142,8 @@
  .app-shell .modal-card{border-radius:20px 20px 0 0;max-width:100%}
 }
 @media(min-width:768px){
- .app-shell .sidebar{display:flex!important;position:fixed;inset:0 auto 0 0;width:76px!important;padding:16px 10px}
- .app-shell .main-area{margin-left:76px!important;width:calc(100% - 76px)!important}
+ .app-shell .sidebar{display:flex!important;position:fixed;inset:0 auto 0 0;width:var(--sidebar-icon-w)!important;padding:16px 10px}
+ .app-shell .main-area{margin-left:var(--sidebar-icon-w)!important;width:calc(100% - var(--sidebar-icon-w))!important}
  .app-shell .sidebar .brand{justify-content:center;padding:0 0 24px}
  .app-shell .sidebar .brand>div,.app-shell .sidebar .workspace-label,.app-shell .sidebar .user-details,.app-shell .sidebar .nav-item>span,.app-shell .sidebar .nav-item>small{display:none}
  .app-shell .sidebar .nav-item{justify-content:center;padding:0;min-height:48px}
@@ -137,14 +154,14 @@
  .app-shell .page-today .glance-grid{grid-template-columns:minmax(0,1fr)}
  .app-shell .page-today .today-secondary{grid-template-columns:minmax(0,1fr)}
 }
-@media(min-width:1101px){
- .app-shell .sidebar{width:216px!important;padding:24px 14px}
- .app-shell .main-area{margin-left:216px!important;width:calc(100% - 216px)!important}
+@media(min-width:1100px){
+ .app-shell .sidebar{width:var(--sidebar-w)!important;padding:24px 14px}
+ .app-shell .main-area{margin-left:var(--sidebar-w)!important;width:calc(100% - var(--sidebar-w))!important}
  .app-shell .sidebar .brand{justify-content:flex-start}
  .app-shell .sidebar .brand>div,.app-shell .sidebar .workspace-label,.app-shell .sidebar .user-details,.app-shell .sidebar .nav-item>span,.app-shell .sidebar .nav-item>small{display:revert}
  .app-shell .sidebar .nav-item{justify-content:flex-start;padding:0 12px}
- .app-shell .page-schedule{max-width:1180px}
- .app-shell .desktop-planner-grid{display:grid;grid-template-columns:minmax(250px,1fr) minmax(0,2fr);gap:16px}
+ .app-shell .page-schedule{max-width:var(--planner-max)}
+ .app-shell .desktop-planner-grid{display:grid;grid-template-columns:320px minmax(0,1fr);gap:var(--space-5)}
  .app-shell .desktop-planner-grid .schedule-section{order:0}
 }
 
@@ -247,3 +264,43 @@
 .app-shell .today-actions .primary-button:not(:disabled){background:var(--surface);color:var(--text);border-color:var(--line)}
 .app-shell .topbar .workspace-search-trigger{width:44px;height:44px}
 .app-shell .more-links>button:focus-visible,.app-shell .planner-tools-sheet button:focus-visible{outline:2px solid var(--forest);outline-offset:2px}
+
+/* Canonical token-driven shell, mapped to the existing KRAM markup. */
+body{font-family:var(--font-ui);font-size:var(--text-body);line-height:1.5;background:var(--bg);color:var(--text)}
+.app-shell{font-family:var(--font-ui);font-size:var(--text-body);line-height:1.5}
+.app-shell .page-heading h1{font-family:var(--font-serif);font-weight:500;font-size:var(--text-h1)}
+.app-shell h2{font-size:var(--text-h2)}
+.app-shell .page-heading h2,.app-shell .greeting,.app-shell .gita-wisdom-verse,.app-shell .gita-preview-verse{font-family:var(--font-serif);font-weight:500}
+.app-shell .page-content{max-width:var(--content-max);padding:var(--space-4) var(--space-4) var(--space-6)}
+.app-shell .page-heading{margin-bottom:var(--space-5);gap:var(--space-3)}
+.app-shell :is(.glance-panel,.task-list,.habit-list,.chart-section,.settings-section,.schedule-planner-card,.internship-work-card,.more-links>button,.progress-wins){border-radius:var(--radius-card);box-shadow:none}
+.app-shell :is(.primary-button,.secondary-button,input:not([type=checkbox]):not([type=radio]),textarea,select){border-radius:var(--radius-ctl)}
+.app-shell .timetable-event{border-radius:var(--radius-block)}
+.app-shell :is(.filter-pill,.dock-selection){border-radius:var(--radius-pill)}
+.app-shell :is(.primary-button,.secondary-button,.icon-button,.nav-item,.bottom-item,.task-action-menu>summary){min-height:var(--tap)}
+.app-shell :is(.task-main small,.habit-info>span,.glance-row>small,.glance-row>time,.personal-preference-note,.quick-preview){font-size:var(--text-caption)}
+.app-shell .now-next-card,.app-shell .modal-card{box-shadow:var(--shadow-raise)}
+.app-shell button:not(:disabled){transition:background-color var(--dur) var(--ease),color var(--dur) var(--ease),transform var(--dur) var(--ease)}
+.app-shell .sidebar{background:var(--surface);border-right:1px solid var(--line);box-sizing:border-box}
+@media(max-width:767px){
+ .app-shell .main-area{padding-bottom:0}
+ .app-shell .page-content{padding:var(--space-4) max(var(--space-4),env(safe-area-inset-right)) calc(var(--nav-h) + env(safe-area-inset-bottom) + 76px) max(var(--space-4),env(safe-area-inset-left))}
+ .app-shell .floating-dock{position:fixed;inset:auto 0 0;height:calc(var(--nav-h) + env(safe-area-inset-bottom));display:block!important;pointer-events:none;z-index:35}
+ .app-shell .floating-dock::before{display:none}
+ .app-shell .floating-dock .bottom-nav{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:var(--space-2) max(var(--space-2),env(safe-area-inset-right)) calc(var(--space-2) + env(safe-area-inset-bottom)) max(var(--space-2),env(safe-area-inset-left));background:var(--surface);border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;pointer-events:auto}
+ .app-shell .floating-dock .bottom-item{min-height:var(--tap);min-width:0;gap:2px;border-radius:var(--radius-pill)}
+ .app-shell .floating-dock .bottom-item .dock-selection{inset:0 var(--space-2);border-radius:var(--radius-pill)}
+ .app-shell .floating-dock .bottom-item span:not(.dock-selection){font-size:var(--text-caption)}
+ .app-shell .floating-dock .floating-add{position:fixed;right:max(var(--space-4),env(safe-area-inset-right));bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + var(--space-3));width:52px;height:52px;min-width:52px;min-height:52px;flex:none;border-radius:50%;background:var(--saffron);color:var(--on-saffron);box-shadow:var(--shadow-raise);pointer-events:auto}
+ .app-shell .today-quick-add{bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 72px)}
+}
+@media(min-width:768px){
+ .app-shell .page-content{padding:var(--space-5) var(--space-4) var(--space-6)}
+ .app-shell .floating-dock{display:none!important}
+}
+@media(min-width:1100px){
+ .app-shell .page-schedule{max-width:var(--planner-max)}
+ .app-shell .desktop-planner-grid{grid-template-columns:320px minmax(0,1fr);gap:var(--space-5)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+:root.kram-reduced-motion .app-shell *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
