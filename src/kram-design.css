@@ -187,3 +187,38 @@
 .app-shell .today-quick-add{position:sticky;bottom:76px;z-index:10}
 @media(min-width:768px){.app-shell .today-quick-add{bottom:12px}}
 @media(prefers-reduced-motion:reduce){.app-shell *, .app-shell *::before,.app-shell *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Final calm palette and touch/overflow safeguards. */
+:root:not(.dark):not(.kram-high-contrast){--muted:#5E6A62;--line:#E7E0D2}
+:root.dark:not(.kram-high-contrast){--muted:#A9B3AC;--line:#2A332D}
+.app-shell .page-content :is(.section-heading,.page-heading,.date-switch,.schedule-date-row,.planner-view-options,.settings-row,.habit-row,.task-row){min-width:0}
+.app-shell .page-content :is(.settings-copy,.task-main,.habit-info,.glance-name){min-width:0;overflow-wrap:anywhere}
+.app-shell .page-content .settings-row input[type=number],.app-shell .page-content .settings-row input[type=time]{width:112px;max-width:45%;min-height:44px;border:1px solid var(--line);background:var(--surface);color:var(--text);padding:8px}
+.app-shell .task-date-section{margin:18px 0}
+.app-shell .task-date-section>h2{font-size:16px;font-weight:600;margin:0 0 8px}
+.app-shell .task-date-section .task-row{min-height:56px;padding-block:6px}
+.app-shell .task-date-section .todo-list-row{grid-template-columns:44px minmax(0,1fr) 44px}
+.app-shell .task-date-section .task-main>span:not(.task-pin-mark){display:none}
+.app-shell .task-date-section .task-main strong{font-weight:550}
+.app-shell .task-date-section .task-check,.app-shell .task-action-menu>summary,.app-shell .habit-row .icon-button,.app-shell .habit-row .habit-check{min-width:44px;min-height:44px}
+.app-shell .today-quick-add{background:var(--bg);padding:6px 0}
+.app-shell .today-quick-add .quick-add-task{margin:0}
+.app-shell .quick-preview{font-size:13px;line-height:1.4;color:var(--muted);padding:8px 10px;margin:0}
+.app-shell .full-day-timeline{max-height:min(65dvh,600px);overflow-y:auto;overscroll-behavior:contain}
+.app-shell .planner-view-options,.app-shell .schedule-date-row{flex-wrap:wrap}
+.app-shell .planner-view-options .appearance-segments{min-width:0}
+.app-shell .page-habits .page-heading{flex-wrap:wrap}
+.app-shell .page-habits .page-heading>div:first-child{flex:1}
+.app-shell .modal-card :is(.icon-button,.modal-actions button){min-width:44px;min-height:44px}
+.app-shell .progress-wins{background:var(--tasks);padding:18px;border-radius:16px;border:1px solid var(--line)}
+.app-shell .progress-wins h2{margin:0 0 8px;font-size:20px}
+.app-shell .progress-wins p{margin:0;line-height:1.6}
+@media(max-width:767px){
+ .app-shell .page-content{overflow-wrap:anywhere}
+ .app-shell .floating-dock .bottom-item{flex:1;min-width:0}
+ .app-shell .floating-dock .bottom-item span:not(.dock-selection){font-size:11px}
+ .app-shell .page-today .glance-grid{grid-template-columns:minmax(0,1fr)}
+ .app-shell .timetable-week-strip{grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+ .app-shell .timetable-week-strip .timetable-day{min-width:0;padding-inline:2px}
+ .app-shell .page-heading h1{font-size:30px}
+}
