@@ -841,3 +841,18 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
 :root.dark:not(.kram-high-contrast) .app-shell .page-progress>.page-heading{background:#00736E}
 :root.dark:not(.kram-high-contrast) .app-shell .page-internship>.page-heading{background:#A7355D}
 :root.dark:not(.kram-high-contrast) .app-shell .page-today{--task-accent:#175AD9;--schedule-accent:#7739DB;--habit-accent:#A84414}
+
+/* Match the entire workspace canvas to the active page, not just its header. */
+:root:not(.kram-high-contrast) .app-shell{--canvas-hue:#5146D8}
+:root:not(.kram-high-contrast) .app-shell:has(.page-tasks){--canvas-hue:#175AD9}
+:root:not(.kram-high-contrast) .app-shell:has(.page-schedule){--canvas-hue:#7739DB}
+:root:not(.kram-high-contrast) .app-shell:has(:is(.page-habits,.page-fitness)){--canvas-hue:#FF923E}
+:root:not(.kram-high-contrast) .app-shell:has(.page-progress){--canvas-hue:#00A69D}
+:root:not(.kram-high-contrast) .app-shell:has(:is(.page-more,.page-settings)){--canvas-hue:#4659A7}
+:root:not(.kram-high-contrast) .app-shell.internship-mode{--canvas-hue:#B83D65}
+:root:not(.dark):not(.kram-high-contrast) .app-shell{--canvas-start:color-mix(in srgb,var(--canvas-hue) 25%,#fff);--canvas-end:color-mix(in srgb,var(--canvas-hue) 10%,#fff)}
+:root.dark:not(.kram-high-contrast) .app-shell{--canvas-start:color-mix(in srgb,var(--canvas-hue) 35%,#111527);--canvas-end:color-mix(in srgb,var(--canvas-hue) 15%,#111527)}
+:root:not(.kram-high-contrast) .app-shell .main-area{min-height:100dvh;background:linear-gradient(145deg,var(--canvas-start),var(--canvas-end) 70%);background-attachment:fixed}
+:root:not(.kram-high-contrast) .app-shell .topbar{background:var(--canvas-start);border-bottom:1px solid color-mix(in srgb,var(--canvas-hue) 25%,var(--line))}
+:root:not(.kram-high-contrast) .app-shell .sidebar{background:linear-gradient(180deg,var(--surface) 45%,color-mix(in srgb,var(--canvas-hue) 7%,var(--surface)))}
+:root:not(.kram-high-contrast) .app-shell .page-content{background:transparent}
