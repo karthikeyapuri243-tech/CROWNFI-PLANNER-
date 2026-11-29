@@ -13,6 +13,10 @@ on:
     paths:
       - 'src/**'
       - 'tests/**'
+      - 'playwright.config.mjs'
+      - 'firebase.kram-test.json'
+      - 'firestore.rules'
+      - '.github/workflows/browser-tests.yml'
       - 'public/**'
       - 'package.json'
       - 'package-lock.json'
@@ -24,7 +28,10 @@ permissions:
   contents: write
 
 jobs:
+  browser-checks:
+    uses: ./.github/workflows/browser-tests.yml
   build-android:
+    needs: browser-checks
     runs-on: ubuntu-latest
     steps:
       - name: Restrict publishing to main
