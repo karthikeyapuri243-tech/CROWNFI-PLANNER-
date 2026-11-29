@@ -506,3 +506,12 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
 .app-shell .timetable-hour-content>.timetable-open-slot:focus-visible{outline-offset:-3px}
 .app-shell .full-day-timeline :is(.task-event-span,.fixed-event-span){right:48px}
 .app-shell .full-day-timeline .timetable-open-slot svg{opacity:1}
+
+/* Continuous pointer placement uses a dedicated handle, not the scrollable row. */
+.app-shell .touch-place-handle{touch-action:none;min-width:44px;min-height:44px}
+.app-shell .planner-tools-overlay.touch-placement-active{opacity:0;pointer-events:none;transition:none}
+.app-shell .touch-drag-preview{position:fixed;z-index:220;pointer-events:none;max-width:180px;padding:10px 14px;border-radius:10px;background:var(--forest);color:var(--accent-ink);font-size:13px;font-weight:600;box-shadow:var(--shadow-raise);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app-shell .timetable-hour.touch-drop-target{background:var(--tasks);outline:2px solid var(--forest);outline-offset:-2px}
+.app-shell .backup-restore{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
+.app-shell .backup-restore h3{font-size:17px;margin:0}
+.app-shell .backup-restore input[type=file]{max-width:100%;min-width:0;font-size:13px}
