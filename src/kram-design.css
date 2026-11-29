@@ -725,3 +725,58 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
  .app-shell .page-today .glance-grid .glance-panel .section-heading{flex-wrap:wrap;gap:0 4px}
 }
 @media(max-width:900px){.app-shell .page-today .personalized-heading{padding:14px}.app-shell .page-today .today-progress-metric{padding:10px}}
+
+/* Page-specific visual identities — shared controls, distinct content treatments. */
+.app-shell .page-content{--page-accent:#526e81}
+.app-shell .page-tasks{--page-accent:#276e9b}
+.app-shell .page-schedule{--page-accent:#7253b0}
+.app-shell .page-habits,.app-shell .page-fitness{--page-accent:#a45d24}
+.app-shell .page-progress{--page-accent:#167b79}
+.app-shell .page-more,.app-shell .page-settings{--page-accent:#5d7086}
+.app-shell .page-internship,.app-shell .page-internship-todo,.app-shell .page-internship-deadlines{--page-accent:#87513c}
+:root.dark .app-shell .page-tasks{--page-accent:#83c5f2}
+:root.dark .app-shell .page-schedule{--page-accent:#c2adfa}
+:root.dark .app-shell .page-habits,:root.dark .app-shell .page-fitness{--page-accent:#efb77c}
+:root.dark .app-shell .page-progress{--page-accent:#79d4c9}
+:root.dark .app-shell .page-more,:root.dark .app-shell .page-settings{--page-accent:#a9bed9}
+:root.dark .app-shell :is(.page-internship,.page-internship-todo,.page-internship-deadlines){--page-accent:#e6a98b}
+.app-shell .page-content:not(.page-today)>.page-heading{padding:18px 20px;border-radius:18px;background:linear-gradient(110deg,color-mix(in srgb,var(--page-accent) 16%,var(--surface)),var(--surface));border:1px solid color-mix(in srgb,var(--page-accent) 22%,var(--line));margin-bottom:18px}
+.app-shell .page-content:not(.page-today)>.page-heading h1{color:var(--page-accent);margin-bottom:0}
+.app-shell .page-content:not(.page-today)>.page-heading .icon-button{background:var(--surface);color:var(--page-accent)}
+.app-shell .page-content:not(.page-today)>.page-heading .secondary-button{color:var(--page-accent);background:var(--surface)}
+.app-shell .page-tasks .task-date-section>h2{color:var(--page-accent);font-size:15px;display:flex;align-items:center;gap:8px;margin:0 0 12px}
+.app-shell .page-tasks .task-date-section>h2::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--page-accent)}
+.app-shell .page-tasks .task-list{border:0;background:transparent;display:grid;gap:8px;padding:0;overflow:visible}
+.app-shell .page-tasks .task-list .task-row{background:var(--surface);border:1px solid color-mix(in srgb,var(--page-accent) 20%,var(--line));border-inline-start:3px solid var(--task-colour,var(--page-accent));border-radius:13px;padding:7px 10px;box-shadow:0 3px 10px #00000006;min-width:0;overflow:visible}
+.app-shell .page-tasks .task-list .task-row:hover{background:color-mix(in srgb,var(--page-accent) 5%,var(--surface))}
+.app-shell .page-tasks .task-list .task-check,.app-shell .page-tasks .direct-add-today{color:var(--page-accent)}
+.app-shell .page-schedule :is(.planner-view-options,.schedule-date-row,.timetable-week-strip){background:color-mix(in srgb,var(--page-accent) 8%,var(--surface));border-radius:14px;padding:8px}
+.app-shell .page-schedule :is(.appearance-segments button.selected,.timetable-day.selected,.calendar-day.selected){background:color-mix(in srgb,var(--page-accent) 19%,var(--surface));color:var(--page-accent)}
+.app-shell .page-schedule .schedule-section{border:1px solid color-mix(in srgb,var(--page-accent) 25%,var(--line));border-radius:18px;background:var(--surface)}
+.app-shell .page-schedule .schedule-section>.section-heading h2{color:var(--page-accent)}
+.app-shell .page-habits .habit-week-strip{background:color-mix(in srgb,var(--page-accent) 10%,var(--surface));border-radius:16px;padding:8px}
+.app-shell .page-habits .habit-week-strip .selected{background:color-mix(in srgb,var(--page-accent) 22%,var(--surface));color:var(--page-accent)}
+.app-shell .page-habits .habit-list{display:grid;gap:12px;padding:0;background:transparent;border:0}
+.app-shell .page-habits .habit-kind-card{margin:0;border-radius:16px;border:1px solid var(--habit-edge,var(--line));border-inline-start:4px solid var(--habit-edge,var(--page-accent));background:color-mix(in srgb,var(--habit-tint,var(--surface)) 35%,var(--surface));padding:14px}
+.app-shell .page-progress :is(.progress-summary-card,.entry-streak-progress,.chart-section){background:var(--surface);border:1px solid color-mix(in srgb,var(--page-accent) 18%,var(--line));border-radius:18px;padding:18px;margin:0 0 14px;min-width:0}
+.app-shell .page-progress .progress-summary-grid>div{background:color-mix(in srgb,#3974a6 12%,var(--surface));border:1px solid color-mix(in srgb,#3974a6 20%,var(--line))}
+.app-shell .page-progress .progress-summary-grid>div:nth-child(2){background:color-mix(in srgb,#b77826 12%,var(--surface));border-color:color-mix(in srgb,#b77826 20%,var(--line))}
+.app-shell .page-progress .entry-streak-explanation>summary{display:flex;align-items:center;gap:7px;min-height:44px;color:var(--muted);cursor:pointer;list-style:none}
+.app-shell .page-progress .entry-streak-explanation>summary::-webkit-details-marker{display:none}
+.app-shell .page-progress .entry-streak-explanation>summary::after{content:'+';margin-inline-start:auto}
+.app-shell .page-progress .entry-streak-explanation[open]>summary::after{content:'−'}
+.app-shell .page-settings .settings-section{border-radius:18px;border:1px solid var(--line);background:var(--surface);padding:16px}
+.app-shell .page-settings .settings-icon,.app-shell .page-more .more-links button>svg:first-child{color:var(--page-accent);background:color-mix(in srgb,var(--page-accent) 12%,var(--surface));border-radius:10px}
+.app-shell .page-more .more-links button{border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.app-shell .page-internship .work-desk-summary>button{background:color-mix(in srgb,var(--page-accent) 10%,var(--surface));border-color:color-mix(in srgb,var(--page-accent) 20%,var(--line))}
+.app-shell .page-internship .work-desk-summary>button:nth-child(2){background:color-mix(in srgb,#c45f57 13%,var(--surface))}
+.app-shell .page-internship .work-desk-summary>button:nth-child(3){background:color-mix(in srgb,#329282 13%,var(--surface))}
+@media(min-width:901px){
+ .app-shell :is(.page-tasks,.page-habits,.page-progress,.page-internship,.page-internship-todo,.page-internship-deadlines){max-width:1100px;padding-inline:clamp(24px,4vw,48px)}
+ .app-shell .page-progress{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px}
+ .app-shell .page-progress>.page-heading,.app-shell .page-progress>.progress-extra{grid-column:1/-1}
+ .app-shell .page-progress>.content-section{margin:0;min-width:0}
+ .app-shell .page-progress>.progress-summary-card,.app-shell .page-progress>.entry-streak-progress{align-self:stretch}
+ .app-shell .page-internship .work-overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+}
+@media(max-width:900px){.app-shell .page-content:not(.page-today)>.page-heading{padding:12px 14px}.app-shell .page-progress :is(.progress-summary-card,.entry-streak-progress,.chart-section){padding:12px}.app-shell .page-habits .habit-kind-card{padding:10px}}
