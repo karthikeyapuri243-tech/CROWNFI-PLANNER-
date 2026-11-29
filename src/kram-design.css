@@ -611,3 +611,17 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
 @media(max-width:767px){.app-shell .desktop-universal-add{display:none}.app-shell .floating-dock .floating-add{display:flex;align-items:center;justify-content:center}}
 .app-shell .today-task-deadline{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:3px}
 .app-shell .glance-row .today-task-title{text-align:left;min-width:0;white-space:normal}
+
+
+/* Full-width navigation with a separate floating add action. */
+@media(max-width:900px){
+ .app-shell .desktop-universal-add{display:none}
+ .app-shell .floating-dock{display:block!important;position:fixed;inset:auto 0 0;padding:0;height:calc(var(--nav-h) + env(safe-area-inset-bottom));background:var(--surface);pointer-events:none}
+ .app-shell .floating-dock .bottom-nav{position:absolute;inset:0;width:100%;height:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:4px max(3px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(3px,env(safe-area-inset-left));gap:0;pointer-events:auto}
+ .app-shell.internship-mode .floating-dock .bottom-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .app-shell .floating-dock .bottom-item{min-width:0;min-height:44px;padding:2px 0;gap:3px}
+ .app-shell .floating-dock .bottom-item>span:not(.dock-selection){font-size:clamp(9px,2.6vw,11px);white-space:nowrap}
+ .app-shell .floating-dock .floating-add{position:fixed;inset:auto max(16px,env(safe-area-inset-right)) calc(var(--nav-h) + env(safe-area-inset-bottom) + 12px) auto;width:52px;height:52px;margin:0;pointer-events:auto;box-shadow:var(--shadow-raise);border-radius:50%}
+ .app-shell .page-content{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 76px)}
+}
+@media(min-width:901px){.app-shell .floating-dock{display:none!important}}
