@@ -4,6 +4,8 @@ const TASKS='plannerV2Tasks', HABITS='plannerV2Habits', CHECKINS='plannerV2Check
 // A distinct, once-per-day activity record in the existing owner-protected check-in collection.
 // completed:false keeps these records out of habit rewards even in older clients.
 const DAILY_ENTRY_ID='__kram_daily_entry__';
+const FITNESS_ID='__kram_fitness__';
+const PREFERENCES_ID='__kram_preferences__';
 const savedEntryDays=new Set<string>();
 function entryDate(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 // Commit the first activity record and its planner change together. Concurrent devices
@@ -80,7 +82,7 @@ export function subscribePlannerHabits(userId:string,cb:(items:any[])=>void,onEr
 export async function createPlannerHabit(userId:string,name:string,settings:any={}){return createWithEntry(HABITS,userId,{userId,name,emoji:settings.emoji||'✦',goalType:settings.goalType==='quit'?'quit':'build',trackingType:settings.trackingType||'check',targetValue:settings.targetValue||0,unit:settings.unit||'',reminderTime:settings.reminderTime||null,reminderMinutesBefore:settings.reminderMinutesBefore??10,allowedSkipsPerWeek:Math.max(0,Math.min(7,Number(settings.allowedSkipsPerWeek??1))),startDate:settings.startDate||null,endDate:settings.endDate||null,createdAt:new Date().toISOString()});}
 export async function updatePlannerHabit(id:string,payload:any,earnEntry=false){const ref=doc(db,HABITS,id),updatedAt=new Date().toISOString();return withDailyEntry(auth.currentUser?.uid,batch=>batch.update(ref,{...payload,updatedAt}),earnEntry,ref,{field:'updatedAt',value:updatedAt});}
 export async function deletePlannerHabit(id:string){return deleteDoc(doc(db,HABITS,id));}
-export function subscribePlannerCheckins(userId:string,cb:(items:any[])=>void,onEntryDays?:(days:string[])=>void,onError?:(error:Error)=>void,onPending?:(pending:boolean,fromCache:boolean)=>void){return onSnapshot(query(collection(db,CHECKINS),where('userId','==',userId)),{includeMetadataChanges:true},s=>{onPending?.(s.metadata.hasPendingWrites,s.metadata.fromCache);const entries=s.docs.filter(d=>d.data().habitId===DAILY_ENTRY_ID&&d.data().verifiedActivity===true);cb(s.docs.filter(d=>d.data().habitId!==DAILY_ENTRY_ID).map(d=>({id:d.id,...d.data()})));onEntryDays?.(entries.map(d=>String(d.data().date)).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)));if(!s.metadata.fromCache)entries.filter(d=>!d.metadata.hasPendingWrites).forEach(d=>savedEntryDays.add(d.id));},e=>{console.error(e);onError?.(e);});}
+export function subscribePlannerCheckins(userId:string,cb:(items:any[])=>void,onEntryDays?:(days:string[])=>void,onError?:(error:Error)=>void,onPending?:(pending:boolean,fromCache:boolean)=>void){return onSnapshot(query(collection(db,CHECKINS),where('userId','==',userId)),{includeMetadataChanges:true},s=>{onPending?.(s.metadata.hasPendingWrites,s.metadata.fromCache);const entries=s.docs.filter(d=>d.data().habitId===DAILY_ENTRY_ID&&d.data().verifiedActivity===true);cb(s.docs.filter(d=>![DAILY_ENTRY_ID,FITNESS_ID,PREFERENCES_ID].includes(d.data().habitId)).map(d=>({id:d.id,...d.data()})));onEntryDays?.(entries.map(d=>String(d.data().date)).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)));if(!s.metadata.fromCache)entries.filter(d=>!d.metadata.hasPendingWrites).forEach(d=>savedEntryDays.add(d.id));},e=>{console.error(e);onError?.(e);});}
 export async function setPlannerHabitCheckin(userId:string,habitId:string,date:string,completed:boolean,value?:number,extra:Record<string,any>={},recordQuantity=false){const id=userId+'_'+habitId+'_'+date,ref=doc(db,CHECKINS,id),updatedAt=new Date().toISOString();return withDailyEntry(userId,batch=>batch.set(ref,{userId,habitId,date,completed,...(value!==undefined?{value}:{}),...extra,updatedAt},{merge:true}),!extra.skipped&&(completed||(typeof value==='number'&&value>0&&recordQuantity)),ref,{field:'updatedAt',value:updatedAt});}
 
 export function subscribePlannerBlocks(userId:string,cb:(items:any[])=>void,onError?:(error:Error)=>void,onPending?:(pending:boolean,fromCache:boolean)=>void){return onSnapshot(query(collection(db,BLOCKS),where('userId','==',userId)),{includeMetadataChanges:true},s=>{onPending?.(s.metadata.hasPendingWrites,s.metadata.fromCache);cb(s.docs.map(d=>({id:d.id,...d.data()})));},e=>{console.error(e);onError?.(e);});}
@@ -160,4 +162,20 @@ export async function pinPlannerTasks(userId:string,ids:string[],pinned:boolean)
   const batch=writeBatch(db);
   for(const id of [...new Set(ids)])batch.update(doc(db,TASKS,id),{pinned,updatedAt:new Date().toISOString()});
   await batch.commit();
+}
+
+// Compatible account-owned records in the existing check-in collection. completed:false
+// ensures older versions never award habit XP for these records.
+export function subscribeAccountExtras(userId:string,cb:(records:Record<string,any>[],cached:boolean)=>void,onError:(error:Error)=>void){
+ return onSnapshot(query(collection(db,CHECKINS),where('userId','==',userId)),{includeMetadataChanges:true},snap=>cb(snap.docs.map(d=>d.data()).filter(d=>d.habitId===FITNESS_ID||d.habitId===PREFERENCES_ID),snap.metadata.fromCache),onError);
+}
+export async function saveFitnessDay(userId:string,date:string,exercise:string,done:boolean){
+ if(auth.currentUser?.uid!==userId)throw new Error('Account changed');
+ const ref=doc(db,CHECKINS,userId+'_'+FITNESS_ID+'_'+date),updatedAt=new Date().toISOString();
+ return withDailyEntry(userId,batch=>batch.set(ref,{userId,habitId:FITNESS_ID,date,recordType:'fitness-day',completed:false,exerciseDone:{[exercise]:done},updatedAt},{merge:true}),false,ref,{field:'updatedAt',value:updatedAt});
+}
+export async function saveAccountPreferences(userId:string,patch:Record<string,unknown>){
+ if(auth.currentUser?.uid!==userId)throw new Error('Account changed');
+ const ref=doc(db,CHECKINS,userId+'_'+PREFERENCES_ID),updatedAt=new Date().toISOString();
+ return withDailyEntry(userId,batch=>batch.set(ref,{userId,habitId:PREFERENCES_ID,date:'1970-01-01',recordType:'account-preferences',completed:false,preferences:patch,updatedAt},{merge:true}),false,ref,{field:'updatedAt',value:updatedAt});
 }
