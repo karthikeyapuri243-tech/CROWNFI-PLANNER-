@@ -31,7 +31,7 @@ jobs:
           java-version: 21
       - run: npm ci
       - name: Install isolated test tooling
-        run: npm install --no-save --package-lock=false --ignore-scripts @playwright/test@1.56.1 firebase-tools@14
+        run: npm install --no-save --package-lock=false --ignore-scripts @playwright/test@1.56.1 firebase-tools@14 axe-core@4.10.3
       - run: npx playwright install --with-deps chromium
       - name: Run browser tests against disposable emulators
         run: npx firebase emulators:exec --only auth,firestore --project demo-kram --config firebase.kram-test.json "npx playwright test --config playwright.config.mjs"
