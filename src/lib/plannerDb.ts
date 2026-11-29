@@ -179,3 +179,24 @@ export async function saveAccountPreferences(userId:string,patch:Record<string,u
  const ref=doc(db,CHECKINS,userId+'_'+PREFERENCES_ID),updatedAt=new Date().toISOString();
  return withDailyEntry(userId,batch=>batch.set(ref,{userId,habitId:PREFERENCES_ID,date:'1970-01-01',recordType:'account-preferences',completed:false,preferences:patch,updatedAt},{merge:true}),false,ref,{field:'updatedAt',value:updatedAt});
 }
+
+/** Import only workout days missing from the server, preserving existing cloud entries. */
+export async function migrateFitnessHistory(userId:string,legacy:{start:string;done:Record<string,string[]>}){
+ if(auth.currentUser?.uid!==userId)throw new Error('Account changed');
+ const snap=await getDocsFromServer(query(collection(db,CHECKINS),where('userId','==',userId)));
+ if(auth.currentUser?.uid!==userId)throw new Error('Account changed');
+ const records=snap.docs.map(d=>d.data());
+ const knownDays=new Set(records.filter(d=>d.habitId===FITNESS_ID).map(d=>String(d.date)));
+ const prefs=records.find(d=>d.habitId===PREFERENCES_ID)?.preferences||{};
+ const days=Object.entries(legacy.done).filter(([date,names])=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&names.length&&!knownDays.has(date));
+ for(let offset=0;offset<days.length;offset+=400){
+  if(auth.currentUser?.uid!==userId)throw new Error('Account changed');
+  const batch=writeBatch(db);
+  for(const [date,names] of days.slice(offset,offset+400)){
+   const ref=doc(db,CHECKINS,userId+'_'+FITNESS_ID+'_'+date);
+   batch.set(ref,{userId,habitId:FITNESS_ID,date,recordType:'fitness-day',completed:false,exerciseDone:Object.fromEntries(names.map(name=>[name,true])),updatedAt:new Date().toISOString()},{merge:true});
+  }
+  await batch.commit();
+ }
+ if(!prefs.fitnessStart&&/^\d{4}-\d{2}-\d{2}$/.test(legacy.start))await saveAccountPreferences(userId,{fitnessStart:legacy.start});
+}
