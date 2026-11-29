@@ -871,7 +871,7 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
  .app-shell .page-today .today-progress-card{padding:10px;margin-bottom:12px}
  .app-shell .page-today .today-progress-metrics{gap:8px}
  .app-shell .page-today .today-progress-metric{min-height:108px;padding:10px}
- .app-shell .page-today .glance-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+ .app-shell .page-today .glance-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
  .app-shell .page-today .glance-grid>.glance-panel{padding:0 12px 8px;border-radius:16px}
  .app-shell .page-today .glance-grid .glance-panel .section-heading{min-height:52px}
  .app-shell .page-today .glance-grid .dashboard-empty{min-height:76px;padding:6px 0;gap:8px}
