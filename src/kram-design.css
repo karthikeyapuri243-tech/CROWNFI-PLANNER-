@@ -409,3 +409,26 @@ body{font-family:var(--font-ui);font-size:var(--text-body);line-height:1.5;backg
  .app-shell .today-progress-card{padding:12px;margin-bottom:12px}
  .app-shell .today-progress-metric{padding:10px}
 }
+
+/* Reference-led hierarchy: a working list, not a dashboard of competing tiles. */
+.app-shell .page-today .today-progress-card{padding:var(--space-3) var(--space-4);margin-bottom:var(--space-3)}
+.app-shell .page-today .today-progress-metrics{gap:var(--space-4)}
+.app-shell .page-today .today-progress-metric{border:0;border-radius:0;background:transparent;padding:0;gap:4px}
+.app-shell .page-today .today-progress-metric>strong{font-size:24px}
+.app-shell .page-today .today-progress-streak{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.app-shell .page-today .now-next-card{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-4);box-shadow:none}
+.app-shell .page-today .now-next-copy{flex:1;min-width:0}
+.app-shell .page-today .now-next-card h2{font-size:var(--text-lg);margin:2px 0}
+.app-shell .page-today .now-next-card p{font-size:var(--text-caption);margin:0}
+.app-shell .page-today .now-next-card .primary-button{flex:0 0 44px;width:44px;height:44px;padding:0;justify-content:center;border-radius:50%}
+.app-shell .page-today .glance-panel{background:transparent;border:0;border-radius:0;padding:var(--space-2) 0 var(--space-3);box-shadow:none}
+.app-shell .page-today .glance-panel .section-heading{border-bottom:1px solid var(--line);margin:0;padding-bottom:var(--space-1)}
+.app-shell .page-today .glance-panel .glance-row{min-height:54px;border-bottom:1px solid var(--line);border-radius:0;padding:4px 0}
+.app-shell .page-today .glance-panel .glance-row:last-child{border-bottom:0}
+.app-shell .page-today .glance-panel .glance-symbol{background:transparent;color:var(--forest)}
+.app-shell .page-today .glance-panel .today-section-link{min-height:44px}
+.app-shell .page-today .glance-panel .glance-empty{min-height:56px}
+.app-shell .page-today .glance-grid{grid-template-columns:minmax(0,1fr);gap:var(--space-2)}
+.app-shell .page-today .glance-panel .today-task-title{font-weight:500}
+.app-shell .page-today .today-secondary{margin-top:var(--space-3)}
+@media(max-width:767px){.app-shell .page-today .today-progress-card{padding:12px}.app-shell .page-today .now-next-card{padding:12px}.app-shell .page-today .glance-panel .section-heading h2{font-size:17px}}
