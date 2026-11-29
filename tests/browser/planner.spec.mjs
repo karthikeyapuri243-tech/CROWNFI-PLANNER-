@@ -33,6 +33,14 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
  if(await close.isVisible())await close.click();
  const nav=(name)=>page.locator('.nav-item:visible,.bottom-item:visible').filter({hasText:name}).first();
  await expect(page.locator('.page-today')).toBeVisible();
+ const wisdom=page.locator('.page-today > .today-shloka');
+ await expect(wisdom).toBeVisible();
+ expect(await wisdom.evaluate(el=>el===el.parentElement.firstElementChild)).toBe(true);
+ await wisdom.getByRole('button').click();
+ await expect(wisdom.getByRole('button')).toHaveAttribute('aria-expanded','true');
+ await expect(wisdom.locator('.gita-wisdom-verse')).toBeVisible();
+ await wisdom.getByRole('button').click();
+ await expect(wisdom.getByRole('button')).toHaveAttribute('aria-expanded','false');
  await capture('today-empty');
  await page.locator('.skip-to-content').focus();
  await page.keyboard.press('Enter');
@@ -146,6 +154,7 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
  await expect(quitRow.getByRole('button',{name:'Stayed away · recorded',exact:true})).toHaveAttribute('aria-pressed','true');
  await nav('Today').click();
  const todayQuit=page.locator('.today-habit-row').filter({hasText:'QA quit habit'});
+ await expect(todayQuit).toHaveClass(/today-habit-quit/);
  await expect(todayQuit.getByRole('button',{name:'Stayed away from QA quit habit'})).toHaveAttribute('aria-pressed','true');
  await todayQuit.getByRole('button',{name:'Log slip for QA quit habit'}).click();
  await expect(todayQuit.getByRole('button',{name:'Log slip for QA quit habit'})).toHaveAttribute('aria-pressed','true');

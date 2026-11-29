@@ -515,3 +515,24 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
 .app-shell .backup-restore{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
 .app-shell .backup-restore h3{font-size:17px;margin:0}
 .app-shell .backup-restore input[type=file]{max-width:100%;min-width:0;font-size:13px}
+
+/* Today: daily wisdom first, distinct working sections and habit types. */
+.app-shell .page-today .today-shloka{margin:0 0 16px;background:color-mix(in srgb,var(--saffron) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--saffron) 50%,var(--line));border-radius:16px}
+.app-shell .page-today .today-shloka .gita-toggle{padding:12px;min-height:64px}
+.app-shell .page-today .today-shloka .gita-wisdom-mark{background:color-mix(in srgb,var(--saffron) 24%,var(--surface));color:var(--text)}
+.app-shell .page-today .today-shloka .gita-preview-verse{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:var(--text);font-size:13px;line-height:1.45}
+.app-shell .page-today .today-shloka.is-expanded .gita-preview-verse{display:none}
+.app-shell .page-today .glance-grid{gap:12px}
+.app-shell .page-today .glance-panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px 12px}
+.app-shell .page-today .glance-panel .section-heading h2{display:flex;align-items:center;gap:8px}
+.app-shell .page-today .today-section-icon{display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border-radius:9px;color:var(--text)}
+.app-shell .page-today .today-section-icon-priorities{background:var(--tasks)}
+.app-shell .page-today .today-section-icon-schedule{background:var(--classes)}
+.app-shell .page-today .today-section-icon-habits{background:var(--habits)}
+.app-shell .page-today .glance-panel .today-habit-build .glance-symbol{background:var(--tasks);color:var(--text)}
+.app-shell .page-today .glance-panel .today-habit-quit{background:color-mix(in srgb,var(--fitness) 60%,var(--surface));border:1px solid var(--line);border-radius:12px;padding:6px 8px;margin-block:6px}
+.app-shell .page-today .glance-panel .today-habit-quit .glance-symbol{background:var(--fitness);color:var(--text)}
+.app-shell .page-today .today-habit-quit .today-quit-actions button{min-height:44px}
+.app-shell .page-today .today-habit-quit .today-quit-actions button[aria-pressed=true]:last-child{background:var(--fitness);border-color:var(--text)}
+.app-shell .page-today .today-secondary{grid-template-columns:minmax(0,1fr)}
+@media(forced-colors:active){.app-shell .page-today .today-shloka,.app-shell .page-today .glance-panel,.app-shell .page-today .today-habit-quit{border:1px solid CanvasText}}
