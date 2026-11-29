@@ -44,5 +44,19 @@ test('signed-in task and habit management on desktop and mobile',async({page})=>
  await page.getByRole('group',{name:'Planner view'}).getByRole('button',{name:'Month'}).click();
  await expect(page.locator('.calendar-days')).toBeVisible();
  await expect(page.locator('.calendar-day')).not.toHaveCount(0);
+ await nav('Today').click();
+ await expect(page.getByRole('button',{name:'Add task',exact:true}).first()).toBeVisible();
+ // Design system must retain its semantics and remain usable in either theme.
+ await page.evaluate(()=>document.documentElement.classList.remove('kram-high-contrast'));
+ await page.evaluate(()=>document.documentElement.classList.remove('dark'));
+ await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--bg').trim())).toBe('#f4f3ee');
+ await page.evaluate(()=>document.documentElement.classList.add('dark'));
+ await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--bg').trim())).toBe('#151718');
+ const controls=page.locator('.today-actions button');
+ await expect(controls).toHaveCount(2);
+ for(const button of await controls.all()){
+   const rect=await button.boundingBox();
+   expect(rect.height).toBeGreaterThanOrEqual(44);
+ }
  expect(errors).toEqual([]);
 });
