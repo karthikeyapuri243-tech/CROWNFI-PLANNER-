@@ -230,7 +230,8 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
      expect(Math.abs(dock.width-width)).toBeLessThanOrEqual(1);
      expect(Math.abs(bounds.y+bounds.height-900)).toBeLessThanOrEqual(1);
      const fab=await page.locator('.floating-add').boundingBox();
-     expect(Math.round(fab.width)).toBe(52);
+     expect(Math.round(fab.width)).toBe(56);
+      expect(Math.round(fab.height)).toBe(56);
      expect(fab.x).toBeGreaterThanOrEqual(0);
      expect(fab.x+fab.width).toBeLessThanOrEqual(width+1);
      expect(fab.y).toBeGreaterThanOrEqual(0);
