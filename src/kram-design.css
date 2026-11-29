@@ -604,3 +604,10 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
  :root.kram-sheet-input-focused .app-shell .modal-backdrop .modal-card{scroll-padding-block:12px;padding-bottom:16px}
 }
 @media(max-width:350px){.app-shell .modal-card .form-two{grid-template-columns:minmax(0,1fr)}}
+
+
+/* A single contextual add action per viewport; retain readable dates in the task row. */
+.app-shell .desktop-universal-add{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;background:var(--surface2);border-radius:12px}
+@media(max-width:767px){.app-shell .desktop-universal-add{display:none}.app-shell .floating-dock .floating-add{display:flex;align-items:center;justify-content:center}}
+.app-shell .today-task-deadline{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:3px}
+.app-shell .glance-row .today-task-title{text-align:left;min-width:0;white-space:normal}
