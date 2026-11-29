@@ -56,12 +56,9 @@ export async function createRecurringPlannerOccurrence(originalId:string,userId:
   const occurrenceRef=doc(db,TASKS,`${originalId}_${nextDate}`);
   return runTransaction(db,async transaction=>{
     const originalSnap=await transaction.get(originalRef);
-    const occurrenceSnap=await transaction.get(occurrenceRef);
-    if(!originalSnap.exists())throw new Error('Original recurring task no longer exists.');
-    if(occurrenceSnap.exists()){
-      if(originalSnap.data().lastGeneratedDate!==nextDate)transaction.update(originalRef,{lastGeneratedDate:nextDate,updatedAt:new Date().toISOString()});
-      return false;
-    }
+    if(!originalSnap.exists()||originalSnap.data().userId!==userId||auth.currentUser?.uid!==userId)throw new Error('Original recurring task unavailable.');
+    // The source marker and deterministic child ID are committed atomically. Reading
+    // a missing child first violates the existing owner-only Firestore get rule.
     if(originalSnap.data().lastGeneratedDate===nextDate)return false;
     transaction.set(occurrenceRef,{...payload,userId,createdAt:new Date().toISOString()});
     transaction.update(originalRef,{lastGeneratedDate:nextDate,updatedAt:new Date().toISOString()});
