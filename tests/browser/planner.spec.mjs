@@ -15,7 +15,8 @@ test('signed-in task and habit management on desktop and mobile',async({page})=>
  await close.waitFor({state:'visible',timeout:10000}).catch(()=>{});
  if(await close.isVisible())await close.click();
  const nav=(name)=>page.locator('.nav-item:visible,.bottom-item:visible').filter({hasText:name}).first();
- await nav('To-do').click();
+ await nav('More').click();
+ await page.locator('.more-links').getByRole('button',{name:'To-do',exact:true}).click();
  const quick=page.locator('.list-quick-add');
  await quick.getByRole('textbox').fill('QA task');
  await quick.getByRole('button',{name:'Add',exact:true}).click();
@@ -28,7 +29,7 @@ test('signed-in task and habit management on desktop and mobile',async({page})=>
  await edit.getByRole('button',{name:'Save changes'}).click();
  await expect(page.locator('.task-row').filter({hasText:'QA revised'})).toBeVisible();
  await nav('Habits').click();
- await page.locator('.page-habits .page-heading button:visible,.floating-add:visible').first().click();
+ await page.locator('.page-habits .page-heading').getByRole('button',{name:'Add habit',exact:true}).click();
  const habit=page.getByRole('dialog',{name:'New habit'});
  await habit.getByRole('textbox',{name:'Habit name'}).fill('QA habit');
  await habit.getByRole('button',{name:'Add habit',exact:true}).click();
@@ -49,9 +50,9 @@ test('signed-in task and habit management on desktop and mobile',async({page})=>
  // Design system must retain its semantics and remain usable in either theme.
  await page.evaluate(()=>document.documentElement.classList.remove('kram-high-contrast'));
  await page.evaluate(()=>document.documentElement.classList.remove('dark'));
- await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--bg').trim())).toBe('#f4f3ee');
+ await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--bg').trim())).toBe('#F6F2EA');
  await page.evaluate(()=>document.documentElement.classList.add('dark'));
- await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--bg').trim())).toBe('#151718');
+ await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--bg').trim())).toBe('#121714');
  const controls=page.locator('.today-actions button');
  await expect(controls).toHaveCount(2);
  for(const button of await controls.all()){
@@ -70,7 +71,7 @@ test('signed-in task and habit management on desktop and mobile',async({page})=>
  await todayRow.getByRole('button',{name:'Reopen QA dashboard task',exact:true}).click();
  await expect(todayRow.getByRole('button',{name:'Complete QA dashboard task',exact:true})).toBeVisible();
  await nav('Habits').click();
- await page.locator('.page-habits .page-heading button:visible,.floating-add:visible').first().click();
+ await page.locator('.page-habits .page-heading').getByRole('button',{name:'Add habit',exact:true}).click();
  const quitForm=page.getByRole('dialog',{name:'New habit'});
  await quitForm.getByRole('group',{name:'Habit goal'}).getByRole('button',{name:'Quit'}).click();
  await quitForm.getByRole('textbox',{name:'Habit name'}).fill('QA quit habit');
@@ -82,8 +83,8 @@ test('signed-in task and habit management on desktop and mobile',async({page})=>
  await expect(quitRow).toContainText('1 slip day');
  await quitRow.getByRole('button',{name:'Stayed away',exact:true}).click();
  await expect(quitRow.getByRole('button',{name:'Stayed away · recorded',exact:true})).toHaveAttribute('aria-pressed','true');
- await page.locator('.workspace-picker summary').click();
- await page.getByRole('group',{name:'Choose workspace'}).getByRole('button',{name:'Internship'}).click();
+ await nav('More').click();
+ await page.locator('.more-links').getByRole('button',{name:'Internship workspace',exact:true}).click();
  await page.locator('.work-desk-actions').getByRole('button',{name:'Add deadline'}).click();
  const workForm=page.getByRole('dialog',{name:'New work'});
  await workForm.getByRole('textbox',{name:'Work name'}).fill('QA deadline');
@@ -95,5 +96,22 @@ test('signed-in task and habit management on desktop and mobile',async({page})=>
  await page.getByRole('textbox',{name:'Search entries'}).or(page.getByRole('searchbox',{name:'Search entries'})).fill('QA dashboard task');
  await expect(page.getByText('No matching entries.')).toBeVisible();
  await page.getByRole('button',{name:'Close search'}).click();
+ await nav('More').click();
+ await page.locator('.more-links').getByRole('button',{name:'Return to personal',exact:true}).click();
+ // Check actual horizontal document overflow on each screen, at the requested sizes.
+ test.setTimeout(180000);
+ for(const width of [360,390,768,1024,1440]){
+   await page.setViewportSize({width,height:900});
+   for(const dark of [false,true]){
+     await page.evaluate(dark=>document.documentElement.classList.toggle('dark',dark),dark);
+     for(const name of ['Today','Planner','Habits','More','To-do','Progress','Settings','Workout']){
+       if(['To-do','Progress','Settings'].includes(name)){await nav('More').click();await page.locator('.more-links').getByRole('button',{name,exact:true}).click();}
+       else if(name==='Workout'){await nav('Habits').click();await page.locator('.page-habits .page-heading').getByRole('button',{name:'Workout',exact:true}).click();}
+       else await nav(name).click();
+       await expect(page.locator('.page-content')).toBeVisible();
+       await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),{message:name+' '+width+' '+(dark?'dark':'light')}).toBe(true);
+     }
+   }
+ }
  expect(errors).toEqual([]);
 });
