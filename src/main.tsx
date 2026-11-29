@@ -4,6 +4,7 @@ import {Capacitor} from '@capacitor/core';
 import {registerSW} from 'virtual:pwa-register';
 import App from './App.tsx';
 import './index.css';
+import './kram-design.css';
 
 // Keep the PWA service worker on the website only. On Android, an old worker
 // can serve stale JavaScript from its cache even after a newer APK is installed.
