@@ -33,13 +33,12 @@ test('reliability: recurring records, queued writes and account extras survive s
   return data.collections.plannerV2Tasks.filter(t=>t.title==='QA recurring missed'&&t.dueDate===tomorrow).length;
  },dates.tomorrow),{timeout:30000}).toBe(1);
  await page.evaluate(async()=>{
-  const {auth,db}=await import('/src/lib/firebase.ts');
+  const {auth,setEmulatorNetwork}=await import('/src/lib/firebase.ts');
   const store=await import('/src/lib/plannerDb.ts');
-  const fs=await import('/node_modules/.vite/deps/firebase_firestore.js');
-  await fs.disableNetwork(db);
+  await setEmulatorNetwork(false);
   try{
    await store.createPlannerTask(auth.currentUser.uid,{title:'QA queued offline',listKind:'todo',dueDate:'',scheduledDate:'',dueTime:'',priority:'Medium',completed:false});
-  } finally {await fs.enableNetwork(db);}
+  } finally {await setEmulatorNetwork(true);}
  });
  await expect.poll(async()=>await page.evaluate(async()=>{
   const {auth}=await import('/src/lib/firebase.ts');
