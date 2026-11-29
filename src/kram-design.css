@@ -625,3 +625,18 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
  .app-shell .page-content{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 76px)}
 }
 @media(min-width:901px){.app-shell .floating-dock{display:none!important}}
+
+
+/* Compact progress dashboard, available even with no history. */
+.app-shell .progress-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.app-shell .progress-summary-grid>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:12px;background:var(--surface2);border-radius:12px;min-width:0}
+.app-shell .progress-summary-grid>div>span{display:flex;gap:6px;align-items:center;grid-column:1/-1;font-size:13px;color:var(--muted)}
+.app-shell .progress-summary-grid>div>strong{font-size:24px;line-height:1.2;white-space:nowrap}
+.app-shell .progress-summary-grid>div>strong>small{font-size:13px;font-weight:500;color:var(--muted)}
+.app-shell .progress-empty-note{display:block;color:var(--muted);font-size:12px;margin-top:12px}
+.app-shell .progress-extra>summary{cursor:pointer;font-weight:600;padding:8px 0}
+.app-shell .progress-extra .content-section{margin:12px 0 0}
+@media(max-width:900px){
+ .app-shell .floating-dock .bottom-item>span:not(.dock-selection){font-size:clamp(10px,2.9vw,12px);font-weight:500;line-height:1.15;white-space:nowrap}
+ .app-shell .page-progress,.app-shell .page-settings,.app-shell .page-more{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 20px)}
+}
