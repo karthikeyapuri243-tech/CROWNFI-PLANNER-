@@ -153,9 +153,9 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
  // Design system must retain its semantics and remain usable in either theme.
  await page.evaluate(()=>document.documentElement.classList.remove('kram-high-contrast'));
  await page.evaluate(()=>document.documentElement.classList.remove('dark'));
- await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--bg').trim())).toBe('#F6F2EA');
+ await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--bg').trim())).toBe('#F6F7FB');
  await page.evaluate(()=>document.documentElement.classList.add('dark'));
- await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--bg').trim())).toBe('#121714');
+ await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--bg').trim())).toBe('#11131A');
  const controls=page.getByRole('button',{name:'Quick add task',exact:true});
  await expect(controls).toHaveCount(1);
  for(const button of await controls.all()){
