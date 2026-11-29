@@ -60,9 +60,10 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
  await expect(page.locator('#main-content')).toBeFocused();
  await nav('More').click();
  await page.locator('.more-links').getByRole('button',{name:'To-do',exact:true}).click();
- const quick=page.locator('.list-quick-add');
- await quick.getByRole('textbox').fill('QA task');
- await quick.getByRole('button',{name:'Add',exact:true}).click();
+ await page.getByRole('button',{name:'Quick add task',exact:true}).click();
+ const quick=page.getByRole('dialog',{name:'Quick add task'});
+ await quick.getByRole('textbox',{name:'Task name and optional time'}).fill('QA task');
+ await quick.getByRole('button',{name:'Add task',exact:true}).click();
  const task=page.locator('.task-row').filter({hasText:'QA task'});
  await expect(task).toBeVisible();
  await task.locator('.task-action-menu summary').click();
@@ -78,7 +79,7 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
  await expect(page.locator('.task-date-section').filter({has:page.getByRole('heading',{name:'Someday',exact:true})}).getByText('QA revised',{exact:true})).toBeVisible();
 
  await nav('Habits').click();
- await page.locator('.page-habits .page-heading').getByRole('button',{name:'Add habit',exact:true}).click();
+ await page.getByRole('button',{name:'Add habit',exact:true}).click();
  const habit=page.getByRole('dialog',{name:'New habit'});
  await habit.getByRole('textbox',{name:'Habit name'}).fill('QA habit');
  await habit.getByRole('button',{name:'Add habit',exact:true}).click();
@@ -140,12 +141,13 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
    await page.locator('.schedule-date-row').getByRole('button',{name:'Today',exact:true}).click();
  }
  await nav('Today').click();
- await expect(page.locator('.today-actions').getByRole('button',{name:'Add task',exact:true})).toBeVisible();
- const quickToday=page.locator('.today-quick-add');
+ await expect(page.getByRole('button',{name:'Quick add task',exact:true})).toHaveCount(1);
+ await page.getByRole('button',{name:'Quick add task',exact:true}).click();
+ const quickToday=page.getByRole('dialog',{name:'Quick add task'});
  const started=Date.now();
  await quickToday.getByRole('textbox').fill('QA quick study 7pm 1h');
  await expect(quickToday.locator('.quick-preview')).toContainText('60 min');
- await quickToday.getByRole('button',{name:'Add',exact:true}).click();
+ await quickToday.getByRole('button',{name:'Add task',exact:true}).click();
  await expect(page.locator('.glance-tasks .glance-row').filter({hasText:'QA quick study'})).toBeVisible();
  console.log('Quick add automated interaction elapsed ms:',Date.now()-started);
 
@@ -155,14 +157,15 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
  await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--bg').trim())).toBe('#F6F2EA');
  await page.evaluate(()=>document.documentElement.classList.add('dark'));
  await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--bg').trim())).toBe('#121714');
- const controls=page.locator('.today-actions button');
- await expect(controls).toHaveCount(2);
+ const controls=page.getByRole('button',{name:'Quick add task',exact:true});
+ await expect(controls).toHaveCount(1);
  for(const button of await controls.all()){
    const rect=await button.boundingBox();
    expect(rect.height).toBeGreaterThanOrEqual(44);
  }
  // Exercise direct Today actions and workspace isolation with emulator data.
- await page.locator('.today-actions').getByRole('button',{name:'Add task'}).click();
+ await page.getByRole('button',{name:'Quick add task',exact:true}).click();
+ await page.getByRole('dialog',{name:'Quick add task'}).getByRole('button',{name:'More options'}).click();
  const newTask=page.getByRole('dialog',{name:'New task'});
  await newTask.getByRole('textbox',{name:'To-do name'}).fill('QA dashboard task');
  await newTask.getByRole('button',{name:'Add to-do',exact:true}).click();
@@ -178,7 +181,7 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
  await expect(todayRow.getByRole('button',{name:'Complete QA dashboard task',exact:true})).toBeVisible();
  await expect(progress.locator('.today-progress-metric').first()).toContainText('0 /');
  await nav('Habits').click();
- await page.locator('.page-habits .page-heading').getByRole('button',{name:'Add habit',exact:true}).click();
+ await page.getByRole('button',{name:'Add habit',exact:true}).click();
  const quitForm=page.getByRole('dialog',{name:'New habit'});
  await quitForm.getByRole('group',{name:'Habit goal'}).getByRole('button',{name:'Quit'}).click();
  await quitForm.getByRole('textbox',{name:'Habit name'}).fill('QA quit habit');
@@ -198,8 +201,9 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
  await expect(todayQuit.getByRole('button',{name:'Stayed away from QA quit habit'})).toHaveAttribute('aria-pressed','false');
 
  await nav('More').click();
- await page.locator('.more-links').getByRole('button',{name:'Internship workspace',exact:true}).click();
- await page.locator('.work-desk-actions').getByRole('button',{name:'Add deadline'}).click();
+ await workspace.click();
+ await nav('Deadlines').click();
+ await page.getByRole('button',{name:'Add deadline',exact:true}).click();
  const workForm=page.getByRole('dialog',{name:'New work'});
  await workForm.getByRole('textbox',{name:'Work name'}).fill('QA deadline');
  await expect(workForm.getByRole('button',{name:'Add deadline',exact:true})).toBeDisabled();
@@ -211,7 +215,7 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
  await expect(page.getByText('No matching entries.')).toBeVisible();
  await page.getByRole('button',{name:'Close search'}).click();
  await nav('More').click();
- await page.locator('.more-links').getByRole('button',{name:'Return to personal',exact:true}).click();
+ await workspace.click();
  // Check actual horizontal document overflow on each screen, at the requested sizes.
 
  for(const width of [360,390,768,1024,1100,1440]){
