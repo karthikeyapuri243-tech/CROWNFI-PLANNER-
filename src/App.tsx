@@ -763,6 +763,25 @@ export default function App() {
       setSavingTask(false);
     }
   };
+  const recurrenceAttempts=useRef(new Set<string>());
+  const ensureNextOccurrence=async(t:Task)=>{
+    if(!t.repeat||t.repeat==='none'||!t.dueDate||t.listKind==='someday'||activeAccountRef.current!==t.userId)return false;
+    const nextDate=nextRepeatDate(t.dueDate,t.repeat,t.repeatDays);
+    if(t.lastGeneratedDate===nextDate)return false;
+    const start=t.dueTime?timeToMinutes(t.dueTime):0,end=start+(t.durationMinutes||60);
+    const conflict=!!t.dueTime&&(end>=1440||blocks.some(b=>commitmentOccursOn(b,nextDate)&&timeIntervalsOverlap(start,end,timeToMinutes(b.startTime),timeToMinutes(b.endTime)))||tasks.some(x=>!x.completed&&x.listKind!=='someday'&&!!x.dueTime&&(x.scheduledDate||x.dueDate)===nextDate&&timeIntervalsOverlap(start,end,timeToMinutes(x.dueTime),timeToMinutes(x.dueTime)+(x.durationMinutes||60))));
+    return createRecurringPlannerOccurrence(t.id,t.userId,nextDate,{title:t.title,notes:t.notes||'',colour:validTaskColour(t.colour),category:t.category||'',pinned:!!t.pinned,subtasks:(t.subtasks||[]).map(x=>({...x,done:false})),listKind:'todo',dueDate:nextDate,scheduledDate:conflict||!t.dueTime?'':nextDate,dueTime:conflict?'':t.dueTime||'',durationMinutes:t.durationMinutes||60,reminderMinutesBefore:!conflict&&t.dueTime?t.reminderMinutesBefore??null:null,priority:t.priority,repeat:t.repeat,repeatDays:t.repeatDays||[],completed:false});
+  };
+  // Generate the next occurrence even if today's task was missed. Existing transactional
+  // IDs prevent duplicates across devices. Bound catch-up per account/day to avoid runaway writes.
+  useEffect(()=>{recurrenceAttempts.current.clear();},[user?.uid,entryToday,online]);
+  useEffect(()=>{
+    if(!user||!online||!tasksLoaded||secondarySync.blocks!=='ready'||syncError)return;
+    const pending=tasks.filter(t=>t.userId===user.uid&&t.listKind!=='someday'&&t.repeat&&t.repeat!=='none'&&t.dueDate&&t.dueDate<=entryToday&&!t.lastGeneratedDate&&!recurrenceAttempts.current.has(t.id));
+    if(!pending.length||recurrenceAttempts.current.size>=60)return;
+    const t=pending[0];recurrenceAttempts.current.add(t.id);
+    void ensureNextOccurrence(t).catch(error=>{console.error('Recurring task sync failed',error);setSmartMessage('A recurring task could not sync. Reconnect or reload to retry.');});
+  },[user?.uid,online,tasksLoaded,secondarySync.blocks,syncError,tasks,entryToday,blocks]);
   const toggleTask = async (t:Task) => {
     if(taskCompletionBusy.current.has(t.id))return;
     taskCompletionBusy.current.add(t.id);
@@ -783,21 +802,9 @@ export default function App() {
       triggerKramHaptic(vibrationEnabled,'success');
       showMomentumToast('Task completed',(!t.repeat||t.repeat==='none')?async()=>{if(activeAccountRef.current!==t.userId)return;try{await updatePlannerTask(t.id,{completed:false,completedAt:t.completedAt??null});showMomentumToast('Task reopened');}catch{showMomentumToast('Could not reopen task. Try again.');}}:undefined);
     }
-    if(nextCompleted&&t.listKind!=='someday'&&t.repeat&&t.repeat!=='none'&&t.dueDate) {
-      try{
-      const nextDate=nextRepeatDate(t.dueDate,t.repeat,t.repeatDays);
-      if(t.lastGeneratedDate!==nextDate) {
-        try {
-          const start=t.dueTime?timeToMinutes(t.dueTime):0,end=start+(t.durationMinutes||60);
-          const conflict=!!t.dueTime&&(end>=1440||blocks.some(b=>(commitmentOccursOn(b,nextDate))&&timeIntervalsOverlap(start,end,timeToMinutes(b.startTime),timeToMinutes(b.endTime)))||tasks.some(x=>!x.completed&&x.listKind!=='someday'&&!!x.dueTime&&(x.scheduledDate||x.dueDate)===nextDate&&timeIntervalsOverlap(start,end,timeToMinutes(x.dueTime),timeToMinutes(x.dueTime)+(x.durationMinutes||60))));
-          const created=await createRecurringPlannerOccurrence(t.id,t.userId,nextDate,{title:t.title,notes:t.notes||'',colour:validTaskColour(t.colour),category:t.category||'',pinned:!!t.pinned,subtasks:(t.subtasks||[]).map(x=>({...x,done:false})),dueDate:nextDate,scheduledDate:conflict||!t.dueTime?'':nextDate,dueTime:conflict?'':t.dueTime||'',durationMinutes:t.durationMinutes||60,reminderMinutesBefore:!conflict&&t.dueTime?t.reminderMinutesBefore??null:null,priority:t.priority,repeat:t.repeat,repeatDays:t.repeatDays||[],completed:false});
-          setSmartMessage(created?'Task completed. Next occurrence added for '+prettyDate(nextDate,{month:'short',day:'numeric'})+(conflict?' · unscheduled because of a conflict.':'.'):'Task completed. The next occurrence already exists, so no duplicate was added.');
-        } catch(error) {
-          console.error('KRAM recurring task creation failed:',error);
-          setSmartMessage('Task completed, but the next recurring task could not be created. Please try again.');
-        }
-      }
-      }catch(error){console.error(error);setSmartMessage('Task completed. Check the repeat settings for the next occurrence.');}
+    if(nextCompleted&&t.listKind!=='someday'&&t.repeat&&t.repeat!=='none'&&t.dueDate){
+      try{await ensureNextOccurrence(t);}
+      catch(error){console.error('KRAM recurring task creation failed:',error);setSmartMessage('Task completed, but its next occurrence could not sync. Reopen KRAM when connected.');}
     }
     }finally{taskCompletionBusy.current.delete(t.id);}
   };
@@ -873,7 +880,7 @@ export default function App() {
         const root=tasks.filter(t=>target.id.startsWith(t.id+'_')&&t.repeat&&t.repeat!=='none').sort((a,b)=>a.id.length-b.id.length)[0]||task;
         const rootId=(root?.id||target.id).replace(/(?:_\d{4}-\d{2}-\d{2})+$/,'');
         await deletePlannerTaskSeries(user.uid,rootId);
-      }else if(target.recurring||/(?:_\d{4}-\d{2}-\d{2})$/.test(target.id))await deletePlannerTask(target.id);
+      }else if(target.recurring||/(?:_\d{4}-\d{2}-\d{2})$/.test(target.id)){const task=tasks.find(t=>t.id===target.id);if(task?.repeat&&task.repeat!=='none')await ensureNextOccurrence(task);await deletePlannerTask(target.id);}
       else undoItem=await deletePlannerTaskWithUndo(target.id,uid);
       if(activeAccountRef.current===uid){setDeleteTarget(null);setMomentumToast('');triggerKramHaptic(vibrationEnabled,'light');setDeletionNotice({uid,message:target.kind==='internship'?'Work deleted':target.kind==='idea'?'Idea deleted':target.kind==='habit'?'Habit deleted':target.kind==='commitment'?'Commitment deleted':target.recurring&&deleteScope==='series'?'Series deleted':'To-do deleted',item:undoItem});}
     }catch(error){console.error('KRAM delete failed',error);setDeleteError('Could not delete this item. Please try again.');if(immediate)showMomentumToast('Could not delete this item. Try again.');}
