@@ -21,12 +21,10 @@ const appearanceDefaults:Appearance={theme:'light',accent:'default',size:'standa
 const readAppearance=():Appearance=>{try{const a=JSON.parse(localStorage.getItem('KRAM-appearance')||'null');if(!a)return {...appearanceDefaults,theme:localStorage.getItem('KRAM-theme')==='dark'?'dark':'light'};return {theme:['light','dark','system'].includes(a.theme)?a.theme:'light',accent:['default','violet','blue','amber','rose','teal'].includes(a.accent)?a.accent:'default',size:['small','standard','large'].includes(a.size)?a.size:'standard',font:['system','rounded','readable'].includes(a.font)?a.font:'system',contrast:a.contrast===true,motion:a.motion===true};}catch{return {...appearanceDefaults};}};
 const appearanceAccents=[{id:'default',name:'Charcoal',swatch:'#333136'},{id:'violet',name:'Violet',swatch:'#66518e'},{id:'blue',name:'Blue',swatch:'#315f99'},{id:'amber',name:'Amber',swatch:'#8a542e'},{id:'rose',name:'Rose',swatch:'#9a4768'},{id:'teal',name:'Teal',swatch:'#346e67'}] as const;
 const KRAM_UPDATE_NOTES = [
-  'Four navigation destinations, centered layouts and a calm paper and forest palette.',
-  'Now and next, quick task entry with time parsing, and grouped to-dos.',
-  'Workout access from Habits, wake-up and gym-time preferences, and quieter progress.',
-  'Offline cache for existing planner entries and viewed web exercise images.',
-  'Unscheduled task sheet, swipe actions and optional daily planning reminders.',
-  'Daily task and habit progress on Today, with direct links to remaining work.'
+  'Recurring tasks continue after missed days; weekly commitments can exclude one date.',
+  'Schedule conflict checks, whole-week habit skip allowances, and additional Undo actions.',
+  'Email password recovery and editable gym time.',
+  'Account workout sync, same-account backup restoration and offline edit feedback.'
 ];
 type ListKind = 'todo'|'someday';
 type TaskColour='default'|'violet'|'blue'|'amber'|'rose'|'teal';
@@ -223,7 +221,7 @@ function FitnessGuide({uid,today,gymTime,onGymTime}:{uid:string;today:string;gym
  const dates=Array.from({length:7},(_,i)=>{const d=new Date(currentWeek+'T12:00:00');d.setDate(d.getDate()+i);return dateKey(d);});
  const canLog=selected>=log.start&&selected<=today;
  const completed=log.done[selected]||[];
- useEffect(()=>{try{localStorage.setItem(storageKey,JSON.stringify(log));setStorageError('');}catch{setStorageError('Progress could not be saved on this device.');}},[storageKey,log]);
+ useEffect(()=>{try{localStorage.setItem(storageKey,JSON.stringify(log));}catch{setStorageError('Progress could not be saved on this device.');}},[storageKey,log]);
  const saveFitness=async(change:{start:string}|{day:string;exercise:string;complete:boolean})=>{if(!fitnessReady||fitnessBusy||!navigator.onLine){setStorageError('Connect and sync before editing your workout.');return;}setFitnessBusy(true);try{await updateFitness(uid,change);setStorageError('');}catch{setStorageError('Could not save workout progress. Try again.');}finally{setFitnessBusy(false);}};
  const toggleExercise=(name:string)=>{if(!canLog)return;void saveFitness({day:selected,exercise:name,complete:!completed.includes(name)});};
  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
@@ -774,8 +772,10 @@ export default function App() {
     }
   };
   const recurrenceBusy=useRef(new Set<string>());
+  const [recurrenceTick,setRecurrenceTick]=useState(0);
   const ensureNextOccurrence=async(t:Task)=>{
     if(!t.repeat||t.repeat==='none'||!t.dueDate||t.listKind==='someday'||activeAccountRef.current!==t.userId)return false;
+    if(!navigator.onLine)throw new Error('Connect before generating a recurrence');
     const nextDate=nextRepeatDate(t.dueDate,t.repeat,t.repeatDays);
     if(t.lastGeneratedDate===nextDate)return false;
     const start=t.dueTime?timeToMinutes(t.dueTime):0,end=start+(t.durationMinutes||60);
@@ -789,8 +789,8 @@ export default function App() {
     const candidate=tasks.find(t=>t.listKind!=='someday'&&t.repeat&&t.repeat!=='none'&&t.dueDate&&t.dueDate<=entryToday&&!recurrenceBusy.current.has(t.id)&&!t.lastGeneratedDate&&(!taskCompletionBusy.current.has(t.id)));
     if(!candidate||recurrenceBusy.current.size)return;
     recurrenceBusy.current.add(candidate.id);
-    void ensureNextOccurrence(candidate).catch(error=>{console.error('KRAM recurrence reconciliation failed',error);setSmartMessage('Recurring task could not sync. Reopen KRAM or reconnect to retry.');}).finally(()=>recurrenceBusy.current.delete(candidate.id));
-  },[tasks,blocks,entryToday,user?.uid,online,allSyncReady,hasSyncIssue,deleteTarget,deleteBusy]);
+    void ensureNextOccurrence(candidate).then(created=>{if(created)setTimeout(()=>setRecurrenceTick(v=>v+1),100);}).catch(error=>{console.error('KRAM recurrence reconciliation failed',error);setSmartMessage('Recurring task could not sync. Reopen KRAM or reconnect to retry.');}).finally(()=>recurrenceBusy.current.delete(candidate.id));
+  },[tasks,blocks,entryToday,user?.uid,online,allSyncReady,hasSyncIssue,deleteTarget,deleteBusy,recurrenceTick]);
   const toggleTask = async (t:Task) => {
     if(taskCompletionBusy.current.has(t.id))return;
     taskCompletionBusy.current.add(t.id);
@@ -848,8 +848,9 @@ export default function App() {
   useEffect(()=>{localStorage.setItem('KRAM-wake-hour',String(wakeHour));},[wakeHour]);
   useEffect(()=>{localStorage.setItem('KRAM-gym-time',gymTime);},[gymTime]);
   const activeBlocks = useMemo(()=>blocks.filter(b=>blockOccursOn(b,selectedDate)),[blocks,selectedDate]);
+  const blockSaving=useRef(false);
   const saveBlock = async (e:FormEvent) => {
-    e.preventDefault();setBlockError('');
+    e.preventDefault();setBlockError('');if(blockSaving.current)return;
     if(!user||!blockTitle.trim()){setBlockError('Enter a name for this commitment.');return;}
     if(timeToMinutes(blockEnd)<=timeToMinutes(blockStart)){setBlockError('End time must be later than start time.');return;}
     if(blockRepeat==='weekly'&&!blockDays.length){setBlockError('Choose at least one day.');return;}
@@ -860,7 +861,7 @@ export default function App() {
       if(newStart>=existingEnd||newEnd<=existingStart)return false;
       if(blockRepeat==='once'&&existing.repeat==='once')return blockDate===existing.date;
       if(blockRepeat==='weekly'&&existing.repeat==='weekly')return blockDays.some(day=>existing.days.includes(day));
-      if(blockRepeat==='once'&&existing.repeat==='weekly')return existing.days.includes(new Date(blockDate+'T12:00:00').getDay());
+      if(blockRepeat==='once'&&existing.repeat==='weekly')return blockOccursOn(existing,blockDate);
       if(blockRepeat==='weekly'&&existing.repeat==='once')return blockDays.includes(new Date((existing.date||'')+'T12:00:00').getDay());
       return false;
     });
@@ -869,8 +870,8 @@ export default function App() {
     const conflictsTask=tasks.some(t=>{const date=t.scheduledDate||t.dueDate;if(t.completed||t.listKind==='someday'||!t.dueTime||!date)return false;const matches=blockRepeat==='once'?date===blockDate:date>=todayKey()&&blockDays.includes(new Date(date+'T12:00:00').getDay());return matches&&timeIntervalsOverlap(newStart,newEnd,timeToMinutes(t.dueTime),timeToMinutes(t.dueTime)+(t.durationMinutes||60));});
     if(conflictsTask){setBlockError('This commitment overlaps a scheduled task. Move that task or choose another time.');return;}
 
-    try{const payload={title:blockTitle.trim(),startTime:blockStart,endTime:blockEnd,repeat:blockRepeat,days:blockRepeat==='weekly'?blockDays:[],date:blockRepeat==='once'?blockDate:''};if(editingBlock) await updatePlannerBlock(editingBlock.id,payload,true);else await createPlannerBlock(user.uid,payload);setBlockOpen(false);setBlockTitle('');setEditingBlock(null);}
-    catch(error){console.error(error);setBlockError('Could not save. Check your connection and Firebase permissions.');}
+    blockSaving.current=true;try{const payload={title:blockTitle.trim(),startTime:blockStart,endTime:blockEnd,repeat:blockRepeat,days:blockRepeat==='weekly'?blockDays:[],date:blockRepeat==='once'?blockDate:''};if(editingBlock) await updatePlannerBlock(editingBlock.id,payload,true);else await createPlannerBlock(user.uid,payload);setBlockOpen(false);setBlockTitle('');setEditingBlock(null);}
+    catch(error){console.error(error);setBlockError('Could not save. Check your connection and Firebase permissions.');}finally{blockSaving.current=false;}
   };
   const openBlockForm=()=>{setEditingBlock(null);setBlockTitle('');setBlockStart('09:00');setBlockEnd('10:00');setBlockRepeat('weekly');setBlockDate(selectedDate);setBlockDays([1,2,3,4,5]);setBlockError('');setBlockOpen(true);};
   const openEditBlock=(block:ScheduleBlock)=>{setEditingBlock(block);setBlockTitle(block.title);setBlockStart(block.startTime);setBlockEnd(block.endTime);setBlockRepeat(block.repeat);setBlockDate(block.date||selectedDate);setBlockDays(block.days||[]);setBlockError('');setBlockOpen(true);};
@@ -878,7 +879,7 @@ export default function App() {
   const closeDelete=()=>{if(!deletingRef.current)setDeleteTarget(null);};
   const handleDeleteTask=(id:string)=>{const task=tasks.find(t=>t.id===id);if(!task)return;requestDelete({id,kind:task.listKind==='someday'?'idea':'task',title:task.title,recurring:!!task.repeat&&task.repeat!=='none'});};
   const confirmDelete=async(immediate?:NonNullable<typeof deleteTarget>)=>{
-    const target=immediate||deleteTarget;if(!target||!user||deletingRef.current||undoBusyRef.current)return;
+    const target=immediate||deleteTarget;if(!target||!user||deletingRef.current||undoBusyRef.current)return;if(!online){setDeleteError('Connect to delete safely and preserve Undo.');showMomentumToast('Connect to delete safely.');return;}
     const uid=user.uid;deletingRef.current=true;setDeleteBusy(true);setDeleteError('');
     try{
       let undoItem:DeletedPlannerTask|DeletedPlannerRoutine|undefined;
@@ -900,7 +901,7 @@ export default function App() {
     }catch(error){console.error('KRAM delete failed',error);setDeleteError('Could not delete this item. Please try again.');if(immediate)showMomentumToast('Could not delete this item. Try again.');}
     finally{deletingRef.current=false;setDeleteBusy(false);}
   };
-  const undoDeletion=async()=>{const notice=deletionNotice;if(!notice?.item||undoBusyRef.current||activeAccountRef.current!==notice.uid)return;undoBusyRef.current=true;setUndoBusy(true);try{if('kind' in notice.item)await restoreDeletedPlannerRoutine(notice.item);else await restoreDeletedPlannerTask(notice.item);if(activeAccountRef.current===notice.uid)setDeletionNotice({uid:notice.uid,message:'Item restored'});}catch(error){console.error('KRAM undo failed',error);if(activeAccountRef.current===notice.uid)setDeletionNotice({...notice,message:'Could not restore. Try again.'});}finally{undoBusyRef.current=false;setUndoBusy(false);}};
+  const undoDeletion=async()=>{if(!online){setDeletionNotice(n=>n?{...n,message:'Connect before restoring.'}:n);return;}const notice=deletionNotice;if(!notice?.item||undoBusyRef.current||activeAccountRef.current!==notice.uid)return;undoBusyRef.current=true;setUndoBusy(true);try{if('kind' in notice.item)await restoreDeletedPlannerRoutine(notice.item);else await restoreDeletedPlannerTask(notice.item);if(activeAccountRef.current===notice.uid)setDeletionNotice({uid:notice.uid,message:'Item restored'});}catch(error){console.error('KRAM undo failed',error);if(activeAccountRef.current===notice.uid)setDeletionNotice({...notice,message:'Could not restore. Try again.'});}finally{undoBusyRef.current=false;setUndoBusy(false);}};
   const openInternshipForm=(task?:Task,requireDeadline=tab==='internship-deadlines')=>{setWorkDeadlineRequired(!task&&requireDeadline);setInternshipError('');setInternshipEditing(task||null);setInternshipTitle(task?.title||'');setInternshipNotes(task?.notes||'');setInternshipDeadline(task?.dueDate||'');setInternshipPriority(task?.priority||'Medium');setInternshipFormOpen(true);};
   const saveQuickWork=async(e:FormEvent)=>{e.preventDefault();if(!user||!workQuickTitle.trim()||workQuickBusy)return;setWorkQuickBusy(true);setInternshipError('');try{await createInternshipTask(user.uid,{title:workQuickTitle.trim(),notes:'',dueDate:'',priority:'Medium',completed:false});setWorkQuickTitle('');setInternshipSearch('');setInternshipFilter('Open');}catch(error){console.error(error);setInternshipError('Could not add work. Please try again.');}finally{setWorkQuickBusy(false);}};
   const saveInternshipTask=async(e:FormEvent)=>{e.preventDefault();if(!user||internshipSaving)return;if(!internshipTitle.trim()){setInternshipError('Enter a name for your work.');return;}if(!internshipEditing&&workDeadlineRequired&&!internshipDeadline){setInternshipError('Choose a deadline.');return;}setInternshipSaving(true);setInternshipError('');const payload={title:internshipTitle.trim(),notes:internshipNotes.trim(),dueDate:internshipDeadline||'',priority:internshipPriority,completed:internshipEditing?.completed||false};try{if(internshipEditing)await updateInternshipTask(internshipEditing.id,payload,true);else await createInternshipTask(user.uid,payload);setInternshipSearch('');setInternshipFilter(internshipEditing?.completed?'All':'Open');setInternshipFormOpen(false);if(!internshipEditing&&tab==='internship')setTab(workDeadlineRequired?'internship-deadlines':'internship-todo');if(!internshipEditing&&workDeadlineRequired&&!internshipDeadline)setTab('internship-todo');}catch(error){console.error('KRAM internship task save failed',error);setInternshipError('Could not save work. Check your connection and try again.');}finally{setInternshipSaving(false);}};
