@@ -39,12 +39,7 @@ export async function createRecurringPlannerOccurrence(originalId:string,userId:
   const occurrenceRef=doc(db,TASKS,`${originalId}_${nextDate}`);
   return runTransaction(db,async transaction=>{
     const originalSnap=await transaction.get(originalRef);
-    const occurrenceSnap=await transaction.get(occurrenceRef);
-    if(!originalSnap.exists())throw new Error('Original recurring task no longer exists.');
-    if(occurrenceSnap.exists()){
-      if(originalSnap.data().lastGeneratedDate!==nextDate)transaction.update(originalRef,{lastGeneratedDate:nextDate,updatedAt:new Date().toISOString()});
-      return false;
-    }
+    if(!originalSnap.exists()||originalSnap.data().userId!==userId)throw new Error('Original recurring task no longer exists.');
     if(originalSnap.data().lastGeneratedDate===nextDate)return false;
     transaction.set(occurrenceRef,{...payload,userId,createdAt:new Date().toISOString()});
     transaction.update(originalRef,{lastGeneratedDate:nextDate,updatedAt:new Date().toISOString()});
@@ -151,14 +146,16 @@ export async function pinPlannerTasks(userId:string,ids:string[],pinned:boolean)
 export type SyncedFitness={start:string;done:Record<string,string[]>};
 const fitnessRef=(uid:string)=>doc(db,CHECKINS,uid+'_'+FITNESS_ID);
 export function subscribeFitness(uid:string,onValue:(value:SyncedFitness|null,fromCache:boolean)=>void,onError:()=>void){
- return onSnapshot(fitnessRef(uid),{includeMetadataChanges:true},snap=>{
-  const data=snap.data();onValue(data&&typeof data.start==='string'?{start:data.start,done:data.done||{}}:null,snap.metadata.fromCache);
+ return onSnapshot(query(collection(db,CHECKINS),where('userId','==',uid),where('habitId','==',FITNESS_ID)),{includeMetadataChanges:true},snap=>{
+  const data=snap.docs.find(d=>d.id===fitnessRef(uid).id)?.data();onValue(data&&typeof data.start==='string'?{start:data.start,done:data.done||{}}:null,snap.metadata.fromCache);
  },onError);
 }
 export async function initializeFitness(uid:string,local:SyncedFitness){
  if(auth.currentUser?.uid!==uid)throw new Error('Account changed');
  const ref=fitnessRef(uid);
- await runTransaction(db,async tx=>{const snap=await tx.get(ref);if(snap.exists())return;tx.set(ref,{userId:uid,habitId:FITNESS_ID,date:entryDate(),recordType:'fitness',completed:false,start:local.start,done:local.done});});
+ const existing=await getDocsFromServer(query(collection(db,CHECKINS),where('userId','==',uid),where('habitId','==',FITNESS_ID)));
+ if(existing.docs.some(d=>d.id===ref.id))return;
+ const batch=writeBatch(db);batch.set(ref,{userId:uid,habitId:FITNESS_ID,date:entryDate(),recordType:'fitness',completed:false,start:local.start,done:local.done},{merge:true});await batch.commit();
 }
 export async function updateFitness(uid:string,change:{start:string}|{day:string;exercise:string;complete:boolean}){
  if(auth.currentUser?.uid!==uid)throw new Error('Account changed');
@@ -192,11 +189,12 @@ export async function restorePlannerBackup(uid:string,input:unknown){
   }
  }
  if(records.length>400)throw new Error('This backup exceeds the 400-record safe restore limit.');
- return runTransaction(db,async tx=>{
-  const refs=records.map(r=>doc(db,r.name,r.id));
-  const snapshots=await Promise.all(refs.map(ref=>tx.get(ref)));
-  let restored=0;
-  snapshots.forEach((snap,i)=>{if(!snap.exists()){tx.set(refs[i],records[i].value);restored++;}});
-  return {restored,skipped:records.length-restored};
- });
+ // Query only records owned by this account; the existing rules do not permit
+ // direct reads of nonexistent documents. A restore must be done with other devices idle.
+ const snapshots=await Promise.all(names.map(name=>getDocsFromServer(query(collection(db,name),where('userId','==',uid)))));
+ if(auth.currentUser?.uid!==uid)throw new Error('Account changed');
+ const existing=new Set(snapshots.flatMap((snap,i)=>snap.docs.map(d=>names[i]+'/'+d.id)));
+ const missing=records.filter(r=>!existing.has(r.name+'/'+r.id));
+ const batch=writeBatch(db);for(const r of missing)batch.set(doc(db,r.name,r.id),r.value);if(missing.length)await batch.commit();
+ return {restored:missing.length,skipped:records.length-missing.length};
 }
