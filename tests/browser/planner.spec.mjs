@@ -1,7 +1,11 @@
 import {test,expect} from '@playwright/test';
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url);
 test('signed-in task and habit management on desktop and mobile',async({page},testInfo)=>{
  const capture=async(name,fullPage=false)=>{await page.screenshot({path:testInfo.outputPath('review-'+name+'.png'),fullPage,animations:'disabled'});};
- test.setTimeout(180000);
+ test.setTimeout(300000);
+ const accessibility=[];
+ const audit=async(name)=>{await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});const result=await page.evaluate(async()=>await window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}}));accessibility.push({screen:name,violations:result.violations.map(v=>({id:v.id,impact:v.impact,help:v.help,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))});};
  const errors=[];
  page.on('pageerror',error=>errors.push(error.message));
  // Prevent the smoke test from accessing real remote Firebase or other external services.
@@ -9,6 +13,11 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
  await page.goto('/');
  await expect(page.locator('.auth-form')).toBeVisible();
  await capture('sign-in');
+ await audit('sign-in');
+ const eye=page.getByRole('button',{name:'Show password',exact:true});
+ const eyeBox=await eye.boundingBox();
+ expect(eyeBox.width).toBeGreaterThanOrEqual(44);
+ expect(eyeBox.height).toBeGreaterThanOrEqual(44);
  await page.locator('.auth-tabs').getByRole('button',{name:'Create account'}).click();
  await page.getByPlaceholder('Name',{exact:true}).fill('KRAM QA');
  await page.getByPlaceholder('you@example.com').fill('qa-'+Date.now()+'-'+Math.random().toString(36).slice(2)+'@example.test');
@@ -25,6 +34,9 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
  const nav=(name)=>page.locator('.nav-item:visible,.bottom-item:visible').filter({hasText:name}).first();
  await expect(page.locator('.page-today')).toBeVisible();
  await capture('today-empty');
+ await page.locator('.skip-to-content').focus();
+ await page.keyboard.press('Enter');
+ await expect(page.locator('#main-content')).toBeFocused();
  await nav('More').click();
  await page.locator('.more-links').getByRole('button',{name:'To-do',exact:true}).click();
  const quick=page.locator('.list-quick-add');
@@ -161,11 +173,15 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
      await expect(bottom).toBeVisible();
      await expect(bottom.locator('.bottom-item')).toHaveCount(4);
      const bounds=await bottom.boundingBox();
-     expect(Math.abs(bounds.width-width)).toBeLessThanOrEqual(1);
+     const dock=await page.locator('.floating-dock').boundingBox();
+     expect(Math.abs(dock.width-width)).toBeLessThanOrEqual(1);
      expect(Math.abs(bounds.y+bounds.height-900)).toBeLessThanOrEqual(1);
      const fab=await page.locator('.floating-add').boundingBox();
      expect(Math.round(fab.width)).toBe(52);
-     expect(fab.y+fab.height).toBeLessThanOrEqual(bounds.y);
+     expect(fab.x).toBeGreaterThanOrEqual(bounds.x+bounds.width-1);
+     expect(fab.y).toBeGreaterThanOrEqual(dock.y);
+     expect(fab.y+fab.height).toBeLessThanOrEqual(dock.y+dock.height+1);
+     for(const item of await bottom.locator('.bottom-item').all()){const b=await item.boundingBox();expect(b.width).toBeGreaterThanOrEqual(44);expect(b.height).toBeGreaterThanOrEqual(44);}
      await expect(page.locator('.sidebar')).toBeHidden();
    }else{
      await expect(page.locator('.floating-dock')).toBeHidden();
@@ -184,10 +200,13 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
        if((width===390&&testInfo.project.name==='mobile')||(width===1440&&testInfo.project.name==='desktop')){
          await page.waitForTimeout(200);
          await capture(screen+'-'+width+'-'+(dark?'dark':'light'));
+         await audit(screen+'-'+width+'-'+(dark?'dark':'light'));
          if(screen==='today'||screen==='habits')await capture(screen+'-'+width+'-'+(dark?'dark':'light')+'-full',true);
        }
      }
    }
  }
+ await testInfo.attach('accessibility-audit',{body:JSON.stringify(accessibility,null,2),contentType:'application/json'});
+ console.log('Accessibility audit summary:',JSON.stringify(accessibility.map(s=>({screen:s.screen,violations:s.violations.map(v=>({id:v.id,impact:v.impact,count:v.nodes.length}))}))));
  expect(errors).toEqual([]);
 });
