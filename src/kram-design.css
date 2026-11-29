@@ -489,3 +489,12 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
 .app-shell .timetable-event .timetable-complete{min-width:28px;min-height:28px}
 .app-shell .timetable-event-main:focus-visible,.app-shell .timetable-complete:focus-visible{outline-offset:-2px}
 @media(max-width:767px){.app-shell .full-day-timeline{height:clamp(260px,calc(100dvh - 385px),540px);max-height:540px}}
+
+/* Correct the visible dark-mode active destination contrast and planner control sizing. */
+:root.dark:not(.kram-high-contrast) .app-shell .sidebar .nav-item.active{color:var(--text);background:var(--surface2)}
+:root.dark:not(.kram-high-contrast) .app-shell .sidebar .nav-item.active svg{color:inherit}
+.app-shell .page-schedule .schedule-date-row>button{min-width:44px}
+.app-shell .page-schedule .timetable-week-strip .timetable-day{min-height:44px}
+.app-shell .page-schedule .timetable-week-strip .timetable-day:not(.selected) span{color:var(--muted)}
+.app-shell .page-schedule .timetable-hour-label,.app-shell .page-schedule .timeline-legend span{color:var(--muted)}
+.app-shell .page-schedule .timetable-open-slot svg{opacity:1}
