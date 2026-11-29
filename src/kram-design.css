@@ -515,3 +515,60 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
 .app-shell .backup-restore{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
 .app-shell .backup-restore h3{font-size:17px;margin:0}
 .app-shell .backup-restore input[type=file]{max-width:100%;min-width:0;font-size:13px}
+
+/* Targeted alignment fixes; retain the current palette and structure. */
+.app-shell .topbar{gap:6px}
+.app-shell .header-workspace-switch{display:flex;align-items:center;gap:2px;padding:2px;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-inline:auto;min-width:0}
+.app-shell .header-workspace-switch button{min-height:44px;white-space:nowrap;padding:0 10px;font-size:12px;font-weight:600;border:0;border-radius:9px;background:transparent;color:var(--text)}
+.app-shell .header-workspace-switch button[aria-pressed=true]{background:var(--forest);color:var(--surface)}
+.app-shell .page-today .glance-panel{padding:0 0 8px}
+.app-shell .page-today .glance-grid{gap:12px}
+.app-shell .page-today .glance-panel .section-heading{background:var(--surface2);border-radius:9px;padding:0 10px;border-bottom:0;min-height:48px}
+.app-shell .page-today .glance-panel .section-heading h2{display:flex;align-items:center;gap:8px;color:var(--text);font-weight:700}
+.app-shell .page-today .glance-panel .section-heading h2 svg{color:var(--forest);flex-shrink:0}
+.app-shell .page-today .glance-panel .glance-empty{min-height:52px;padding-inline:4px}
+.app-shell .page-today .glance-panel .glance-row{padding-inline:4px}
+.app-shell .page-today .gita-compact{margin:0 0 12px}
+.app-shell .planner-tools-scroll{display:contents}
+.app-shell .planner-tools-overlay{position:fixed;inset:0;z-index:100;overflow:hidden}
+.app-shell .planner-tools-overlay .planner-tools-sheet{display:flex;flex-direction:column;align-self:auto;gap:8px;overflow:hidden;max-height:min(80dvh,var(--kram-visible-height,80dvh));min-height:0}
+.app-shell .planner-tools-sheet:before{flex-shrink:0}
+.app-shell .planner-tools-sheet .modal-heading{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;margin:0}
+.app-shell .planner-tools-sheet .planner-tools-scroll{display:block;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.app-shell .planner-tools-sheet .content-section{margin:0 0 10px;padding:0}
+.app-shell .planner-tools-sheet .task-list{padding:0 8px}
+.app-shell .planner-tools-sheet .task-row{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 8px;padding:8px 0;align-items:center}
+.app-shell .planner-tools-sheet .task-main{grid-column:2;min-width:0;text-align:left}
+.app-shell .planner-tools-sheet .task-row-actions{grid-column:2;max-width:none;justify-content:flex-start;gap:4px;flex-wrap:wrap;margin:0}
+.app-shell .planner-tools-sheet .task-row-actions button{width:44px;height:44px;min-height:44px;min-width:44px}
+.app-shell .planner-tools-sheet .task-main small{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.app-shell .timetable-event.task-event-overdue{border-left:3px solid var(--now)}
+@media(max-width:767px){
+ .app-shell .topbar{padding-inline:12px}
+ .app-shell .topbar .mobile-brand{flex:0 0 auto}
+ .app-shell .topbar .top-actions{margin-left:0;gap:2px}
+ .app-shell .header-workspace-switch button{padding-inline:7px;font-size:11px}
+ .app-shell .page-schedule .page-heading,.app-shell .page-habits .page-heading{align-items:center;gap:8px;margin-bottom:10px}
+ .app-shell .page-schedule .planner-view-options{gap:6px}
+ .app-shell .page-schedule .planner-view-options>.appearance-segments{flex:1;min-width:0}
+ .app-shell .page-schedule .planner-view-options>.secondary-button{padding-inline:10px;flex:0 0 auto}
+ .app-shell .page-schedule .schedule-date-row{display:grid;grid-template-columns:44px minmax(0,1fr) 44px auto;gap:4px;align-items:center}
+ .app-shell .page-schedule .planner-date-picker{min-width:0}
+ .app-shell .page-schedule .planner-date-picker input{width:100%;min-width:0}
+ .app-shell .page-schedule .planner-calendar{padding:0;margin-top:8px}
+ .app-shell .page-schedule .calendar-day{min-height:52px;padding:5px;border-radius:8px}
+ .app-shell .page-schedule .planner-calendar.week .calendar-day{min-height:100px}
+ .app-shell .page-schedule .planner-action-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .app-shell .page-schedule .planner-action-strip button{width:100%;padding-inline:6px;font-size:13px}
+ .app-shell .page-schedule .timeline-legend{padding:8px;gap:6px;flex-wrap:wrap}
+ .app-shell .page-schedule .planner-timeline-controls{margin:4px 0 8px}
+ .app-shell .page-habits .habit-list{display:grid;gap:8px;background:transparent;border:0;padding:0}
+ .app-shell .page-habits .habit-kind-card{align-items:center;gap:6px;padding:10px;margin:0;border:1px solid var(--line);border-inline-start:3px solid var(--habit-edge);border-radius:14px;background:var(--surface)}
+ .app-shell .page-habits .habit-kind-card .habit-info strong{font-size:15px;line-height:1.35}
+ .app-shell .page-habits .habit-kind-card.habit-quit .habit-visible-edit{grid-column:4}
+ .app-shell .page-habits .habit-kind-card .habit-check{justify-self:center}
+ .app-shell .page-habits .habit-kind-card .habit-visible-edit{justify-self:center}
+}
+@media(max-width:360px){.app-shell .topbar{padding-inline:8px;gap:4px}.app-shell .header-workspace-switch button{padding-inline:5px;font-size:10px}}
+:root.dark:not(.kram-high-contrast) .app-shell .header-workspace-switch button[aria-pressed=true]{color:var(--bg)}
+:root.kram-high-contrast .app-shell .header-workspace-switch button[aria-pressed=true]{background:var(--surface2);color:var(--text);outline:2px solid var(--text);outline-offset:-2px}
