@@ -210,6 +210,7 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
    }
  }
  await testInfo.attach('accessibility-audit',{body:JSON.stringify(accessibility,null,2),contentType:'application/json'});
+ console.log('Accessibility audit details:',JSON.stringify(accessibility.filter(s=>s.violations.length)));
  console.log('Accessibility audit summary:',JSON.stringify(accessibility.map(s=>({screen:s.screen,violations:s.violations.map(v=>({id:v.id,impact:v.impact,count:v.nodes.length}))}))));
  expect(errors).toEqual([]);
 });
