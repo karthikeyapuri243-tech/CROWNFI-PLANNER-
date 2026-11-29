@@ -765,3 +765,49 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
  .app-shell .page-progress :is(.progress-summary-card,.entry-streak-progress,.chart-section){padding:12px}
  .app-shell .page-schedule .schedule-section{padding:10px}
 }
+
+/* Today only — expressive bento dashboard, independent of other pages. */
+:root:not(.kram-high-contrast) .app-shell .page-today{--dash-indigo:#5745D9;--dash-teal:#087F78;--dash-blue:#1465C0;--dash-gold:#B77714}
+:root.dark:not(.kram-high-contrast) .app-shell .page-today{--dash-indigo:#B0A5FF;--dash-teal:#75E0C6;--dash-blue:#83C6FF;--dash-gold:#FFCA79}
+.app-shell .page-today .personalized-heading{position:relative;isolation:isolate;overflow:hidden;border-radius:22px;padding:24px 26px;min-height:112px;margin-bottom:0}
+:root:not(.kram-high-contrast) .app-shell .page-today .personalized-heading{background:linear-gradient(115deg,#4334B7,#6E4BE7 65%,#805CEB);color:#fff}
+:root:not(.kram-high-contrast) .app-shell .page-today .personalized-heading :is(h1,p){color:#fff}
+.app-shell .page-today .personalized-heading::before,.app-shell .page-today .personalized-heading::after{content:'';position:absolute;z-index:-1;pointer-events:none;border:1px solid #ffffff38;border-radius:50%;width:260px;height:260px;right:-35px;top:-140px;box-shadow:0 0 0 28px #ffffff0b,0 0 0 56px #ffffff0b}
+.app-shell .page-today .personalized-heading::after{width:130px;height:130px;top:60px;right:100px}
+.app-shell .page-today .gita-compact{border-radius:16px}
+:root:not(.kram-high-contrast) .app-shell .page-today .gita-compact{background:linear-gradient(105deg,color-mix(in srgb,#F4B34B 25%,var(--surface)),var(--surface));border-color:color-mix(in srgb,#E7A63E 48%,var(--line))}
+.app-shell .page-today .today-progress-card{padding:18px;border-radius:20px}
+.app-shell .page-today .today-progress-metrics{gap:14px}
+.app-shell .page-today .today-progress-metric{position:relative;overflow:hidden;isolation:isolate;padding:16px 18px;min-height:132px;border-radius:16px}
+:root:not(.kram-high-contrast) .app-shell .page-today .today-progress-metric{background:linear-gradient(125deg,#5145C9,#6B59E5);color:white;border:0}
+:root:not(.kram-high-contrast) .app-shell .page-today .today-progress-metric:nth-child(2){background:linear-gradient(125deg,#08756E,#139889)}
+:root:not(.kram-high-contrast) .app-shell .page-today .today-progress-metric :is(strong,small,span,svg){color:white}
+.app-shell .page-today .today-progress-metric::after{content:'';position:absolute;right:-16px;top:-40px;width:150px;height:150px;border:22px solid #ffffff14;border-radius:50%;z-index:-1;pointer-events:none}
+:root:not(.kram-high-contrast) .app-shell .page-today .today-progress-metric .today-progress-track{background:#ffffff40}
+:root:not(.kram-high-contrast) .app-shell .page-today .today-progress-metric .today-progress-track i{background:white}
+.app-shell .page-today .today-progress-metric>strong{font-size:36px;letter-spacing:-.04em}
+.app-shell .page-today .glance-grid .glance-panel{position:relative;overflow:hidden;padding:0 16px 12px;border-radius:20px;box-shadow:0 5px 20px #10172F08}
+:root:not(.kram-high-contrast) .app-shell .page-today .glance-grid .glance-panel{--section-accent:var(--dash-indigo);border-top:3px solid var(--section-accent)}
+:root:not(.kram-high-contrast) .app-shell .page-today .glance-grid .today-agenda{--section-accent:var(--dash-blue)}
+:root:not(.kram-high-contrast) .app-shell .page-today .glance-grid .glance-habits{--section-accent:var(--dash-teal)}
+.app-shell .page-today .glance-grid .glance-panel .section-heading{margin:0 0 6px;min-height:58px}
+.app-shell .page-today .glance-grid .glance-panel .section-heading h2{display:flex;align-items:center;gap:9px}
+.app-shell .page-today .glance-grid .glance-panel .section-heading h2 svg{box-sizing:content-box;padding:8px;border-radius:11px;background:color-mix(in srgb,var(--section-accent) 13%,var(--surface));color:var(--section-accent)}
+.app-shell .page-today .glance-grid .dashboard-empty{min-height:144px}
+.app-shell .page-today .dashboard-empty-icon{width:52px;height:52px;border-radius:17px}
+.app-shell .page-today .dashboard-empty-action{background:color-mix(in srgb,var(--section-accent) 10%,var(--surface))}
+.app-shell .page-today .today-secondary>.secondary-button{border-radius:14px}
+@media(min-width:1100px){
+ .app-shell .page-today .glance-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,.9fr);gap:14px}
+ .app-shell .page-today .glance-grid>.glance-habits{grid-column:auto}
+ .app-shell .page-today .glance-grid .glance-panel .section-heading h2{font-size:15px;gap:6px}
+ .app-shell .page-today .glance-grid .glance-panel .section-heading h2 svg{padding:5px}
+ .app-shell .page-today .glance-grid .glance-panel .today-section-link{font-size:11px;padding-inline:3px;white-space:normal}
+}
+@media(max-width:900px){
+ .app-shell .page-today .personalized-heading{padding:18px;min-height:92px}
+ .app-shell .page-today .today-progress-metric{padding:12px;min-height:112px}
+ .app-shell .page-today .today-progress-metric>strong{font-size:30px}
+ .app-shell .page-today .glance-grid .dashboard-empty{min-height:90px}
+ .app-shell .page-today .dashboard-empty-icon{width:44px;height:44px}
+}
