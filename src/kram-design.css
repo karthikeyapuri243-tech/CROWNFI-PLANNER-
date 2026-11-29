@@ -679,3 +679,22 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
  .app-shell .floating-dock{display:none!important}
  .app-shell .sidebar{display:flex!important}
 }
+
+/* Desktop Today refinement: retain the existing mobile dock and workspace switch. */
+.app-shell .header-workspace-switch .workspace-toggle-track{background:color-mix(in srgb,var(--muted) 24%,var(--surface));border:1px solid var(--line);padding:2px}
+.app-shell .header-workspace-switch[aria-checked=true] .workspace-toggle-track{background:var(--green)}
+.app-shell .header-workspace-switch .workspace-toggle-thumb{background:#fff}
+.app-shell .header-workspace-switch[aria-checked=true] .workspace-toggle-thumb{transform:translateX(24px)}
+.app-shell .page-today .glance-grid .glance-panel .section-heading{background:var(--surface2);border-bottom:1px solid var(--line)}
+.app-shell .page-today .glance-grid .glance-panel{border-color:var(--line)}
+@media(min-width:901px){
+ .app-shell .topbar .mobile-brand{display:none}
+ .app-shell .topbar .header-workspace-switch{margin-left:auto}
+ .app-shell .page-content.page-today{max-width:1080px;padding-inline:clamp(24px,4vw,48px)}
+ .app-shell .page-today .today-progress-card{padding:12px 16px}
+ .app-shell .page-today .today-progress-card .section-heading{margin-bottom:4px}
+ .app-shell .page-today .today-progress-metric{gap:3px}
+ .app-shell .page-today .glance-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+ .app-shell .page-today .glance-grid>.glance-panel:last-child{grid-column:1/-1}
+ .app-shell .floating-dock{display:none!important}
+}
