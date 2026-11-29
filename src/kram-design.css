@@ -337,3 +337,20 @@ body{font-family:var(--font-ui);font-size:var(--text-body);line-height:1.5;backg
  .app-shell .floating-dock .bottom-item{touch-action:manipulation}
  :root.kram-sheet-input-focused .app-shell .floating-dock{visibility:hidden}
 }
+
+/* Direct daily actions without duplicated status controls. */
+.app-shell .today-habit-row{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2);min-height:56px}
+.app-shell .today-habit-row .today-task-title{flex:1;min-width:0;text-align:left;min-height:var(--tap)}
+.app-shell .today-habit-row .today-row-action{min-width:var(--tap);min-height:var(--tap);color:var(--forest)}
+.app-shell .today-quit-actions{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2);flex:1 0 100%}
+.app-shell .today-quit-actions button{display:flex;align-items:center;justify-content:center;gap:4px;min-height:var(--tap);border:1px solid var(--line);border-radius:var(--radius-ctl);background:var(--surface);color:var(--text);font-size:var(--text-caption)}
+.app-shell .today-quit-actions button[aria-pressed=true]{background:var(--habits);border-color:var(--forest);font-weight:600}
+.app-shell .today-measure-link{width:auto;padding:0 8px;gap:4px;white-space:nowrap}
+.app-shell .task-date-section .todo-list-row:has(.direct-add-today){grid-template-columns:44px minmax(0,1fr) 44px 44px}
+.app-shell .direct-add-today{grid-column:3;grid-row:1;display:flex;align-items:center;justify-content:center;gap:0;position:relative;min-width:44px;min-height:44px;border:0;border-radius:var(--radius-ctl);color:var(--forest);background:var(--tasks)}
+.app-shell .direct-add-today svg+svg{position:absolute;right:4px;bottom:4px;background:var(--tasks);border-radius:50%}
+.app-shell .task-date-section .todo-list-row:has(.direct-add-today)>.task-action-menu{grid-column:4;grid-row:1}
+.app-shell .today-habit-row .today-row-action[aria-pressed=true] svg,.app-shell .habit-check.checked svg,.app-shell .task-check[aria-pressed=true] svg{animation:kram-check-pop var(--dur) var(--ease)}
+@keyframes kram-check-pop{0%{transform:scale(.8)}65%{transform:scale(1.13)}100%{transform:scale(1)}}
+@media(max-width:767px){.app-shell .task-date-section .todo-list-row:has(.direct-add-today){gap:4px;padding-inline:4px}}
+@media(prefers-reduced-motion:reduce){.app-shell .today-row-action svg,.app-shell .habit-check svg,.app-shell .task-check svg{animation:none!important}}
