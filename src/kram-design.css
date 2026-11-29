@@ -432,3 +432,52 @@ body{font-family:var(--font-ui);font-size:var(--text-body);line-height:1.5;backg
 .app-shell .page-today .glance-panel .today-task-title{font-weight:500}
 .app-shell .page-today .today-secondary{margin-top:var(--space-3)}
 @media(max-width:767px){.app-shell .page-today .today-progress-card{padding:12px}.app-shell .page-today .now-next-card{padding:12px}.app-shell .page-today .glance-panel .section-heading h2{font-size:17px}}
+
+/* Usability and accessibility: focus, generous hit areas and non-overlapping navigation. */
+.app-shell .skip-to-content{position:fixed;top:8px;left:8px;z-index:160;transform:translateY(-160%);padding:12px 16px;border-radius:12px;background:var(--surface);color:var(--text);border:2px solid var(--forest)}
+.app-shell .skip-to-content:focus{transform:none}
+.app-shell :is(button,a,input,textarea,select,summary,[tabindex]):focus-visible,.auth-page :is(button,input):focus-visible{outline:2px solid var(--forest);outline-offset:3px}
+html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+.app-shell :is(button,a,input,textarea,select,summary){scroll-margin-block:12px}
+.app-shell .full-day-timeline{scroll-padding:8px}
+.auth-page .auth-input>.auth-password-toggle svg{position:static;left:auto;color:inherit;flex:none}
+.auth-page .auth-input>.auth-password-toggle{align-self:stretch;position:relative;z-index:1;margin:0;padding:0;min-height:44px}
+.auth-page .auth-input input{width:100%;max-width:none;flex:1 1 0}
+.auth-page .auth-input input::placeholder{color:var(--muted);opacity:1}
+.app-shell .habit-kind-card .habit-emoji{display:grid;place-items:center;width:40px;height:40px;min-width:40px;min-height:40px;border-radius:12px}
+.app-shell .habit-kind-card .habit-info{min-width:0;overflow-wrap:anywhere}
+.app-shell .habit-kind-card .habit-info strong{font-size:16px;line-height:1.45}
+.app-shell .habit-kind-card .habit-added-date{line-height:1.4;font-size:12.5px!important}
+.app-shell .habit-kind-card .habit-info .habit-kind-label{flex-wrap:wrap;line-height:1.4}
+.app-shell .habit-kind-card .quit-habit-actions button{min-height:44px}
+.app-shell .page-schedule .planner-view-options button,.app-shell .page-schedule .schedule-date-row button,.app-shell .page-schedule .schedule-date-row input,.app-shell .timetable-week-strip button{min-height:44px}
+.app-shell .timetable-open-slot svg{opacity:.75}
+.app-shell .timetable-open-slot:focus-visible svg,.app-shell .timetable-open-slot:hover svg{opacity:1}
+.app-shell .today-progress-metric>span,.app-shell .today-progress-streak{font-size:var(--text-caption)}
+.app-shell .task-action-menu summary{list-style:none}
+.app-shell .today-section-link{min-height:44px}
+@media(max-width:767px){
+ /* Four destinations plus a separate Add action in a reserved slot. Nothing floats over the list. */
+ .app-shell .floating-dock{display:grid!important;grid-template-columns:minmax(0,1fr) 56px;align-items:start;gap:4px;padding:0 max(8px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px,env(safe-area-inset-left));box-sizing:border-box;background:var(--surface);border-top:1px solid var(--line);pointer-events:auto}
+ .app-shell .floating-dock .bottom-nav{position:static;inset:auto;width:100%;height:calc(var(--nav-h) - 1px);padding:4px 0;border:0;background:transparent;align-items:stretch;box-sizing:border-box}
+ .app-shell .floating-dock .bottom-item{padding-inline:0;min-height:44px;min-width:0}
+ .app-shell .floating-dock .bottom-item .dock-selection{inset:2px 1px;border-radius:12px}
+ .app-shell .floating-dock .floating-add{position:static;inset:auto;width:52px;height:52px;align-self:center;justify-self:center;margin:4px 0;box-shadow:none;font-size:12px}
+ .app-shell .page-content{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + var(--space-5))}
+ .app-shell .momentum-toast{bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 12px)}
+ .app-shell .habit-kind-card{display:grid;grid-template-columns:40px minmax(0,1fr) 44px 44px;gap:6px;align-items:start;padding:10px}
+ .app-shell .habit-kind-card .habit-info{grid-column:2;align-self:center}
+ .app-shell .habit-kind-card .habit-check{grid-column:3;align-self:center}
+ .app-shell .habit-kind-card .habit-visible-edit{grid-column:4;align-self:center}
+ .app-shell .habit-kind-card>.icon-button:not(.habit-visible-edit){grid-column:4;grid-row:2;justify-self:end;min-height:44px;width:44px}
+ .app-shell .habit-kind-card.habit-quit .habit-visible-edit{grid-column:3}
+ .app-shell .habit-kind-card.habit-quit>.icon-button:not(.habit-visible-edit){grid-row:1}
+ .app-shell .habit-kind-card>div{grid-column:1/-1}
+ .app-shell .page-schedule .planner-view-options{gap:6px;margin-bottom:8px}
+ .app-shell .page-schedule .schedule-date-row{gap:4px;margin-bottom:8px}
+ .app-shell .page-schedule .planner-action-strip{margin:6px 0;gap:6px}
+ .app-shell .page-schedule .timeline-legend{margin:4px 0}
+ .app-shell .page-schedule .planner-timeline-controls{margin:6px 0}
+ :root.kram-sheet-input-focused .app-shell .floating-dock{visibility:hidden}
+}
+@media (forced-colors:active){.app-shell :is(button,a,input,textarea,select,summary):focus-visible,.auth-page :is(button,input):focus-visible{outline:2px solid Highlight}.app-shell .bottom-item[aria-current=page]{border:2px solid Highlight}}
