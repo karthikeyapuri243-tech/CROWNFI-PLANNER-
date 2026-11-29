@@ -481,3 +481,11 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
  :root.kram-sheet-input-focused .app-shell .floating-dock{visibility:hidden}
 }
 @media (forced-colors:active){.app-shell :is(button,a,input,textarea,select,summary):focus-visible,.auth-page :is(button,input):focus-visible{outline:2px solid Highlight}.app-shell .bottom-item[aria-current=page]{border:2px solid Highlight}}
+
+/* The legacy full-day minimum height defeated the intended scroll container. */
+.app-shell .full-day-timeline{min-height:0;height:clamp(280px,calc(100dvh - 310px),600px);max-height:600px;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scrollbar-width:thin}
+.app-shell .full-day-timeline:focus-visible{outline-offset:2px}
+.app-shell .main-area[inert] .momentum-toast{display:none}
+.app-shell .timetable-event .timetable-complete{min-width:28px;min-height:28px}
+.app-shell .timetable-event-main:focus-visible,.app-shell .timetable-complete:focus-visible{outline-offset:-2px}
+@media(max-width:767px){.app-shell .full-day-timeline{height:clamp(260px,calc(100dvh - 385px),540px);max-height:540px}}
