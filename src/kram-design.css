@@ -222,3 +222,16 @@
  .app-shell .timetable-week-strip .timetable-day{min-width:0;padding-inline:2px}
  .app-shell .page-heading h1{font-size:30px}
 }
+
+/* Keep the timeline in front; compact devices reveal unscheduled work on demand. */
+.app-shell .planner-action-strip{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.app-shell .planner-action-strip button{min-height:44px}
+.app-shell .planner-tools-hidden{display:none}
+.app-shell .planner-tools-overlay{position:fixed;inset:0;z-index:100;background:#12171470;display:flex;align-items:flex-end;justify-content:center}
+.app-shell .planner-tools-sheet{background:var(--surface);width:100%;max-width:640px;max-height:min(80dvh,var(--kram-visible-height,80dvh));overflow:auto;padding:16px 16px calc(16px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;animation:kram-tools-in .18s ease-out;box-sizing:border-box}
+@keyframes kram-tools-in{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
+.app-shell .task-date-section .task-row{touch-action:pan-y}
+.app-shell .task-action-popover button{min-height:44px}
+@media(min-width:768px){.app-shell .planner-tools-overlay{align-items:center;padding:24px}.app-shell .planner-tools-sheet{border-radius:16px}}
+@media(max-width:767px){.app-shell .timetable-week-strip .timetable-day span{max-width:1ch;overflow:hidden;white-space:nowrap}}
+@media(prefers-reduced-motion:reduce){.app-shell .planner-tools-sheet{animation:none}}
