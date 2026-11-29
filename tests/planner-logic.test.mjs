@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {habitStarts,habitArchived,habitActiveOn,timeIntervalsOverlap,nextRepeatDate,nextQuitCheckin,parseQuickTask} from '../src/lib/plannerLogic.ts';
+import {habitStarts,habitArchived,habitActiveOn,timeIntervalsOverlap,commitmentOccursOn,commitmentConflictsWithTask,nextRepeatDate,nextQuitCheckin,parseQuickTask} from '../src/lib/plannerLogic.ts';
 const habit={createdAt:'2026-11-01T12:00:00',startDate:'2026-11-03',endDate:'2026-11-30'};
 test('start and end dates are inclusive',()=>{
   assert.equal(habitActiveOn(habit,'2026-11-02'),false);
@@ -58,4 +58,21 @@ test('quick add parses time and duration with safe defaults',()=>{
  assert.deepEqual(parseQuickTask('Walk 6:15 am 20m'),{title:'Walk',time:'06:15',duration:20});
  assert.deepEqual(parseQuickTask('Read 12am'),{title:'Read',time:'00:00',duration:30});
  assert.deepEqual(parseQuickTask('Read a book'),{title:'Read a book',time:'',duration:0});
+});
+
+test('single weekly commitment exception preserves all other occurrences',()=>{
+ const block={repeat:'weekly',days:[1,3],excludedDates:['2026-11-30']};
+ assert.equal(commitmentOccursOn(block,'2026-11-30'),false);
+ assert.equal(commitmentOccursOn(block,'2026-12-02'),true);
+ assert.equal(commitmentOccursOn(block,'2026-12-07'),true);
+ assert.equal(commitmentOccursOn(block,'2026-12-01'),false);
+});
+test('commitments reject overlapping unfinished scheduled tasks but allow adjacent and completed tasks',()=>{
+ const block={repeat:'weekly',days:[1],startTime:'09:00',endTime:'10:00'};
+ const task={dueDate:'2026-12-07',scheduledDate:'2026-12-07',dueTime:'09:30',durationMinutes:30,completed:false};
+ assert.equal(commitmentConflictsWithTask(block,task,'2026-11-29'),true);
+ assert.equal(commitmentConflictsWithTask(block,{...task,dueTime:'10:00'},'2026-11-29'),false);
+ assert.equal(commitmentConflictsWithTask(block,{...task,completed:true},'2026-11-29'),false);
+ assert.equal(commitmentConflictsWithTask({...block,excludedDates:['2026-12-07']},task,'2026-11-29'),false);
+ assert.equal(commitmentConflictsWithTask({...block,repeat:'once',date:'2026-12-08'},task,'2026-11-29'),false);
 });
