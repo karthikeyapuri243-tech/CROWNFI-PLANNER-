@@ -341,8 +341,8 @@ export default function App() {
   const plannerHold=useRef<{timer:ReturnType<typeof setTimeout>;x:number;y:number}|null>(null);
   const cancelPlannerHold=()=>{if(plannerHold.current){clearTimeout(plannerHold.current.timer);plannerHold.current=null;}};
   useEffect(()=>()=>cancelPlannerHold(),[]);
-  const [compactPlanner,setCompactPlanner]=useState(()=>window.innerWidth<=1100);
-  useEffect(()=>{const mq=window.matchMedia('(max-width:1100px)');const change=()=>{setCompactPlanner(mq.matches);setPlannerToolsOpen(false);};mq.addEventListener('change',change);return()=>mq.removeEventListener('change',change);},[]);
+  const [compactPlanner,setCompactPlanner]=useState(()=>window.innerWidth<1100);
+  useEffect(()=>{const mq=window.matchMedia('(max-width:1099px)');const change=()=>{setCompactPlanner(mq.matches);setPlannerToolsOpen(false);};mq.addEventListener('change',change);return()=>mq.removeEventListener('change',change);},[]);
   useEffect(()=>{setPlannerToolsOpen(false);},[tab,selectedDate]);
   const [copyDayOpen,setCopyDayOpen]=useState(false);
   const [copyDayDate,setCopyDayDate]=useState('');
