@@ -1,6 +1,6 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, connectAuthEmulator } from 'firebase/auth';
-import { initializeFirestore, connectFirestoreEmulator } from 'firebase/firestore';
+import { initializeFirestore, connectFirestoreEmulator, persistentLocalCache, persistentMultipleTabManager } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 
 // Test-only emulator mode: impossible in a production build or a non-loopback browser.
@@ -16,7 +16,8 @@ googleProvider.setCustomParameters({
 
 // Use standard Firestore with ignoreUndefinedProperties to prevent iframe/sandboxing locks and handle undefined fields gracefully
 const db = initializeFirestore(app, {
-  ignoreUndefinedProperties: true
+  ignoreUndefinedProperties: true,
+  ...(!emulatorMode?{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})}:{})
 }, emulatorMode?'(default)':(firebaseConfig as any).firestoreDatabaseId || '(default)');
 if(emulatorMode){connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});connectFirestoreEmulator(db,'127.0.0.1',8080);}
 
