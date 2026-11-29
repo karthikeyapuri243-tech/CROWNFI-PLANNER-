@@ -698,3 +698,30 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
  .app-shell .page-today .glance-grid>.glance-panel:last-child{grid-column:1/-1}
  .app-shell .floating-dock{display:none!important}
 }
+
+/* Expressive, calm dashboard: individual section colours, shared geometry. */
+.app-shell .page-today{--task-accent:#3974a6;--schedule-accent:#7760ba;--habit-accent:#b77826;--wisdom-accent:#b98232}
+:root.dark .app-shell .page-today{--task-accent:#82b9ef;--schedule-accent:#b7a4fa;--habit-accent:#efba71;--wisdom-accent:#e8b568}
+.app-shell .page-today .personalized-heading{padding:18px 20px;margin-bottom:12px;border-radius:20px;background:linear-gradient(115deg,color-mix(in srgb,var(--schedule-accent) 12%,var(--surface)),color-mix(in srgb,var(--wisdom-accent) 9%,var(--surface)));border:1px solid color-mix(in srgb,var(--schedule-accent) 18%,var(--line))}
+.app-shell .page-today .personalized-heading h1{font-size:clamp(27px,3vw,40px);line-height:1.16}
+.app-shell .page-today .gita-compact{background:color-mix(in srgb,var(--wisdom-accent) 8%,var(--surface));border-color:color-mix(in srgb,var(--wisdom-accent) 42%,var(--surface))}
+.app-shell .page-today .today-progress-card{border-radius:20px;box-shadow:0 8px 24px color-mix(in srgb,var(--text) 5%,transparent)}
+.app-shell .page-today .today-progress-metrics{gap:10px}
+.app-shell .page-today .today-progress-metric{--metric:var(--task-accent);padding:12px;border-radius:13px;background:color-mix(in srgb,var(--metric) 9%,var(--surface));border:1px solid color-mix(in srgb,var(--metric) 20%,var(--surface));gap:5px}
+.app-shell .page-today .today-progress-metric:nth-child(2){--metric:var(--habit-accent)}
+.app-shell .page-today .today-progress-metric>strong,.app-shell .page-today .today-progress-metric>span:first-child svg{color:var(--metric)}
+.app-shell .page-today .today-progress-metric .today-progress-track i{background:var(--metric)}
+.app-shell .page-today .glance-grid .glance-panel{--section-accent:var(--task-accent);border:1px solid color-mix(in srgb,var(--section-accent) 26%,var(--line));border-radius:18px;box-shadow:0 5px 16px color-mix(in srgb,var(--text) 4%,transparent);padding:0 14px 8px}
+.app-shell .page-today .glance-grid .today-agenda{--section-accent:var(--schedule-accent)}
+.app-shell .page-today .glance-grid .glance-habits{--section-accent:var(--habit-accent)}
+.app-shell .page-today .glance-grid .glance-panel .section-heading{margin:0 -14px 4px;padding:0 14px;background:color-mix(in srgb,var(--section-accent) 15%,var(--surface));border-bottom:1px solid color-mix(in srgb,var(--section-accent) 20%,var(--line));min-height:52px}
+.app-shell .page-today .glance-grid .glance-panel .section-heading h2 svg{color:var(--section-accent)}
+.app-shell .page-today .glance-grid .glance-panel .glance-empty{min-height:64px}
+.app-shell .page-today .today-progress-streak svg{color:var(--wisdom-accent)}
+@media(min-width:1100px){
+ .app-shell .page-content.page-today{max-width:1180px}
+ .app-shell .page-today .glance-grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+ .app-shell .page-today .glance-grid>.glance-panel:last-child{grid-column:auto}
+ .app-shell .page-today .glance-grid .glance-panel .section-heading{flex-wrap:wrap;gap:0 4px}
+}
+@media(max-width:900px){.app-shell .page-today .personalized-heading{padding:14px}.app-shell .page-today .today-progress-metric{padding:10px}}
