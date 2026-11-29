@@ -40,6 +40,12 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
  await expect(wisdom.getByRole('button')).toHaveAttribute('aria-expanded','true');
  await wisdom.getByRole('button').click();
  await expect(wisdom.getByRole('button')).toHaveAttribute('aria-expanded','false');
+ const workspace=page.getByRole('group',{name:'Workspace',exact:true});
+ await expect(workspace.getByRole('button',{name:'Personal',exact:true})).toHaveAttribute('aria-pressed','true');
+ await workspace.getByRole('button',{name:'Internship',exact:true}).click();
+ await expect(page.locator('.page-internship')).toBeVisible();
+ await workspace.getByRole('button',{name:'Personal',exact:true}).click();
+ await expect(page.locator('.page-today')).toBeVisible();
  await capture('today-empty');
  await page.locator('.skip-to-content').focus();
  await page.keyboard.press('Enter');
@@ -97,8 +103,21 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
    await expect(sheet).toBeHidden();
    await expect(page.locator('.page-schedule')).toBeVisible();
    await page.locator('.planner-action-strip').getByRole('button',{name:/Unscheduled/}).click();
-   await expect(page.getByRole('dialog',{name:'Unscheduled tasks'}).getByText('QA mobile entry',{exact:true})).toBeVisible();
-   await page.getByRole('button',{name:'Close unscheduled tasks'}).click();
+   const listSheet=page.getByRole('dialog',{name:'Unscheduled tasks'});
+   await expect(listSheet.getByText('QA mobile entry',{exact:true})).toBeVisible();
+   await page.evaluate(async()=>{const {auth}=await import('/src/lib/firebase.ts');const {createPlannerTask}=await import('/src/lib/plannerDb.ts');for(let i=0;i<5;i++)await createPlannerTask(auth.currentUser.uid,{title:'QA populated task '+i,listKind:'todo',dueDate:'',scheduledDate:'',dueTime:'',durationMinutes:30,priority:'Medium',completed:false});});
+   await expect(listSheet.getByText('QA populated task 4',{exact:true})).toBeVisible();
+   const sheetClose=listSheet.getByRole('button',{name:'Close unscheduled tasks'});
+   await expect.poll(async()=>{const b=await sheetClose.boundingBox();return !!b&&b.y>=0&&b.y+b.height<=page.viewportSize().height;}).toBe(true);
+   await expect.poll(()=>listSheet.locator('.planner-tools-scroll').evaluate(el=>el.scrollHeight>el.clientHeight)).toBe(true);
+   await listSheet.getByRole('button',{name:/QA populated task 4/}).click();
+   await expect(page.getByRole('dialog',{name:'Edit task'})).toBeVisible();
+   await expect(listSheet).toHaveCount(0);
+   await page.getByRole('button',{name:'Close task form'}).click();
+   await page.getByRole('button',{name:'Next period'}).click();
+   await page.getByRole('button',{name:'Auto-schedule',exact:true}).click();
+   await expect(page.locator('.timetable-event').filter({hasText:'QA populated task 4'})).toBeVisible({timeout:20000});
+   await page.locator('.schedule-date-row').getByRole('button',{name:'Today',exact:true}).click();
  }
  await nav('Today').click();
  await expect(page.locator('.today-actions').getByRole('button',{name:'Add task',exact:true})).toBeVisible();
