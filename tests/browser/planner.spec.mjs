@@ -10,6 +10,10 @@ test('signed-in task and habit management on desktop and mobile',async({page})=>
  await page.getByPlaceholder('Name',{exact:true}).fill('KRAM QA');
  await page.getByPlaceholder('you@example.com').fill('qa-'+Date.now()+'-'+Math.random().toString(36).slice(2)+'@example.test');
  await page.getByPlaceholder('At least 6 characters').fill('demo-password-only');
+ await page.getByRole('button',{name:'Show password',exact:true}).click();
+ await expect(page.getByPlaceholder('At least 6 characters')).toHaveAttribute('type','text');
+ await page.getByRole('button',{name:'Hide password',exact:true}).click();
+ await expect(page.getByPlaceholder('At least 6 characters')).toHaveAttribute('type','password');
  await page.locator('.auth-submit').click();
  await expect(page.locator('.app-shell')).toBeVisible({timeout:30000});
  const close=page.getByRole('button',{name:"Close what's new"});
@@ -100,8 +104,13 @@ test('signed-in task and habit management on desktop and mobile',async({page})=>
  await expect(todayRow).toBeVisible();
  await todayRow.getByRole('button',{name:'Complete QA dashboard task',exact:true}).click();
  await expect(todayRow.getByRole('button',{name:'Reopen QA dashboard task',exact:true})).toHaveAttribute('aria-pressed','true');
+ const progress=page.getByRole('region',{name:'Daily progress',exact:true});
+ await expect(progress).toBeVisible();
+ await expect(progress.locator('.today-progress-metric').first()).toContainText('1 /');
+ await expect(progress.locator('.today-progress-metric').first()).toContainText('remaining');
  await todayRow.getByRole('button',{name:'Reopen QA dashboard task',exact:true}).click();
  await expect(todayRow.getByRole('button',{name:'Complete QA dashboard task',exact:true})).toBeVisible();
+ await expect(progress.locator('.today-progress-metric').first()).toContainText('0 /');
  await nav('Habits').click();
  await page.locator('.page-habits .page-heading').getByRole('button',{name:'Add habit',exact:true}).click();
  const quitForm=page.getByRole('dialog',{name:'New habit'});
