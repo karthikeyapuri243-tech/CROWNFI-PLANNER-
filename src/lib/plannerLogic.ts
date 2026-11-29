@@ -21,3 +21,22 @@ export function nextRepeatDate(value:string,repeat:RepeatRule,days:number[]=[]):
   }
   return localDateKey(d);
 }
+
+
+// A quit-habit check-in is one daily outcome. Selecting it again clears it.
+export function nextQuitCheckin(previous:{completed?:boolean;slipped?:boolean}|undefined,kind:'clean'|'slip'){
+  const same=kind==='clean'?!!previous?.completed:!!previous?.slipped;
+  return {completed:kind==='clean'&&!same,slipped:kind==='slip'&&!same,skipped:false};
+}
+
+// Limited, predictable natural-language syntax: title + time + optional duration.
+export function parseQuickTask(raw:string){
+ const text=raw.trim();
+ const match=text.match(/^(.*?)\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)(?:\s+(\d+)\s*(h|hr|hrs|m|min|mins))?$/i);
+ if(!match)return {title:text,time:'',duration:0};
+ const hour=Number(match[2]),minute=Number(match[3]||0);
+ const duration=match[5]?Number(match[5])*(match[6].toLowerCase().startsWith('h')?60:1):30;
+ if(!match[1].trim()||hour<1||hour>12||minute>59||duration<1||duration>1440)return {title:text,time:'',duration:0};
+ const h=hour%12+(match[4].toLowerCase()==='pm'?12:0);
+ return {title:match[1].trim(),time:String(h).padStart(2,'0')+':'+String(minute).padStart(2,'0'),duration};
+}

@@ -1,0 +1,508 @@
+:root {
+  /* Spacing: 4px grid. */
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:24px; --space-6:32px;
+  /* Layout sizes. */
+  --content-max:720px; --planner-max:1100px;
+  --sidebar-w:232px; --sidebar-icon-w:72px; --nav-h:64px; --tap:44px;
+  /* Type. */
+  --font-ui:"Inter","Plus Jakarta Sans",system-ui,sans-serif;
+  --font-serif:"Fraunces",Georgia,serif;
+  --text-caption:12.5px; --text-body:15px; --text-lg:17px; --text-h2:20px; --text-h1:28px;
+  /* Shape and depth. */
+  --radius-card:16px; --radius-ctl:12px; --radius-block:10px; --radius-pill:999px;
+  --shadow-raise:0 1px 2px rgba(31,42,36,.06),0 8px 24px rgba(31,42,36,.08);
+  /* Motion. */
+  --ease:cubic-bezier(.2,.8,.2,1); --dur:180ms;
+  --on-saffron:#1F2A24;
+}
+/* KRAM 2 design system — warm paper / graphite.
+ * Loaded after legacy layout styles; no dependency on external fonts.
+ * Keep semantic colors, custom accents, high contrast and reduced motion intact.
+ */
+:root:not(.kram-high-contrast){
+  --bg:#f4f3ee;--surface:#fffefa;--surface2:#ebeae3;--text:#242721;--muted:#5e645a;--line:#dcded5;
+  --lavender:#e6e2f1;--peach:#f2e1d2;--rose:#eedfe6;--gradient:#e3e8d9;
+  --momentum-ink:#303b2c;--planned-ink:#513a29;--habit-ink:#533d4a;--lavender-ink:#484158;
+  --shadow:0 2px 12px #25291e09;
+}
+:root.dark:not(.kram-high-contrast){
+  --bg:#151718;--surface:#202325;--surface2:#2b2e30;--text:#f0f0e9;--muted:#b4b9b3;--line:#373b3b;
+  --lavender:#343143;--peach:#3b3029;--rose:#3b303a;--gradient:#29342c;
+  --momentum-ink:#dce9d1;--planned-ink:#ebc8aa;--habit-ink:#e3c7d7;--lavender-ink:#d9d1e8;
+  --shadow:0 4px 18px #00000018;
+}
+:root:not(.kram-high-contrast) .app-shell:not(.internship-mode){--green:#394b34;--green-soft:#e1e8d9;--accent-ink:#fff}
+:root.dark:not(.kram-high-contrast) .app-shell:not(.internship-mode){--green:#d5e3c8;--green-soft:#333e32;--accent-ink:#1f2a1c}
+:root[data-kram-accent]:not([data-kram-accent="default"]):not(.kram-high-contrast) .app-shell:not(.internship-mode){--green:var(--personal-accent);--green-soft:var(--personal-accent-soft);--accent-ink:var(--personal-accent-ink)}
+:root:not(.kram-high-contrast) .internship-mode{
+  --bg:#f5efe7;--surface:#fffaf3;--surface2:#eee5da;--text:#322a23;--muted:#695d52;--line:#e0d5c7;--green:#795033;--green-soft:#efdfd0;--accent-ink:#fff;--gradient:#efe0cf;
+}
+:root.dark:not(.kram-high-contrast) .internship-mode{
+  --bg:#1a1816;--surface:#24211e;--surface2:#302b26;--text:#f0e9e1;--muted:#c3b4a5;--line:#403830;--green:#e6c19c;--green-soft:#3d3128;--accent-ink:#2a2018;--gradient:#3b3026;
+}
+/* Hierarchy: one large title, legible content, quiet supporting information. */
+.app-shell .page-heading{align-items:center;gap:12px;margin-bottom:22px}
+.app-shell .page-heading h1{font-weight:650;letter-spacing:-.052em;line-height:1.13;font-size:clamp(31px,3.6vw,44px);margin:0 0 7px}
+.app-shell .page-heading p{font-size:14px;line-height:1.55;color:var(--muted)}
+.app-shell .section-heading h2{font-size:18px;letter-spacing:-.025em;font-weight:650}
+.app-shell .nav-item{font-size:14px;min-height:46px;border-radius:12px}
+.app-shell .nav-item.active{background:var(--green-soft);color:var(--green);font-weight:650}
+.app-shell .nav-item.active svg{stroke-width:2.1}
+.app-shell .sidebar{background:var(--surface);border-color:var(--line)}
+.app-shell .brand{padding-bottom:32px}
+.app-shell .topbar{background:var(--bg);border-bottom:1px solid var(--line)}
+.app-shell .topbar .icon-button{border-radius:12px}
+.app-shell .primary-button,.app-shell .secondary-button{border-radius:12px;min-height:44px;font-weight:600}
+.app-shell .primary-button:not(:disabled){background:var(--green);border-color:var(--green);color:var(--accent-ink)}
+.app-shell.internship-mode .primary-button:not(:disabled){background:var(--work-accent);border-color:var(--work-accent);color:var(--work-accent-ink)}
+.app-shell .secondary-button{background:var(--surface);border-color:var(--line);color:var(--text)}
+.app-shell :is(.task-list,.habit-list,.chart-section,.settings-section,.schedule-planner-card,.glance-panel,.internship-work-card){border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow);border-radius:18px}
+.app-shell .task-row,.app-shell .habit-row{border-color:var(--line)}
+.app-shell :is(.task-main strong,.habit-info strong,.glance-name,.internship-work-main strong,.work-desk-title strong){font-size:15px;line-height:1.42;font-weight:600;overflow-wrap:anywhere}
+.app-shell :is(.task-main small,.task-main>span,.habit-info>span,.internship-work-main small,.work-desk-title small,.glance-row>small,.glance-row>time){font-size:12px;line-height:1.45}
+.app-shell .quick-add-task{border:1px solid var(--line);background:var(--surface);border-radius:15px;min-height:54px}
+.app-shell .quick-add-task input{font-size:16px;min-width:0}
+.app-shell .quick-add-submit{border-radius:10px;min-height:40px}
+.app-shell .modal-card{border-radius:22px;border-color:var(--line)}
+.app-shell .modal-heading h2{font-size:23px;letter-spacing:-.035em}
+.app-shell .modal-card input:not([type="checkbox"]):not([type="radio"]),.app-shell .modal-card textarea,.app-shell .modal-card select{font-size:16px;min-height:44px}
+.app-shell .modal-card label{font-size:13px}
+.app-shell .entry-hero{background:var(--lavender)}
+.app-shell .entry-hero-work,.app-shell .entry-hero-someday{background:var(--peach)}
+.app-shell .entry-hero-habit{background:var(--lavender)}
+/* Today's page: clear groups with room for long task titles. */
+.app-shell .page-today .glance-grid{gap:14px}
+.app-shell .page-today .glance-panel{border-color:var(--line);padding:15px 17px;border-radius:18px}
+.app-shell .page-today .glance-tasks .glance-row{min-height:58px}
+.app-shell .page-today .today-task-title{font-weight:550;font-size:15px}
+.app-shell .page-today .mosaic-progress{background:var(--gradient);color:var(--momentum-ink);border-radius:18px;box-shadow:none}
+.app-shell .page-today .today-secondary{display:grid;gap:8px}
+.app-shell .page-today .today-secondary>button{margin-bottom:0!important}
+.app-shell .page-today .gita-compact{margin:0}
+.app-shell .work-desk-summary>button{border-color:var(--line);background:var(--surface);box-shadow:var(--shadow)}
+.app-shell .work-desk-summary>button:nth-child(2) strong{color:#9b3c32}
+:root.dark .app-shell .work-desk-summary>button:nth-child(2) strong{color:#f1a79c}
+/* Preserve priority, completion and task color semantics. */
+.app-shell .timetable-week-strip .timetable-day{border-radius:12px}
+.app-shell .timetable-week-strip .timetable-day.selected{background:var(--green);color:var(--accent-ink)}
+.app-shell .timetable-week-strip .timetable-day.selected span{color:inherit}
+.app-shell .floating-dock .bottom-item.active{color:var(--green)}
+.app-shell .floating-dock .bottom-item .dock-selection{background:var(--green-soft)}
+.app-shell .floating-add{background:var(--green);color:var(--accent-ink)}
+.app-shell.internship-mode .floating-add{background:var(--work-accent);color:var(--work-accent-ink)}
+.app-shell :is(button,a,input,textarea,select,summary):focus-visible{outline:2px solid var(--green);outline-offset:3px}
+@media(min-width:901px){
+  .app-shell .page-content{padding-top:36px}
+  .app-shell .page-today .glance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .app-shell .page-today .glance-panel:last-child{grid-column:1/-1}
+  .app-shell .page-today .today-secondary{grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:start}
+}
+@media(max-width:900px){
+  .app-shell .page-heading h1{font-size:32px}
+  .app-shell .page-content{padding-top:24px}
+  .app-shell .floating-dock .bottom-item span:not(.dock-selection){font-size:10px}
+  .app-shell .floating-dock .bottom-item{min-height:48px}
+  .app-shell .modal-card{border-radius:22px 22px 0 0}
+}
+@media(max-width:480px){
+  .app-shell .page-heading h1{font-size:29px}
+  .app-shell .page-heading p{font-size:13px}
+  .app-shell .page-today .glance-panel{padding:12px 13px}
+  .app-shell .section-heading h2{font-size:17px}
+  .app-shell .topbar{gap:4px;padding-inline:10px}
+  .app-shell .topbar .top-actions{gap:3px}
+}
+:root[data-kram-size="large"] .app-shell :is(.today-task-title,.work-desk-title strong,.glance-name){font-size:17px}
+:root[data-kram-size="small"] .app-shell :is(.today-task-title,.work-desk-title strong,.glance-name){font-size:13px}
+:root.kram-high-contrast .app-shell :is(button,a,input,textarea,select,summary):focus-visible{outline:3px solid var(--text)!important}
+@media(prefers-reduced-motion:reduce){.app-shell *{scroll-behavior:auto!important}}
+
+/* Mobile-first shell: four destinations and a single reading column. */
+.app-shell .main-area{min-width:0;max-width:100%}
+.app-shell .page-content{max-width:var(--content-max);width:100%;margin-inline:auto;box-sizing:border-box;min-width:0;padding-inline:clamp(12px,3vw,28px)}
+.app-shell .topbar{display:flex;justify-content:space-between;align-items:center;min-height:56px;padding:8px 16px}
+.app-shell .topbar .mobile-brand{display:block;font-weight:700;font-size:22px;cursor:default}
+.app-shell .topbar .top-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+.app-shell .sync-icon{display:grid;place-items:center;color:var(--muted);width:28px;height:28px}
+.app-shell .floating-dock .floating-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:56px;height:56px;flex-basis:56px;font-size:10px}
+.app-shell .floating-dock .bottom-nav{min-width:0;flex:1}
+.app-shell .more-links{display:grid;gap:8px}
+.app-shell .more-links>button{display:flex;align-items:center;gap:14px;text-align:left;min-height:58px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--text);padding:12px 16px}
+.app-shell .more-links>button span{flex:1}
+.app-shell .more-help{padding:16px 0;color:var(--muted)}
+.app-shell .desktop-planner-grid{display:flex;flex-direction:column;min-width:0}
+.app-shell .desktop-planner-grid .schedule-section{order:-1;min-width:0}
+.app-shell .desktop-planner-tools{min-width:0}
+@media(max-width:767px){
+ .app-shell .sidebar{display:none!important}
+ .app-shell .main-area{margin-left:0!important;width:100%!important}
+ .app-shell .floating-dock{display:flex!important;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom))}
+ .app-shell .page-content{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+ .app-shell .topbar{padding-top:max(8px,env(safe-area-inset-top))}
+ .app-shell .modal-card{border-radius:20px 20px 0 0;max-width:100%}
+}
+@media(min-width:768px){
+ .app-shell .sidebar{display:flex!important;position:fixed;inset:0 auto 0 0;width:var(--sidebar-icon-w)!important;padding:16px 10px}
+ .app-shell .main-area{margin-left:var(--sidebar-icon-w)!important;width:calc(100% - var(--sidebar-icon-w))!important}
+ .app-shell .sidebar .brand{justify-content:center;padding:0 0 24px}
+ .app-shell .sidebar .brand>div,.app-shell .sidebar .workspace-label,.app-shell .sidebar .user-details,.app-shell .sidebar .nav-item>span,.app-shell .sidebar .nav-item>small{display:none}
+ .app-shell .sidebar .nav-item{justify-content:center;padding:0;min-height:48px}
+ .app-shell .sidebar .user-chip{justify-content:center}
+ .app-shell .floating-dock{display:none!important}
+ .app-shell .modal-backdrop{align-items:center;justify-content:center;padding:24px}
+ .app-shell .modal-card{border-radius:20px;max-width:min(560px,100%);max-height:90dvh}
+ .app-shell .page-today .glance-grid{grid-template-columns:minmax(0,1fr)}
+ .app-shell .page-today .today-secondary{grid-template-columns:minmax(0,1fr)}
+}
+@media(min-width:1100px){
+ .app-shell .sidebar{width:var(--sidebar-w)!important;padding:24px 14px}
+ .app-shell .main-area{margin-left:var(--sidebar-w)!important;width:calc(100% - var(--sidebar-w))!important}
+ .app-shell .sidebar .brand{justify-content:flex-start}
+ .app-shell .sidebar .brand>div,.app-shell .sidebar .workspace-label,.app-shell .sidebar .user-details,.app-shell .sidebar .nav-item>span,.app-shell .sidebar .nav-item>small{display:revert}
+ .app-shell .sidebar .nav-item{justify-content:flex-start;padding:0 12px}
+ .app-shell .page-schedule{max-width:var(--planner-max)}
+ .app-shell .desktop-planner-grid{display:grid;grid-template-columns:320px minmax(0,1fr);gap:var(--space-5)}
+ .app-shell .desktop-planner-grid .schedule-section{order:0}
+}
+
+/* Calm visual tokens: exact requested light and dark palettes. */
+:root{
+ --paper:#F6F2EA;--card:#FFFFFF;--line:#E7E0D2;--ink:#1F2A24;--muted:#5E6A62;
+ --forest:#2F4A3A;--saffron:#E9A23B;--now:#D2553D;
+ --tasks:#DDE8D3;--habits:#E6DFF5;--fitness:#F9DFCB;--classes:#DAE7F3;
+}
+:root.dark{
+ --paper:#121714;--card:#1B221E;--line:#2A332D;--ink:#EDEFE8;--muted:#A9B3AC;
+ --forest:#8FC7A0;--saffron:#F0B454;--now:#D2553D;
+ --tasks:#343e30;--habits:#393442;--fitness:#44372c;--classes:#2b3943;
+}
+:root:not(.kram-high-contrast),:root.dark:not(.kram-high-contrast){
+ --bg:var(--paper);--surface:var(--card);--surface2:color-mix(in srgb,var(--ink) 5%,var(--card));--text:var(--ink);
+ --lavender:var(--habits);--peach:var(--fitness);--gradient:var(--tasks);--momentum-ink:var(--ink);
+ --planned-ink:var(--ink);--habit-ink:var(--ink);--lavender-ink:var(--ink);--shadow:none;
+}
+:root:not(.kram-high-contrast) .app-shell:not(.internship-mode),:root.dark:not(.kram-high-contrast) .app-shell:not(.internship-mode){--green:var(--forest);--green-soft:var(--tasks)}
+:root[data-kram-accent]:not([data-kram-accent="default"]):not(.kram-high-contrast) .app-shell:not(.internship-mode){--green:var(--personal-accent);--green-soft:var(--personal-accent-soft)}
+:root:not(.kram-high-contrast) .app-shell .primary-button:not(:disabled),:root:not(.kram-high-contrast) .app-shell .floating-add{background:var(--saffron);border-color:var(--saffron);color:#1F2A24}
+.app-shell{font-family:Inter,"Plus Jakarta Sans",system-ui,sans-serif;font-size:15px}
+.app-shell .page-heading h1,.app-shell .gita-wisdom-verse,.app-shell .gita-preview-verse{font-family:Fraunces,Georgia,serif;font-weight:500;letter-spacing:-.035em}
+.app-shell :is(.glance-panel,.task-list,.habit-list,.chart-section,.settings-section,.schedule-planner-card,.internship-work-card){border-radius:16px;box-shadow:none}
+.app-shell :is(.primary-button,.secondary-button,input:not([type=checkbox]):not([type=radio]),select,textarea){border-radius:12px}
+.app-shell :is(.task-main small,.task-main>span,.habit-info>span,.work-desk-title small,.glance-row>small,.glance-row>time,.personal-preference-note){font-size:12.5px}
+.app-shell svg.lucide{stroke-width:1.75}
+.app-shell .timetable-event{border-radius:10px;border-left:4px solid var(--forest);background:var(--tasks);color:var(--text)}
+.app-shell .timetable-event.fixed-event{border-left-color:#7398bd;background:var(--classes)}
+.app-shell .timetable-event :is(strong,span){color:var(--text)}
+.app-shell .timetable-now-line{background:var(--now)}
+.app-shell .timetable-now-line span{background:var(--now);color:#fff}
+.app-shell .modal-card{box-shadow:0 12px 40px #0002}
+.app-shell button:not(:disabled){transition:background-color .18s ease-out,color .18s ease-out,transform .18s ease-out}
+.app-shell .now-next-card{background:#2F4A3A;color:#F6F2EA;border-radius:16px;padding:20px;box-shadow:0 8px 24px #1f2a2414;margin-bottom:16px}
+.app-shell .now-next-card h2{color:inherit;font-size:24px;margin:8px 0}
+.app-shell .now-next-card p{color:#EDEFE8;margin:0 0 12px;font-size:14px}
+.app-shell .now-next-card .primary-button{background:var(--saffron);color:#1F2A24}
+.app-shell .today-quick-add{position:sticky;bottom:76px;z-index:10}
+@media(min-width:768px){.app-shell .today-quick-add{bottom:12px}}
+@media(prefers-reduced-motion:reduce){.app-shell *, .app-shell *::before,.app-shell *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Final calm palette and touch/overflow safeguards. */
+:root:not(.dark):not(.kram-high-contrast){--muted:#5E6A62;--line:#E7E0D2}
+:root.dark:not(.kram-high-contrast){--muted:#A9B3AC;--line:#2A332D}
+.app-shell .page-content :is(.section-heading,.page-heading,.date-switch,.schedule-date-row,.planner-view-options,.settings-row,.habit-row,.task-row){min-width:0}
+.app-shell .page-content :is(.settings-copy,.task-main,.habit-info,.glance-name){min-width:0;overflow-wrap:anywhere}
+.app-shell .page-content .settings-row input[type=number],.app-shell .page-content .settings-row input[type=time]{width:112px;max-width:45%;min-height:44px;border:1px solid var(--line);background:var(--surface);color:var(--text);padding:8px}
+.app-shell .task-date-section{margin:18px 0}
+.app-shell .task-date-section>h2{font-size:16px;font-weight:600;margin:0 0 8px}
+.app-shell .task-date-section .task-row{min-height:56px;padding-block:6px}
+.app-shell .task-date-section .todo-list-row{grid-template-columns:44px minmax(0,1fr) 44px}
+.app-shell .task-date-section .task-main>span:not(.task-pin-mark){display:none}
+.app-shell .task-date-section .task-main strong{font-weight:550}
+.app-shell .task-date-section .task-check,.app-shell .task-action-menu>summary,.app-shell .habit-row .icon-button,.app-shell .habit-row .habit-check{min-width:44px;min-height:44px}
+.app-shell .today-quick-add{background:var(--bg);padding:6px 0}
+.app-shell .today-quick-add .quick-add-task{margin:0}
+.app-shell .quick-preview{font-size:13px;line-height:1.4;color:var(--muted);padding:8px 10px;margin:0}
+.app-shell .full-day-timeline{max-height:min(65dvh,600px);overflow-y:auto;overscroll-behavior:contain}
+.app-shell .planner-view-options,.app-shell .schedule-date-row{flex-wrap:wrap}
+.app-shell .planner-view-options .appearance-segments{min-width:0}
+.app-shell .page-habits .page-heading{flex-wrap:wrap}
+.app-shell .page-habits .page-heading>div:first-child{flex:1}
+.app-shell .modal-card :is(.icon-button,.modal-actions button){min-width:44px;min-height:44px}
+.app-shell .progress-wins{background:var(--tasks);padding:18px;border-radius:16px;border:1px solid var(--line)}
+.app-shell .progress-wins h2{margin:0 0 8px;font-size:20px}
+.app-shell .progress-wins p{margin:0;line-height:1.6}
+@media(max-width:767px){
+ .app-shell .page-content{overflow-wrap:anywhere}
+ .app-shell .floating-dock .bottom-item{flex:1;min-width:0}
+ .app-shell .floating-dock .bottom-item span:not(.dock-selection){font-size:11px}
+ .app-shell .page-today .glance-grid{grid-template-columns:minmax(0,1fr)}
+ .app-shell .timetable-week-strip{grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+ .app-shell .timetable-week-strip .timetable-day{min-width:0;padding-inline:2px}
+ .app-shell .page-heading h1{font-size:30px}
+}
+
+/* Keep the timeline in front; compact devices reveal unscheduled work on demand. */
+.app-shell .planner-action-strip{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.app-shell .planner-action-strip button{min-height:44px}
+.app-shell .planner-tools-hidden{display:none}
+.app-shell .planner-tools-overlay{position:fixed;inset:0;z-index:100;background:#12171470;display:flex;align-items:flex-end;justify-content:center}
+.app-shell .planner-tools-sheet{background:var(--surface);width:100%;max-width:640px;max-height:min(80dvh,var(--kram-visible-height,80dvh));overflow:auto;padding:16px 16px calc(16px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;animation:kram-tools-in .18s ease-out;box-sizing:border-box}
+@keyframes kram-tools-in{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
+.app-shell .task-date-section .task-row{touch-action:pan-y}
+.app-shell .task-action-popover button{min-height:44px}
+@media(min-width:768px){.app-shell .planner-tools-overlay{align-items:center;padding:24px}.app-shell .planner-tools-sheet{border-radius:16px}}
+@media(max-width:767px){.app-shell .timetable-week-strip .timetable-day span{max-width:1ch;overflow:hidden;white-space:nowrap}}
+@media(prefers-reduced-motion:reduce){.app-shell .planner-tools-sheet{animation:none}}
+
+/* Legacy mobile rules hid explicit page actions behind the floating add button. */
+@media(max-width:767px){
+ .app-shell .page-habits .page-heading>.primary-button,.app-shell .page-schedule .page-heading>.primary-button,.app-shell .page-tasks .page-heading .desktop-list-add{display:inline-flex;min-width:44px;min-height:44px;align-items:center;justify-content:center}
+}
+.app-shell .daily-reminder-setting{display:grid;gap:10px;padding:14px 0}
+.app-shell .daily-reminder-setting p{font-size:13px;line-height:1.5;color:var(--muted);margin:0}
+.app-shell .daily-reminder-setting label{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.app-shell .daily-reminder-setting input{min-height:44px;max-width:50%;padding:8px;border:1px solid var(--line);background:var(--surface);color:var(--text)}
+.app-shell .today-actions .primary-button:not(:disabled){background:var(--surface);color:var(--text);border-color:var(--line)}
+.app-shell .topbar .workspace-search-trigger{width:44px;height:44px}
+.app-shell .more-links>button:focus-visible,.app-shell .planner-tools-sheet button:focus-visible{outline:2px solid var(--forest);outline-offset:2px}
+
+/* Canonical token-driven shell, mapped to the existing KRAM markup. */
+body{font-family:var(--font-ui);font-size:var(--text-body);line-height:1.5;background:var(--bg);color:var(--text)}
+.app-shell{font-family:var(--font-ui);font-size:var(--text-body);line-height:1.5}
+.app-shell .page-heading h1{font-family:var(--font-serif);font-weight:500;font-size:var(--text-h1)}
+.app-shell h2{font-size:var(--text-h2)}
+.app-shell .page-heading h2,.app-shell .greeting,.app-shell .gita-wisdom-verse,.app-shell .gita-preview-verse{font-family:var(--font-serif);font-weight:500}
+.app-shell .page-content{max-width:var(--content-max);padding:var(--space-4) var(--space-4) var(--space-6)}
+.app-shell .page-heading{margin-bottom:var(--space-5);gap:var(--space-3)}
+.app-shell :is(.glance-panel,.task-list,.habit-list,.chart-section,.settings-section,.schedule-planner-card,.internship-work-card,.more-links>button,.progress-wins){border-radius:var(--radius-card);box-shadow:none}
+.app-shell :is(.primary-button,.secondary-button,input:not([type=checkbox]):not([type=radio]),textarea,select){border-radius:var(--radius-ctl)}
+.app-shell .timetable-event{border-radius:var(--radius-block)}
+.app-shell :is(.filter-pill,.dock-selection){border-radius:var(--radius-pill)}
+.app-shell :is(.primary-button,.secondary-button,.icon-button,.nav-item,.bottom-item,.task-action-menu>summary){min-height:var(--tap)}
+.app-shell :is(.task-main small,.habit-info>span,.glance-row>small,.glance-row>time,.personal-preference-note,.quick-preview){font-size:var(--text-caption)}
+.app-shell .now-next-card,.app-shell .modal-card{box-shadow:var(--shadow-raise)}
+.app-shell button:not(:disabled){transition:background-color var(--dur) var(--ease),color var(--dur) var(--ease),transform var(--dur) var(--ease)}
+.app-shell .sidebar{background:var(--surface);border-right:1px solid var(--line);box-sizing:border-box}
+@media(max-width:767px){
+ .app-shell .main-area{padding-bottom:0}
+ .app-shell .page-content{padding:var(--space-4) max(var(--space-4),env(safe-area-inset-right)) calc(var(--nav-h) + env(safe-area-inset-bottom) + 76px) max(var(--space-4),env(safe-area-inset-left))}
+ .app-shell .floating-dock{position:fixed;inset:auto 0 0;height:calc(var(--nav-h) + env(safe-area-inset-bottom));display:block!important;pointer-events:none;z-index:35}
+ .app-shell .floating-dock::before{display:none}
+ .app-shell .floating-dock .bottom-nav{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:var(--space-2) max(var(--space-2),env(safe-area-inset-right)) calc(var(--space-2) + env(safe-area-inset-bottom)) max(var(--space-2),env(safe-area-inset-left));background:var(--surface);border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;pointer-events:auto}
+ .app-shell .floating-dock .bottom-item{min-height:var(--tap);min-width:0;gap:2px;border-radius:var(--radius-pill)}
+ .app-shell .floating-dock .bottom-item .dock-selection{inset:0 var(--space-2);border-radius:var(--radius-pill)}
+ .app-shell .floating-dock .bottom-item span:not(.dock-selection){font-size:var(--text-caption)}
+ .app-shell .floating-dock .floating-add{position:fixed;right:max(var(--space-4),env(safe-area-inset-right));bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + var(--space-3));width:52px;height:52px;min-width:52px;min-height:52px;flex:none;border-radius:50%;background:var(--saffron);color:var(--on-saffron);box-shadow:var(--shadow-raise);pointer-events:auto}
+ .app-shell .today-quick-add{bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 72px)}
+}
+@media(min-width:768px){
+ .app-shell .page-content{padding:var(--space-5) var(--space-4) var(--space-6)}
+ .app-shell .floating-dock{display:none!important}
+}
+@media(min-width:1100px){
+ .app-shell .page-schedule{max-width:var(--planner-max)}
+ .app-shell .desktop-planner-grid{grid-template-columns:320px minmax(0,1fr);gap:var(--space-5)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+:root.kram-reduced-motion .app-shell *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+
+/* Phone ergonomics: compact reading area, reachable actions, safe keyboard space. */
+.app-shell .quick-entry-sheet{gap:var(--space-3);width:min(100%,480px)}
+.app-shell .quick-entry-label,.app-shell .quick-entry-date{display:grid;gap:var(--space-2);font-size:var(--text-caption);font-weight:600}
+.app-shell .quick-entry-sheet input{width:100%;min-width:0;min-height:48px;padding:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:16px}
+.app-shell .quick-entry-sheet .entry-segments{display:grid;grid-template-columns:1fr 1fr}
+.app-shell .quick-entry-sheet .entry-segments button{min-height:var(--tap)}
+.app-shell .quick-entry-sheet .quick-preview{min-height:36px;background:var(--surface2);border-radius:var(--radius-ctl)}
+.app-shell .quick-entry-sheet .modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2)}
+.app-shell .quick-entry-sheet .modal-actions button{min-height:48px}
+.app-shell .today-quick-add{position:static;margin:0 0 var(--space-4)}
+.app-shell .today-quick-add .quick-add-submit{min-height:44px;min-width:52px}
+.app-shell .today-quick-add input{font-size:16px}
+@media(max-width:767px){
+ .app-shell .topbar{height:auto;min-height:52px;padding-top:max(4px,env(safe-area-inset-top));padding-bottom:4px}
+ .app-shell .page-heading{margin-bottom:var(--space-3)}
+ .app-shell .page-today .date-switch{margin-bottom:var(--space-2)}
+ .app-shell .page-today .now-next-card{padding:var(--space-4);margin-bottom:var(--space-3)}
+ .app-shell .page-today .now-next-card h2{font-size:var(--text-h2)}
+ .app-shell .page-today .today-actions{gap:var(--space-2);margin-bottom:var(--space-2)}
+ .app-shell .page-today .today-actions button{min-height:44px}
+ .app-shell .page-today .glance-panel{padding:var(--space-3)}
+ .app-shell .quick-entry-sheet{width:100%;max-width:100%;padding:var(--space-4) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));border-radius:20px 20px 0 0}
+ .app-shell .quick-entry-sheet .modal-actions{position:sticky;bottom:0;background:var(--surface);padding-top:var(--space-2)}
+ .app-shell .momentum-toast{bottom:calc(var(--nav-h) + 76px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px);font-size:var(--text-caption);pointer-events:auto}
+ .app-shell .momentum-toast .undo-delete-button{min-height:44px;padding:0 var(--space-3)}
+ .app-shell .habit-kind-card{gap:var(--space-2);padding:var(--space-3)}
+ .app-shell .habit-kind-card .habit-emoji,.app-shell .habit-kind-card .habit-check,.app-shell .habit-kind-card .habit-visible-edit,.app-shell .habit-kind-card>.icon-button{min-width:44px;min-height:44px}
+ .app-shell .habit-kind-card .habit-info{min-height:44px}
+ .app-shell .habit-kind-card .habit-added-date{font-size:var(--text-caption)!important}
+ .app-shell .floating-dock .bottom-item{touch-action:manipulation}
+ :root.kram-sheet-input-focused .app-shell .floating-dock{visibility:hidden}
+}
+
+/* Direct daily actions without duplicated status controls. */
+.app-shell .today-habit-row{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2);min-height:56px}
+.app-shell .today-habit-row .today-task-title{flex:1;min-width:0;text-align:left;min-height:var(--tap)}
+.app-shell .today-habit-row .today-row-action{min-width:var(--tap);min-height:var(--tap);color:var(--forest)}
+.app-shell .today-quit-actions{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2);flex:1 0 100%}
+.app-shell .today-quit-actions button{display:flex;align-items:center;justify-content:center;gap:4px;min-height:var(--tap);border:1px solid var(--line);border-radius:var(--radius-ctl);background:var(--surface);color:var(--text);font-size:var(--text-caption)}
+.app-shell .today-quit-actions button[aria-pressed=true]{background:var(--habits);border-color:var(--forest);font-weight:600}
+.app-shell .today-measure-link{width:auto;padding:0 8px;gap:4px;white-space:nowrap}
+.app-shell .task-date-section .todo-list-row:has(.direct-add-today){grid-template-columns:44px minmax(0,1fr) 44px 44px}
+.app-shell .direct-add-today{grid-column:3;grid-row:1;display:flex;align-items:center;justify-content:center;gap:0;position:relative;min-width:44px;min-height:44px;border:0;border-radius:var(--radius-ctl);color:var(--forest);background:var(--tasks)}
+.app-shell .direct-add-today svg+svg{position:absolute;right:4px;bottom:4px;background:var(--tasks);border-radius:50%}
+.app-shell .task-date-section .todo-list-row:has(.direct-add-today)>.task-action-menu{grid-column:4;grid-row:1}
+.app-shell .today-habit-row .today-row-action[aria-pressed=true] svg,.app-shell .habit-check.checked svg,.app-shell .task-check[aria-pressed=true] svg{animation:kram-check-pop var(--dur) var(--ease)}
+@keyframes kram-check-pop{0%{transform:scale(.8)}65%{transform:scale(1.13)}100%{transform:scale(1)}}
+@media(max-width:767px){.app-shell .task-date-section .todo-list-row:has(.direct-add-today){gap:4px;padding-inline:4px}}
+@media(prefers-reduced-motion:reduce){.app-shell .today-row-action svg,.app-shell .habit-check svg,.app-shell .task-check svg{animation:none!important}}
+
+/* Actionable toast must receive input on every viewport, not only phones. */
+.app-shell .momentum-toast{pointer-events:auto;z-index:85}
+.app-shell .momentum-toast .undo-delete-button{pointer-events:auto;min-height:var(--tap);padding-inline:var(--space-3);flex-shrink:0;cursor:pointer}
+.app-shell .momentum-toast>span{min-width:0;overflow-wrap:anywhere}
+.app-shell .momentum-toast .undo-delete-button:focus-visible{outline:2px solid var(--forest);outline-offset:2px}
+
+/* Actual daily progress belongs on the landing page. */
+.app-shell .today-progress-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);padding:var(--space-4);margin-bottom:var(--space-4);min-width:0}
+.app-shell .today-progress-card .section-heading{margin:0 0 var(--space-3);gap:8px}
+.app-shell .today-progress-card .section-heading h2{font-size:var(--text-lg);margin:0}
+.app-shell .today-progress-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2)}
+.app-shell .today-progress-metric{display:grid;gap:6px;min-width:0;text-align:left;padding:var(--space-3);border:1px solid var(--line);border-radius:var(--radius-ctl);background:var(--bg);color:var(--text)}
+.app-shell .today-progress-metric>span:not(.today-progress-track){display:flex;align-items:center;gap:6px;font-size:var(--text-caption);color:var(--muted)}
+.app-shell .today-progress-metric>strong{font-size:26px;line-height:1.2;font-weight:650;font-variant-numeric:tabular-nums}
+.app-shell .today-progress-metric>strong small{font-size:15px;font-weight:500;color:var(--muted)}
+.app-shell .today-progress-track{height:6px;background:var(--surface2);border-radius:var(--radius-pill);overflow:hidden;margin-top:2px}
+.app-shell .today-progress-track i{display:block;height:100%;background:var(--forest);border-radius:inherit;transition:width var(--dur) var(--ease)}
+.app-shell .today-progress-track.habit-progress i{background:#8572ad}
+.app-shell .today-progress-streak{display:flex;flex-wrap:wrap;gap:8px 16px;padding-top:var(--space-3);color:var(--muted);font-size:var(--text-caption)}
+.app-shell .today-progress-streak span{display:flex;align-items:center;gap:5px}
+.app-shell .today-progress-streak b{color:var(--text)}
+.app-shell .daily-done{display:flex;align-items:center;gap:6px;color:var(--forest);font-size:var(--text-caption);margin:8px 0 0}
+#today-priorities,#today-habit-checkins{scroll-margin-top:80px;scroll-margin-bottom:100px}
+.app-shell .today-progress-metric:focus-visible{outline:2px solid var(--forest);outline-offset:2px}
+/* Sign-in: informative identity, usable controls, no authentication changes. */
+.auth-page{font-family:var(--font-ui);background:var(--bg);color:var(--text)}
+.auth-page .auth-aside{background:#2F4A3A;color:#F6F2EA;position:relative;isolation:isolate;overflow:hidden}
+.auth-page .auth-aside::before,.auth-page .auth-aside::after{content:'';position:absolute;z-index:-1;pointer-events:none;border:1px solid #f6f2ea24;border-radius:50%;width:380px;height:380px}
+.auth-page .auth-aside::before{top:-150px;right:-160px}
+.auth-page .auth-aside::after{bottom:-170px;left:-90px;width:450px;height:450px}
+.auth-page .auth-message h1{font-family:var(--font-serif);font-size:clamp(32px,4vw,54px);font-weight:500;letter-spacing:-.035em;color:#F6F2EA}
+.auth-page .auth-message>p,.auth-page .auth-aside-foot,.auth-page .auth-benefits{color:#E1E9DD}
+.auth-page .auth-benefits svg{color:#E9A23B}
+.auth-page .auth-aside-foot{font-size:13px;letter-spacing:0}
+.auth-page .auth-form-wrap{border:1px solid var(--line);border-radius:var(--radius-card);width:min(100%,440px);box-sizing:border-box}
+.auth-page .auth-form-wrap h2{font-family:var(--font-serif);font-size:28px;font-weight:500}
+.auth-page .auth-intro{font-size:14px;line-height:1.5;color:var(--muted);margin:0 0 16px}
+.auth-page .auth-tabs,.auth-page .auth-input,.auth-page .auth-form input{border-radius:var(--radius-ctl)}
+.auth-page .auth-form input{font-size:16px;min-width:0}
+.auth-page .auth-input{display:flex;align-items:center;min-height:48px}
+.auth-page .auth-input input{flex:1;width:0;min-width:0}
+.auth-page .auth-password-toggle{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border:0;background:transparent;color:var(--muted)}
+.auth-page .auth-tabs button,.auth-page .auth-submit,.auth-page .google-button{min-height:44px}
+.auth-page .auth-submit{background:var(--saffron);color:var(--on-saffron);border:0;border-radius:var(--radius-ctl)}
+.auth-page .auth-mobile-intro{display:none}
+.auth-page :is(button,input):focus-visible{outline:2px solid var(--forest);outline-offset:2px}
+@media(max-width:767px){
+ .auth-page .auth-main{padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));align-items:center}
+ .auth-page .auth-form-wrap{padding:16px}
+ .auth-page .auth-mobile-intro{display:flex;justify-content:space-between;gap:6px;margin:8px 0 20px;padding:10px;border-radius:12px;background:var(--tasks);color:var(--ink)}
+ .auth-page .auth-mobile-intro span{display:flex;align-items:center;gap:5px;font-size:12.5px}
+ .app-shell .today-progress-card{padding:12px;margin-bottom:12px}
+ .app-shell .today-progress-metric{padding:10px}
+}
+
+/* Reference-led hierarchy: a working list, not a dashboard of competing tiles. */
+.app-shell .page-today .today-progress-card{padding:var(--space-3) var(--space-4);margin-bottom:var(--space-3)}
+.app-shell .page-today .today-progress-metrics{gap:var(--space-4)}
+.app-shell .page-today .today-progress-metric{border:0;border-radius:0;background:transparent;padding:0;gap:4px}
+.app-shell .page-today .today-progress-metric>strong{font-size:24px}
+.app-shell .page-today .today-progress-streak{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.app-shell .page-today .now-next-card{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-4);box-shadow:none}
+.app-shell .page-today .now-next-copy{flex:1;min-width:0}
+.app-shell .page-today .now-next-card h2{font-size:var(--text-lg);margin:2px 0}
+.app-shell .page-today .now-next-card p{font-size:var(--text-caption);margin:0}
+.app-shell .page-today .now-next-card .primary-button{flex:0 0 44px;width:44px;height:44px;padding:0;justify-content:center;border-radius:50%}
+.app-shell .page-today .glance-panel{background:transparent;border:0;border-radius:0;padding:var(--space-2) 0 var(--space-3);box-shadow:none}
+.app-shell .page-today .glance-panel .section-heading{border-bottom:1px solid var(--line);margin:0;padding-bottom:var(--space-1)}
+.app-shell .page-today .glance-panel .glance-row{min-height:54px;border-bottom:1px solid var(--line);border-radius:0;padding:4px 0}
+.app-shell .page-today .glance-panel .glance-row:last-child{border-bottom:0}
+.app-shell .page-today .glance-panel .glance-symbol{background:transparent;color:var(--forest)}
+.app-shell .page-today .glance-panel .today-section-link{min-height:44px}
+.app-shell .page-today .glance-panel .glance-empty{min-height:56px}
+.app-shell .page-today .glance-grid{grid-template-columns:minmax(0,1fr);gap:var(--space-2)}
+.app-shell .page-today .glance-panel .today-task-title{font-weight:500}
+.app-shell .page-today .today-secondary{margin-top:var(--space-3)}
+@media(max-width:767px){.app-shell .page-today .today-progress-card{padding:12px}.app-shell .page-today .now-next-card{padding:12px}.app-shell .page-today .glance-panel .section-heading h2{font-size:17px}}
+
+/* Usability and accessibility: focus, generous hit areas and non-overlapping navigation. */
+.app-shell .skip-to-content{position:fixed;top:8px;left:8px;z-index:160;transform:translateY(-160%);padding:12px 16px;border-radius:12px;background:var(--surface);color:var(--text);border:2px solid var(--forest)}
+.app-shell .skip-to-content:focus{transform:none}
+.app-shell :is(button,a,input,textarea,select,summary,[tabindex]):focus-visible,.auth-page :is(button,input):focus-visible{outline:2px solid var(--forest);outline-offset:3px}
+html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+.app-shell :is(button,a,input,textarea,select,summary){scroll-margin-block:12px}
+.app-shell .full-day-timeline{scroll-padding:8px}
+.auth-page .auth-input>.auth-password-toggle svg{position:static;left:auto;color:inherit;flex:none}
+.auth-page .auth-input>.auth-password-toggle{align-self:stretch;position:relative;z-index:1;margin:0;padding:0;min-height:44px}
+.auth-page .auth-input input{width:100%;max-width:none;flex:1 1 0}
+.auth-page .auth-input input::placeholder{color:var(--muted);opacity:1}
+.app-shell .habit-kind-card .habit-emoji{display:grid;place-items:center;width:40px;height:40px;min-width:40px;min-height:40px;border-radius:12px}
+.app-shell .habit-kind-card .habit-info{min-width:0;overflow-wrap:anywhere}
+.app-shell .habit-kind-card .habit-info strong{font-size:16px;line-height:1.45}
+.app-shell .habit-kind-card .habit-added-date{line-height:1.4;font-size:12.5px!important}
+.app-shell .habit-kind-card .habit-info .habit-kind-label{flex-wrap:wrap;line-height:1.4}
+.app-shell .habit-kind-card .quit-habit-actions button{min-height:44px}
+.app-shell .page-schedule .planner-view-options button,.app-shell .page-schedule .schedule-date-row button,.app-shell .page-schedule .schedule-date-row input,.app-shell .timetable-week-strip button{min-height:44px}
+.app-shell .timetable-open-slot svg{opacity:.75}
+.app-shell .timetable-open-slot:focus-visible svg,.app-shell .timetable-open-slot:hover svg{opacity:1}
+.app-shell .today-progress-metric>span,.app-shell .today-progress-streak{font-size:var(--text-caption)}
+.app-shell .task-action-menu summary{list-style:none}
+.app-shell .today-section-link{min-height:44px}
+@media(max-width:767px){
+ /* Four destinations plus a separate Add action in a reserved slot. Nothing floats over the list. */
+ .app-shell .floating-dock{display:grid!important;grid-template-columns:minmax(0,1fr) 56px;align-items:start;gap:4px;padding:0 max(8px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px,env(safe-area-inset-left));box-sizing:border-box;background:var(--surface);border-top:1px solid var(--line);pointer-events:auto}
+ .app-shell .floating-dock .bottom-nav{position:static;inset:auto;width:100%;height:calc(var(--nav-h) - 1px);padding:4px 0;border:0;background:transparent;align-items:stretch;box-sizing:border-box}
+ .app-shell .floating-dock .bottom-item{padding-inline:0;min-height:44px;min-width:0}
+ .app-shell .floating-dock .bottom-item .dock-selection{inset:2px 1px;border-radius:12px}
+ .app-shell .floating-dock .floating-add{position:static;inset:auto;width:52px;height:52px;align-self:center;justify-self:center;margin:4px 0;box-shadow:none;font-size:12px}
+ .app-shell .page-content{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + var(--space-5))}
+ .app-shell .momentum-toast{bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 12px)}
+ .app-shell .habit-kind-card{display:grid;grid-template-columns:40px minmax(0,1fr) 44px 44px;gap:6px;align-items:start;padding:10px}
+ .app-shell .habit-kind-card .habit-info{grid-column:2;align-self:center}
+ .app-shell .habit-kind-card .habit-check{grid-column:3;align-self:center}
+ .app-shell .habit-kind-card .habit-visible-edit{grid-column:4;align-self:center}
+ .app-shell .habit-kind-card>.icon-button:not(.habit-visible-edit){grid-column:4;grid-row:2;justify-self:end;min-height:44px;width:44px}
+ .app-shell .habit-kind-card.habit-quit .habit-visible-edit{grid-column:3}
+ .app-shell .habit-kind-card.habit-quit>.icon-button:not(.habit-visible-edit){grid-row:1}
+ .app-shell .habit-kind-card>div{grid-column:1/-1}
+ .app-shell .page-schedule .planner-view-options{gap:6px;margin-bottom:8px}
+ .app-shell .page-schedule .schedule-date-row{gap:4px;margin-bottom:8px}
+ .app-shell .page-schedule .planner-action-strip{margin:6px 0;gap:6px}
+ .app-shell .page-schedule .timeline-legend{margin:4px 0}
+ .app-shell .page-schedule .planner-timeline-controls{margin:6px 0}
+ :root.kram-sheet-input-focused .app-shell .floating-dock{visibility:hidden}
+}
+@media (forced-colors:active){.app-shell :is(button,a,input,textarea,select,summary):focus-visible,.auth-page :is(button,input):focus-visible{outline:2px solid Highlight}.app-shell .bottom-item[aria-current=page]{border:2px solid Highlight}}
+
+/* The legacy full-day minimum height defeated the intended scroll container. */
+.app-shell .full-day-timeline{min-height:0;height:clamp(280px,calc(100dvh - 310px),600px);max-height:600px;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scrollbar-width:thin}
+.app-shell .full-day-timeline:focus-visible{outline-offset:2px}
+.app-shell .main-area[inert] .momentum-toast{display:none}
+.app-shell .timetable-event .timetable-complete{min-width:28px;min-height:28px}
+.app-shell .timetable-event-main:focus-visible,.app-shell .timetable-complete:focus-visible{outline-offset:-2px}
+@media(max-width:767px){.app-shell .full-day-timeline{height:clamp(260px,calc(100dvh - 385px),540px);max-height:540px}}
+
+/* Correct the visible dark-mode active destination contrast and planner control sizing. */
+:root.dark:not(.kram-high-contrast) .app-shell .sidebar .nav-item.active{color:var(--text);background:var(--surface2)}
+:root.dark:not(.kram-high-contrast) .app-shell .sidebar .nav-item.active svg{color:inherit}
+.app-shell .page-schedule .schedule-date-row>button{min-width:44px}
+.app-shell .page-schedule .timetable-week-strip .timetable-day{min-height:44px}
+.app-shell .page-schedule .timetable-week-strip .timetable-day:not(.selected) span{color:var(--muted)}
+.app-shell .page-schedule .timetable-hour-label,.app-shell .page-schedule .timeline-legend span{color:var(--muted)}
+.app-shell .page-schedule .timetable-open-slot svg{opacity:1}
+
+/* Audit fixes: measured contrast failures and unobstructed hourly add targets. */
+.app-shell .timetable-now-line span{background:#b4402f;color:#fff;font-size:11px;font-weight:600}
+.app-shell .timetable-event.task-event .timetable-event-main>span:not(.timeline-type-tag){color:var(--text);font-size:12px;line-height:1.3}
+.app-shell .timetable-hour-content>.timetable-open-slot{position:absolute;right:0;top:4px;width:44px;height:44px;min-width:44px;min-height:44px;z-index:7;padding:0;display:grid;place-items:center;border-radius:10px}
+.app-shell .timetable-hour-content>.timetable-open-slot:focus-visible{outline-offset:-3px}
+.app-shell .full-day-timeline :is(.task-event-span,.fixed-event-span){right:48px}
+.app-shell .full-day-timeline .timetable-open-slot svg{opacity:1}

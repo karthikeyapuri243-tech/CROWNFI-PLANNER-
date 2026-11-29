@@ -9,7 +9,7 @@ on:
         type: string
         default: ''
   push:
-    branches: [main]
+    branches: [main, kram-2-integration]
     paths:
       - 'src/**'
       - 'tests/**'
@@ -27,6 +27,11 @@ jobs:
   build-android:
     runs-on: ubuntu-latest
     steps:
+      - name: Restrict publishing to main
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.release_version != '' && github.ref != 'refs/heads/main' }}
+        run: |
+          echo "Versioned releases must be built from main."
+          exit 1
       - name: Checkout repository
         uses: actions/checkout@v4
       - name: Set up Node.js
@@ -192,7 +197,7 @@ jobs:
         run: npm audit --audit-level=high
         continue-on-error: ${{ github.event_name != 'workflow_dispatch' || inputs.release_version == '' }}
       - name: Persist tested dependency lockfile
-        if: ${{ github.event_name == 'push' }}
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         run: |
           if git diff --quiet -- package-lock.json; then
             echo "Lockfile unchanged."
@@ -224,7 +229,7 @@ jobs:
           path: ${{ env.KRAM_APK_FILE }}
           if-no-files-found: error
       - name: Publish GitHub Release
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.release_version != '' }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.release_version != '' && github.ref == 'refs/heads/main' }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ inputs.release_version }}
