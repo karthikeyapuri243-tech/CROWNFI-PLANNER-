@@ -11,12 +11,13 @@ export default defineConfig(() => {
       // Capacitor manages its own bundled web assets; do not inject a PWA worker into Android.
       injectRegister: false,
       includeAssets: ['kram-icon.svg'],
+      workbox: {runtimeCaching:[{urlPattern:({request})=>request.destination==='image',handler:'CacheFirst',options:{cacheName:'kram-exercise-images',expiration:{maxEntries:100,maxAgeSeconds:60*60*24*30},cacheableResponse:{statuses:[0,200]}}}]},
       manifest: {
         name: 'KRAM Personal Planner',
         short_name: 'KRAM',
         description: 'Your day, your pace. Plan tasks, schedules and habits.',
-        theme_color: '#111827',
-        background_color: '#f8fafc',
+        theme_color: '#F6F2EA',
+        background_color: '#F6F2EA',
         display: 'standalone',
         orientation: 'portrait-primary',
         start_url: '/',
