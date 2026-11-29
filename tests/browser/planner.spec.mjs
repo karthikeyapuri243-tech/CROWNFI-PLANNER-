@@ -70,6 +70,9 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
  await editHabit.getByRole('button',{name:'Save changes'}).click();
  await expect(page.locator('.habit-kind-card').filter({hasText:'QA habit edited'})).toBeVisible();
  await nav('Planner').click();
+ const timeline=page.getByRole('region',{name:'Daily timeline'});
+ await expect(timeline).toBeVisible();
+ await expect.poll(()=>timeline.evaluate(el=>el.scrollHeight>el.clientHeight&&el.scrollTop>0),{message:'Timeline has a usable internal scroll area and starts at wake/current time'}).toBe(true);
  await page.getByRole('group',{name:'Planner view'}).getByRole('button',{name:'Month'}).click();
  await expect(page.locator('.calendar-days')).toBeVisible();
  await expect(page.locator('.calendar-day')).not.toHaveCount(0);
