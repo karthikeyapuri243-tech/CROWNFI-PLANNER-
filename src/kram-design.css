@@ -804,3 +804,40 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
 :root:not(.kram-high-contrast) .app-shell .sidebar .nav-item.active{background:var(--green-soft);color:var(--green)}
 :root:not(.kram-high-contrast) .app-shell .header-workspace-switch[aria-checked=true] .workspace-toggle-track{background:#B83D65}
 :root:not(.kram-high-contrast) .app-shell .header-workspace-switch[aria-checked=false] .workspace-toggle-track{background:#5146D8}
+
+/* Saturated colour blocks: use the actual palette, not pastel approximations. */
+:root:not(.kram-high-contrast) .app-shell .page-content:not(.page-today)>.page-heading{background:var(--page-accent);border-color:transparent;color:#fff}
+:root:not(.kram-high-contrast) .app-shell .page-content:not(.page-today)>.page-heading h1,:root:not(.kram-high-contrast) .app-shell .page-content:not(.page-today)>.page-heading p{color:#fff}
+:root:not(.kram-high-contrast) .app-shell .page-content:not(.page-today)>.page-heading .icon-button{background:#ffffff24;color:#fff;border-color:#ffffff55}
+:root:not(.kram-high-contrast) .app-shell .page-today .personalized-heading{background:linear-gradient(115deg,#5146D8,#7739DB);color:white;border:0}
+:root:not(.kram-high-contrast) .app-shell .page-today .personalized-heading :is(h1,p){color:white}
+:root:not(.kram-high-contrast) .app-shell .page-today .glance-grid .glance-panel .section-heading{background:var(--section-accent);color:#fff;border:0}
+:root:not(.kram-high-contrast) .app-shell .page-today .glance-grid .glance-panel .section-heading :is(h2,svg,button){color:#fff}
+:root:not(.kram-high-contrast) .app-shell .page-today .today-progress-metric{background:var(--metric);color:#fff;border:0}
+:root:not(.kram-high-contrast) .app-shell .page-today .today-progress-metric :is(strong,small,span,svg){color:#fff}
+:root:not(.kram-high-contrast) .app-shell .page-today .today-progress-metric .today-progress-track{background:#ffffff44}
+:root:not(.kram-high-contrast) .app-shell .page-today .today-progress-metric .today-progress-track i{background:#fff}
+:root:not(.kram-high-contrast) .app-shell .page-today .gita-compact{background:#FFB52E;color:#302000;border-color:#FFB52E}
+:root:not(.kram-high-contrast) .app-shell .page-today .gita-compact :is(span,strong,small,p,svg,button){color:#302000}
+:root:not(.kram-high-contrast) .app-shell .sidebar .nav-item.active{background:#5146D8;color:white}
+:root:not(.kram-high-contrast) .app-shell.internship-mode .sidebar .nav-item.active{background:#B83D65;color:white}
+:root:not(.kram-high-contrast) .app-shell .page-progress .progress-summary-grid>div{background:#175AD9;color:white;border:0}
+:root:not(.kram-high-contrast) .app-shell .page-progress .progress-summary-grid>div:nth-child(2){background:#C35416}
+:root:not(.kram-high-contrast) .app-shell .page-progress .progress-summary-grid>div :is(span,strong,small){color:white}
+:root:not(.kram-high-contrast) .app-shell .page-schedule .schedule-section>.section-heading{background:#7739DB;color:#fff;border-radius:12px 12px 0 0;padding:12px 16px;margin:0 0 12px}
+:root:not(.kram-high-contrast) .app-shell .page-schedule .schedule-section>.section-heading h2{color:#fff;margin:0}
+.app-shell .page-schedule .schedule-section{padding:12px;min-width:0}
+.app-shell .page-schedule .timeline-legend{margin:0 0 8px}
+.app-shell .page-schedule .desktop-planner-tools .unscheduled-panel{margin:0;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.app-shell .page-schedule .desktop-planner-tools .unscheduled-panel .task-list{border:0;padding:0}
+.app-shell .page-schedule .desktop-planner-tools .unscheduled-panel .task-row{display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 10px;padding:10px 0;align-items:center}
+.app-shell .page-schedule .desktop-planner-tools .unscheduled-panel .task-main{min-width:0}
+.app-shell .page-schedule .desktop-planner-tools .unscheduled-panel .task-row-actions{grid-column:2;justify-self:start;margin:0;max-width:100%;gap:4px}
+@media(min-width:1100px){.app-shell .page-schedule{max-width:1280px}.app-shell .desktop-planner-grid{grid-template-columns:minmax(320px,36%) minmax(0,1fr);align-items:start}}
+/* Dark mode uses solid deep hues on white-text surfaces as well. */
+:root.dark:not(.kram-high-contrast) .app-shell .page-content:not(.page-today)>.page-heading{background:#5146B5}
+:root.dark:not(.kram-high-contrast) .app-shell .page-tasks>.page-heading{background:#175AD9}
+:root.dark:not(.kram-high-contrast) .app-shell .page-habits>.page-heading{background:#A84414}
+:root.dark:not(.kram-high-contrast) .app-shell .page-progress>.page-heading{background:#00736E}
+:root.dark:not(.kram-high-contrast) .app-shell .page-internship>.page-heading{background:#A7355D}
+:root.dark:not(.kram-high-contrast) .app-shell .page-today{--task-accent:#175AD9;--schedule-accent:#7739DB;--habit-accent:#A84414}
