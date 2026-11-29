@@ -360,3 +360,52 @@ body{font-family:var(--font-ui);font-size:var(--text-body);line-height:1.5;backg
 .app-shell .momentum-toast .undo-delete-button{pointer-events:auto;min-height:var(--tap);padding-inline:var(--space-3);flex-shrink:0;cursor:pointer}
 .app-shell .momentum-toast>span{min-width:0;overflow-wrap:anywhere}
 .app-shell .momentum-toast .undo-delete-button:focus-visible{outline:2px solid var(--forest);outline-offset:2px}
+
+/* Actual daily progress belongs on the landing page. */
+.app-shell .today-progress-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);padding:var(--space-4);margin-bottom:var(--space-4);min-width:0}
+.app-shell .today-progress-card .section-heading{margin:0 0 var(--space-3);gap:8px}
+.app-shell .today-progress-card .section-heading h2{font-size:var(--text-lg);margin:0}
+.app-shell .today-progress-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2)}
+.app-shell .today-progress-metric{display:grid;gap:6px;min-width:0;text-align:left;padding:var(--space-3);border:1px solid var(--line);border-radius:var(--radius-ctl);background:var(--bg);color:var(--text)}
+.app-shell .today-progress-metric>span:not(.today-progress-track){display:flex;align-items:center;gap:6px;font-size:var(--text-caption);color:var(--muted)}
+.app-shell .today-progress-metric>strong{font-size:26px;line-height:1.2;font-weight:650;font-variant-numeric:tabular-nums}
+.app-shell .today-progress-metric>strong small{font-size:15px;font-weight:500;color:var(--muted)}
+.app-shell .today-progress-track{height:6px;background:var(--surface2);border-radius:var(--radius-pill);overflow:hidden;margin-top:2px}
+.app-shell .today-progress-track i{display:block;height:100%;background:var(--forest);border-radius:inherit;transition:width var(--dur) var(--ease)}
+.app-shell .today-progress-track.habit-progress i{background:#8572ad}
+.app-shell .today-progress-streak{display:flex;flex-wrap:wrap;gap:8px 16px;padding-top:var(--space-3);color:var(--muted);font-size:var(--text-caption)}
+.app-shell .today-progress-streak span{display:flex;align-items:center;gap:5px}
+.app-shell .today-progress-streak b{color:var(--text)}
+.app-shell .daily-done{display:flex;align-items:center;gap:6px;color:var(--forest);font-size:var(--text-caption);margin:8px 0 0}
+#today-priorities,#today-habit-checkins{scroll-margin-top:80px;scroll-margin-bottom:100px}
+.app-shell .today-progress-metric:focus-visible{outline:2px solid var(--forest);outline-offset:2px}
+/* Sign-in: informative identity, usable controls, no authentication changes. */
+.auth-page{font-family:var(--font-ui);background:var(--bg);color:var(--text)}
+.auth-page .auth-aside{background:#2F4A3A;color:#F6F2EA;position:relative;isolation:isolate;overflow:hidden}
+.auth-page .auth-aside::before,.auth-page .auth-aside::after{content:'';position:absolute;z-index:-1;pointer-events:none;border:1px solid #f6f2ea24;border-radius:50%;width:380px;height:380px}
+.auth-page .auth-aside::before{top:-150px;right:-160px}
+.auth-page .auth-aside::after{bottom:-170px;left:-90px;width:450px;height:450px}
+.auth-page .auth-message h1{font-family:var(--font-serif);font-size:clamp(32px,4vw,54px);font-weight:500;letter-spacing:-.035em;color:#F6F2EA}
+.auth-page .auth-message>p,.auth-page .auth-aside-foot,.auth-page .auth-benefits{color:#E1E9DD}
+.auth-page .auth-benefits svg{color:#E9A23B}
+.auth-page .auth-aside-foot{font-size:13px;letter-spacing:0}
+.auth-page .auth-form-wrap{border:1px solid var(--line);border-radius:var(--radius-card);width:min(100%,440px);box-sizing:border-box}
+.auth-page .auth-form-wrap h2{font-family:var(--font-serif);font-size:28px;font-weight:500}
+.auth-page .auth-intro{font-size:14px;line-height:1.5;color:var(--muted);margin:0 0 16px}
+.auth-page .auth-tabs,.auth-page .auth-input,.auth-page .auth-form input{border-radius:var(--radius-ctl)}
+.auth-page .auth-form input{font-size:16px;min-width:0}
+.auth-page .auth-input{display:flex;align-items:center;min-height:48px}
+.auth-page .auth-input input{flex:1;width:0;min-width:0}
+.auth-page .auth-password-toggle{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border:0;background:transparent;color:var(--muted)}
+.auth-page .auth-tabs button,.auth-page .auth-submit,.auth-page .google-button{min-height:44px}
+.auth-page .auth-submit{background:var(--saffron);color:var(--on-saffron);border:0;border-radius:var(--radius-ctl)}
+.auth-page .auth-mobile-intro{display:none}
+.auth-page :is(button,input):focus-visible{outline:2px solid var(--forest);outline-offset:2px}
+@media(max-width:767px){
+ .auth-page .auth-main{padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));align-items:center}
+ .auth-page .auth-form-wrap{padding:16px}
+ .auth-page .auth-mobile-intro{display:flex;justify-content:space-between;gap:6px;margin:8px 0 20px;padding:10px;border-radius:12px;background:var(--tasks);color:var(--ink)}
+ .auth-page .auth-mobile-intro span{display:flex;align-items:center;gap:5px;font-size:12.5px}
+ .app-shell .today-progress-card{padding:12px;margin-bottom:12px}
+ .app-shell .today-progress-metric{padding:10px}
+}
