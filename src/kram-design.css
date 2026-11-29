@@ -354,3 +354,9 @@ body{font-family:var(--font-ui);font-size:var(--text-body);line-height:1.5;backg
 @keyframes kram-check-pop{0%{transform:scale(.8)}65%{transform:scale(1.13)}100%{transform:scale(1)}}
 @media(max-width:767px){.app-shell .task-date-section .todo-list-row:has(.direct-add-today){gap:4px;padding-inline:4px}}
 @media(prefers-reduced-motion:reduce){.app-shell .today-row-action svg,.app-shell .habit-check svg,.app-shell .task-check svg{animation:none!important}}
+
+/* Actionable toast must receive input on every viewport, not only phones. */
+.app-shell .momentum-toast{pointer-events:auto;z-index:85}
+.app-shell .momentum-toast .undo-delete-button{pointer-events:auto;min-height:var(--tap);padding-inline:var(--space-3);flex-shrink:0;cursor:pointer}
+.app-shell .momentum-toast>span{min-width:0;overflow-wrap:anywhere}
+.app-shell .momentum-toast .undo-delete-button:focus-visible{outline:2px solid var(--forest);outline-offset:2px}
