@@ -214,3 +214,97 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
  console.log('Accessibility audit summary:',JSON.stringify(accessibility.map(s=>({screen:s.screen,violations:s.violations.map(v=>({id:v.id,impact:v.impact,count:v.nodes.length}))}))));
  expect(errors).toEqual([]);
 });
+
+test('reliability repairs: recurring tasks, overlap, weekly exclusions, offline queue, workout sync and backup',async({page,context})=>{
+ test.setTimeout(180000);
+ await page.route('**/*',route=>{const u=new URL(route.request().url());return ['localhost','127.0.0.1'].includes(u.hostname)||['data:','blob:'].includes(u.protocol)?route.continue():route.abort();});
+ await page.goto('/');
+ await page.getByRole('button',{name:'Forgot password?',exact:true}).click();
+ await expect(page.getByRole('alert')).toContainText('Enter your email address first');
+ await page.locator('.auth-tabs').getByRole('button',{name:'Create account'}).click();
+ await page.getByPlaceholder('Name',{exact:true}).fill('Reliability QA');
+ await page.getByPlaceholder('you@example.com').fill('reliability-'+Date.now()+'-'+Math.random().toString(36).slice(2)+'@example.test');
+ await page.getByPlaceholder('At least 6 characters').fill('demo-password-only');
+ await page.locator('.auth-submit').click();
+ await expect(page.locator('.app-shell')).toBeVisible({timeout:30000});
+ const close=page.getByRole('button',{name:"Close what's new"});
+ await close.waitFor({state:'visible',timeout:10000}).catch(()=>{});
+ if(await close.isVisible())await close.click();
+ const nav=name=>page.locator('.nav-item:visible,.bottom-item:visible').filter({hasText:name}).first();
+ await page.locator('.today-actions').getByRole('button',{name:'Add task'}).click();
+ const form=page.getByRole('dialog',{name:'New task'});
+ await form.getByRole('textbox',{name:'To-do name'}).fill('QA repeating task');
+ await form.getByLabel('Repeat',{exact:true}).selectOption('daily');
+ await form.getByRole('button',{name:'Add to-do',exact:true}).click();
+ await expect(page.locator('.glance-tasks').getByText('QA repeating task',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Next day',exact:true}).click();
+ // The next occurrence must exist without completing the preceding one.
+ await expect(page.locator('.glance-tasks').getByText('QA repeating task',{exact:true})).toBeVisible({timeout:20000});
+ await page.getByRole('button',{name:'Previous day',exact:true}).click();
+ const quick=page.locator('.today-quick-add');
+ await quick.getByRole('textbox').fill('QA reserved 7pm 1h');
+ await quick.getByRole('button',{name:'Add',exact:true}).click();
+ await expect(page.locator('.glance-tasks').getByText('QA reserved',{exact:true})).toBeVisible();
+ await nav('Planner').click();
+ await page.getByRole('button',{name:'Add commitment',exact:true}).click();
+ const block=page.getByRole('dialog',{name:'Commitment'});
+ await block.getByPlaceholder('Name your commitment').fill('QA conflict');
+ await block.getByLabel('Repeat',{exact:true}).selectOption('once');
+ await block.getByLabel('Start',{exact:true}).fill('19:15');
+ await block.getByLabel('End',{exact:true}).fill('19:45');
+ await block.getByRole('button',{name:'Save commitment'}).click();
+ await expect(block.getByRole('alert')).toContainText('overlaps a scheduled task');
+ await block.getByPlaceholder('Name your commitment').fill('QA weekly commitment');
+ await block.getByLabel('Repeat',{exact:true}).selectOption('weekly');
+ await block.getByLabel('Start',{exact:true}).fill('09:00');
+ await block.getByLabel('End',{exact:true}).fill('10:00');
+ const weekday=await page.evaluate(()=>new Date().getDay());
+ const days=block.locator('.block-day');
+ for(let i=0;i<7;i++){const button=days.nth(i);const active=await button.evaluate(el=>el.classList.contains('active'));if(active!==(i===weekday))await button.click();}
+ await block.getByRole('button',{name:'Save commitment'}).click();
+ const event=page.locator('.fixed-event-span').filter({hasText:'QA weekly commitment'});
+ await expect(event).toBeVisible();
+ await event.getByRole('button',{name:'Delete commitment',exact:true}).click();
+ const del=page.getByRole('alertdialog');
+ await del.getByLabel('Only this occurrence',{exact:false}).check();
+ await del.getByRole('button',{name:'Delete',exact:true}).click();
+ await expect(event).toHaveCount(0);
+ const nextWeek=await page.evaluate(()=>{const d=new Date();d.setDate(d.getDate()+7);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')});
+ await page.getByLabel('Choose planner date').fill(nextWeek);
+ await expect(event).toBeVisible();
+ await nav('Today').click();
+ await context.setOffline(true);
+ try{
+  await expect(page.getByText('Offline · standard edits queue for sync.',{exact:false})).toBeVisible();
+  await quick.getByRole('textbox').fill('QA offline task');
+  await quick.getByRole('button',{name:'Add',exact:true}).click();
+  await expect(quick.getByRole('textbox')).toHaveValue('');
+  // The local view should receive the queued write before reconnection.
+  await expect(page.locator('.glance-tasks').getByText('QA offline task',{exact:true})).toBeVisible();
+ }finally{await context.setOffline(false);}
+ await expect(page.getByText('Offline · standard edits queue for sync.',{exact:false})).toBeHidden();
+ // Direct backend tests use the isolated emulator account, never production data.
+ const results=await page.evaluate(async()=>{
+  const {auth}=await import('/src/lib/firebase.ts');
+  const db=await import('/src/lib/plannerDb.ts');
+  const uid=auth.currentUser.uid;
+  const backup=await db.exportPlannerData(uid);
+  const hasOffline=backup.collections.plannerV2Tasks.some(t=>t.title==='QA offline task');
+  await db.initializeFitness(uid,{start:'2026-11-01',done:{}});
+  await db.updateFitness(uid,{day:'2026-11-02',exercise:'QA exercise',complete:true});
+  const workout=await new Promise((resolve,reject)=>{let stop=()=>{};const timer=setTimeout(()=>{stop();reject(new Error('Workout sync timed out'));},10000);stop=db.subscribeFitness(uid,(value,fromCache)=>{if(!fromCache&&value?.done?.['2026-11-02']?.includes('QA exercise')){clearTimeout(timer);stop();resolve(value);}},()=>{clearTimeout(timer);stop();reject(new Error('Workout subscription failed'));});});
+  const copy=await db.exportPlannerData(uid);
+  const task=copy.collections.plannerV2Tasks.find(t=>t.title==='QA offline task');
+  if(!task)throw new Error('Offline task not on server');
+  await db.deletePlannerTask(task.id);
+  const restored=await db.restorePlannerBackup(uid,copy);
+  const restoredAgain=await db.restorePlannerBackup(uid,copy);
+  const after=await db.exportPlannerData(uid);
+  return {hasOffline,workout,restored,restoredAgain,recovered:after.collections.plannerV2Tasks.some(t=>t.id===task.id)};
+ });
+ expect(results.hasOffline).toBe(true);
+ expect(results.workout.done['2026-11-02']).toContain('QA exercise');
+ expect(results.restored.restored).toBe(1);
+ expect(results.restoredAgain.restored).toBe(0);
+ expect(results.recovered).toBe(true);
+});
