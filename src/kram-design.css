@@ -1,0 +1,101 @@
+/* KRAM 2 design system — warm paper / graphite.
+ * Loaded after legacy layout styles; no dependency on external fonts.
+ * Keep semantic colors, custom accents, high contrast and reduced motion intact.
+ */
+:root:not(.kram-high-contrast){
+  --bg:#f4f3ee;--surface:#fffefa;--surface2:#ebeae3;--text:#242721;--muted:#5e645a;--line:#dcded5;
+  --lavender:#e6e2f1;--peach:#f2e1d2;--rose:#eedfe6;--gradient:#e3e8d9;
+  --momentum-ink:#303b2c;--planned-ink:#513a29;--habit-ink:#533d4a;--lavender-ink:#484158;
+  --shadow:0 2px 12px #25291e09;
+}
+:root.dark:not(.kram-high-contrast){
+  --bg:#151718;--surface:#202325;--surface2:#2b2e30;--text:#f0f0e9;--muted:#b4b9b3;--line:#373b3b;
+  --lavender:#343143;--peach:#3b3029;--rose:#3b303a;--gradient:#29342c;
+  --momentum-ink:#dce9d1;--planned-ink:#ebc8aa;--habit-ink:#e3c7d7;--lavender-ink:#d9d1e8;
+  --shadow:0 4px 18px #00000018;
+}
+:root:not(.kram-high-contrast) .app-shell:not(.internship-mode){--green:#394b34;--green-soft:#e1e8d9;--accent-ink:#fff}
+:root.dark:not(.kram-high-contrast) .app-shell:not(.internship-mode){--green:#d5e3c8;--green-soft:#333e32;--accent-ink:#1f2a1c}
+:root[data-kram-accent]:not([data-kram-accent="default"]):not(.kram-high-contrast) .app-shell:not(.internship-mode){--green:var(--personal-accent);--green-soft:var(--personal-accent-soft);--accent-ink:var(--personal-accent-ink)}
+:root:not(.kram-high-contrast) .internship-mode{
+  --bg:#f5efe7;--surface:#fffaf3;--surface2:#eee5da;--text:#322a23;--muted:#695d52;--line:#e0d5c7;--green:#795033;--green-soft:#efdfd0;--accent-ink:#fff;--gradient:#efe0cf;
+}
+:root.dark:not(.kram-high-contrast) .internship-mode{
+  --bg:#1a1816;--surface:#24211e;--surface2:#302b26;--text:#f0e9e1;--muted:#c3b4a5;--line:#403830;--green:#e6c19c;--green-soft:#3d3128;--accent-ink:#2a2018;--gradient:#3b3026;
+}
+/* Hierarchy: one large title, legible content, quiet supporting information. */
+.app-shell .page-heading{align-items:center;gap:12px;margin-bottom:22px}
+.app-shell .page-heading h1{font-weight:650;letter-spacing:-.052em;line-height:1.13;font-size:clamp(31px,3.6vw,44px);margin:0 0 7px}
+.app-shell .page-heading p{font-size:14px;line-height:1.55;color:var(--muted)}
+.app-shell .section-heading h2{font-size:18px;letter-spacing:-.025em;font-weight:650}
+.app-shell .nav-item{font-size:14px;min-height:46px;border-radius:12px}
+.app-shell .nav-item.active{background:var(--green-soft);color:var(--green);font-weight:650}
+.app-shell .nav-item.active svg{stroke-width:2.1}
+.app-shell .sidebar{background:var(--surface);border-color:var(--line)}
+.app-shell .brand{padding-bottom:32px}
+.app-shell .topbar{background:var(--bg);border-bottom:1px solid var(--line)}
+.app-shell .topbar .icon-button{border-radius:12px}
+.app-shell .primary-button,.app-shell .secondary-button{border-radius:12px;min-height:44px;font-weight:600}
+.app-shell .primary-button:not(:disabled){background:var(--green);border-color:var(--green);color:var(--accent-ink)}
+.app-shell.internship-mode .primary-button:not(:disabled){background:var(--work-accent);border-color:var(--work-accent);color:var(--work-accent-ink)}
+.app-shell .secondary-button{background:var(--surface);border-color:var(--line);color:var(--text)}
+.app-shell :is(.task-list,.habit-list,.chart-section,.settings-section,.schedule-planner-card,.glance-panel,.internship-work-card){border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow);border-radius:18px}
+.app-shell .task-row,.app-shell .habit-row{border-color:var(--line)}
+.app-shell :is(.task-main strong,.habit-info strong,.glance-name,.internship-work-main strong,.work-desk-title strong){font-size:15px;line-height:1.42;font-weight:600;overflow-wrap:anywhere}
+.app-shell :is(.task-main small,.task-main>span,.habit-info>span,.internship-work-main small,.work-desk-title small,.glance-row>small,.glance-row>time){font-size:12px;line-height:1.45}
+.app-shell .quick-add-task{border:1px solid var(--line);background:var(--surface);border-radius:15px;min-height:54px}
+.app-shell .quick-add-task input{font-size:16px;min-width:0}
+.app-shell .quick-add-submit{border-radius:10px;min-height:40px}
+.app-shell .modal-card{border-radius:22px;border-color:var(--line)}
+.app-shell .modal-heading h2{font-size:23px;letter-spacing:-.035em}
+.app-shell .modal-card input:not([type="checkbox"]):not([type="radio"]),.app-shell .modal-card textarea,.app-shell .modal-card select{font-size:16px;min-height:44px}
+.app-shell .modal-card label{font-size:13px}
+.app-shell .entry-hero{background:var(--lavender)}
+.app-shell .entry-hero-work,.app-shell .entry-hero-someday{background:var(--peach)}
+.app-shell .entry-hero-habit{background:var(--lavender)}
+/* Today's page: clear groups with room for long task titles. */
+.app-shell .page-today .glance-grid{gap:14px}
+.app-shell .page-today .glance-panel{border-color:var(--line);padding:15px 17px;border-radius:18px}
+.app-shell .page-today .glance-tasks .glance-row{min-height:58px}
+.app-shell .page-today .today-task-title{font-weight:550;font-size:15px}
+.app-shell .page-today .mosaic-progress{background:var(--gradient);color:var(--momentum-ink);border-radius:18px;box-shadow:none}
+.app-shell .page-today .today-secondary{display:grid;gap:8px}
+.app-shell .page-today .today-secondary>button{margin-bottom:0!important}
+.app-shell .page-today .gita-compact{margin:0}
+.app-shell .work-desk-summary>button{border-color:var(--line);background:var(--surface);box-shadow:var(--shadow)}
+.app-shell .work-desk-summary>button:nth-child(2) strong{color:#9b3c32}
+:root.dark .app-shell .work-desk-summary>button:nth-child(2) strong{color:#f1a79c}
+/* Preserve priority, completion and task color semantics. */
+.app-shell .timetable-week-strip .timetable-day{border-radius:12px}
+.app-shell .timetable-week-strip .timetable-day.selected{background:var(--green);color:var(--accent-ink)}
+.app-shell .timetable-week-strip .timetable-day.selected span{color:inherit}
+.app-shell .floating-dock .bottom-item.active{color:var(--green)}
+.app-shell .floating-dock .bottom-item .dock-selection{background:var(--green-soft)}
+.app-shell .floating-add{background:var(--green);color:var(--accent-ink)}
+.app-shell.internship-mode .floating-add{background:var(--work-accent);color:var(--work-accent-ink)}
+.app-shell :is(button,a,input,textarea,select,summary):focus-visible{outline:2px solid var(--green);outline-offset:3px}
+@media(min-width:901px){
+  .app-shell .page-content{padding-top:36px}
+  .app-shell .page-today .glance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .app-shell .page-today .glance-panel:last-child{grid-column:1/-1}
+  .app-shell .page-today .today-secondary{grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:start}
+}
+@media(max-width:900px){
+  .app-shell .page-heading h1{font-size:32px}
+  .app-shell .page-content{padding-top:24px}
+  .app-shell .floating-dock .bottom-item span:not(.dock-selection){font-size:10px}
+  .app-shell .floating-dock .bottom-item{min-height:48px}
+  .app-shell .modal-card{border-radius:22px 22px 0 0}
+}
+@media(max-width:480px){
+  .app-shell .page-heading h1{font-size:29px}
+  .app-shell .page-heading p{font-size:13px}
+  .app-shell .page-today .glance-panel{padding:12px 13px}
+  .app-shell .section-heading h2{font-size:17px}
+  .app-shell .topbar{gap:4px;padding-inline:10px}
+  .app-shell .topbar .top-actions{gap:3px}
+}
+:root[data-kram-size="large"] .app-shell :is(.today-task-title,.work-desk-title strong,.glance-name){font-size:17px}
+:root[data-kram-size="small"] .app-shell :is(.today-task-title,.work-desk-title strong,.glance-name){font-size:13px}
+:root.kram-high-contrast .app-shell :is(button,a,input,textarea,select,summary):focus-visible{outline:3px solid var(--text)!important}
+@media(prefers-reduced-motion:reduce){.app-shell *{scroll-behavior:auto!important}}
