@@ -856,3 +856,29 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
 :root:not(.kram-high-contrast) .app-shell .topbar{background:var(--canvas-start);border-bottom:1px solid color-mix(in srgb,var(--canvas-hue) 25%,var(--line))}
 :root:not(.kram-high-contrast) .app-shell .sidebar{background:linear-gradient(180deg,var(--surface) 45%,color-mix(in srgb,var(--canvas-hue) 7%,var(--surface)))}
 :root:not(.kram-high-contrast) .app-shell .page-content{background:transparent}
+
+/* Today finishing pass: purposeful empty states, balanced rhythm and a single hero. */
+.app-shell .page-today .personalized-heading{min-height:108px;position:relative;overflow:hidden;padding:20px 24px;margin-bottom:0}
+.app-shell .page-today .personalized-heading::after{content:'';position:absolute;width:260px;height:260px;right:-55px;top:-130px;border:36px solid #ffffff15;border-radius:50%;pointer-events:none}
+.app-shell .page-today .personal-heading-copy{position:relative;z-index:1}
+.app-shell .page-today .personalized-heading h1{font-family:var(--font-ui);font-size:clamp(24px,2.5vw,34px);font-weight:650;letter-spacing:-.04em;margin:0 0 8px}
+.app-shell .page-today .date-switch{margin:10px 0 14px;justify-content:flex-start}
+.app-shell .page-today .date-current{border:1px solid var(--line);box-shadow:0 2px 6px #00000008}
+.app-shell .page-today .gita-compact{margin-bottom:14px;border-radius:16px}
+.app-shell .page-today .today-progress-card{padding:16px 18px;margin-bottom:16px}
+.app-shell .page-today .today-progress-metric{padding:14px 16px;min-height:106px;border-radius:14px}
+.app-shell .page-today .today-progress-metric>strong{font-size:30px;line-height:1.1}
+.app-shell .page-today .today-progress-streak{margin-top:10px;padding-top:8px}
+.app-shell .page-today .glance-grid{align-items:stretch}
+.app-shell .page-today .glance-grid .glance-panel{display:flex;flex-direction:column;min-width:0}
+.app-shell .page-today .glance-grid .glance-panel .section-heading{flex-wrap:nowrap;gap:4px;min-height:52px}
+.app-shell .page-today .glance-grid .glance-panel .section-heading h2{font-size:16px}
+.app-shell .page-today .glance-grid .glance-panel .section-heading .today-section-link{font-size:12px;min-width:0;white-space:nowrap;padding-inline:4px}
+.app-shell .page-today .glance-grid .dashboard-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:8px;padding:15px 8px 12px;min-height:150px;text-align:center}
+.app-shell .page-today .glance-grid .dashboard-empty-icon{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border-radius:14px;background:color-mix(in srgb,var(--section-accent) 13%,var(--surface));color:var(--section-accent)}
+.app-shell .page-today .glance-grid .dashboard-empty-icon svg{display:block;width:24px;height:24px;color:inherit}
+.app-shell .page-today .dashboard-empty-action{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;border:1px solid color-mix(in srgb,var(--section-accent) 30%,var(--line));background:transparent;color:var(--section-accent);font-weight:650;font-size:12px;border-radius:10px;padding:7px 12px}
+.app-shell .page-today .dashboard-empty-action:hover{background:color-mix(in srgb,var(--section-accent) 10%,var(--surface))}
+:root:not(.kram-high-contrast) .app-shell .page-today .today-secondary>.secondary-button{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 16px;color:var(--text)}
+@media(min-width:1100px){.app-shell .page-today .glance-grid{gap:14px}}
+@media(max-width:900px){.app-shell .page-today .personalized-heading{min-height:0;padding:16px}.app-shell .page-today .today-progress-card{padding:12px}.app-shell .page-today .today-progress-metric{padding:10px;min-height:100px}.app-shell .page-today .glance-grid .dashboard-empty{min-height:104px;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;text-align:left}.app-shell .page-today .dashboard-empty-action{margin-inline-start:auto;min-height:44px}}
