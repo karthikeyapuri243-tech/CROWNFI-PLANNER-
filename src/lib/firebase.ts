@@ -1,6 +1,6 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, connectAuthEmulator } from 'firebase/auth';
-import { initializeFirestore, connectFirestoreEmulator, persistentLocalCache, persistentMultipleTabManager } from 'firebase/firestore';
+import { initializeFirestore, connectFirestoreEmulator, disableNetwork, enableNetwork, persistentLocalCache, persistentMultipleTabManager } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 
 // Test-only emulator mode: impossible in a production build or a non-loopback browser.
@@ -23,3 +23,6 @@ if(emulatorMode){connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnin
 
 export { auth, db, googleProvider };
 export default app;
+
+// Used only by disposable emulator tests; never changes network state in production.
+export async function setEmulatorNetwork(online:boolean){if(!emulatorMode)throw new Error('Emulator only');return online?enableNetwork(db):disableNetwork(db);}
