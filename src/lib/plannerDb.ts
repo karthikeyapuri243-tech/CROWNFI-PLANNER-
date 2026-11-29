@@ -200,3 +200,52 @@ export async function migrateFitnessHistory(userId:string,legacy:{start:string;d
  }
  if(!prefs.fitnessStart&&/^\d{4}-\d{2}-\d{2}$/.test(legacy.start))await saveAccountPreferences(userId,{fitnessStart:legacy.start});
 }
+
+/** Validate an exported KRAM backup, without trusting arbitrary collections or owners. */
+function readBackup(userId:string,raw:string){
+ if(auth.currentUser?.uid!==userId)throw new Error('Sign in to the account that created this backup.');
+ if(raw.length>8_000_000)throw new Error('Backup exceeds the 8 MB import limit.');
+ const backup=JSON.parse(raw);
+ if(backup?.format!=='kram-planner-backup'||backup.version!==1||!backup.collections||typeof backup.collections!=='object')throw new Error('Choose a valid KRAM version 1 backup.');
+ const allowed=[TASKS,HABITS,CHECKINS,BLOCKS];
+ const result:{name:string;id:string;data:Record<string,any>}[]=[];
+ for(const name of allowed){
+  const rows=backup.collections[name];
+  if(!Array.isArray(rows))throw new Error('Backup is missing a required collection.');
+  const seen=new Set<string>();
+  for(const row of rows){
+   if(!row||typeof row!=='object'||typeof row.id!=='string'||!row.id||row.id.includes('/')||row.id==='.'||row.id==='..'||row.id.length>1000||row.userId!==userId||seen.has(row.id))throw new Error('Backup contains invalid or different-account records.');
+   seen.add(row.id);
+   const {id,...data}=row;
+   if((name===TASKS&&(typeof data.title!=='string'||!data.title.trim()||data.title.length>120))||(name===HABITS&&(typeof data.name!=='string'||!data.name.trim()))||(name===BLOCKS&&(typeof data.title!=='string'||typeof data.startTime!=='string'||typeof data.endTime!=='string'))||(name===CHECKINS&&(typeof data.habitId!=='string'||typeof data.date!=='string')))throw new Error('Backup contains invalid planner records.');
+   result.push({name,id,data});
+  }
+ }
+ return result;
+}
+export async function previewPlannerRestore(userId:string,raw:string){
+ const records=readBackup(userId,raw);
+ const existing=await Promise.all([TASKS,HABITS,CHECKINS,BLOCKS].map(async name=>({name,ids:new Set((await getDocsFromServer(query(collection(db,name),where('userId','==',userId)))).docs.map(d=>d.id))})));
+ if(auth.currentUser?.uid!==userId)throw new Error('Account changed.');
+ const missing=records.filter(r=>!existing.find(x=>x.name===r.name)?.ids.has(r.id));
+ return {missing:missing.length,existing:records.length-missing.length};
+}
+/** Restore missing records only, checking the server before each batch. Stop on failure;
+ * a retry skips records already restored. Do not run concurrently with other edits. */
+export async function restoreMissingPlannerData(userId:string,raw:string){
+ const records=readBackup(userId,raw);
+ let restored=0;
+ for(const name of [TASKS,HABITS,CHECKINS,BLOCKS]){
+  if(auth.currentUser?.uid!==userId)throw new Error('Account changed.');
+  const existing=new Set((await getDocsFromServer(query(collection(db,name),where('userId','==',userId)))).docs.map(d=>d.id));
+  const missing=records.filter(r=>r.name===name&&!existing.has(r.id));
+  for(let offset=0;offset<missing.length;offset+=400){
+   if(auth.currentUser?.uid!==userId)throw new Error('Account changed.');
+   const batch=writeBatch(db);
+   const part=missing.slice(offset,offset+400);
+   for(const r of part)batch.set(doc(db,r.name,r.id),r.data);
+   await batch.commit();restored+=part.length;
+  }
+ }
+ return restored;
+}
