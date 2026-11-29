@@ -49,6 +49,12 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
  await expect(workspace).toHaveAttribute('aria-checked','false');
  await expect(page.locator('.page-today')).toBeVisible();
  await capture('today-empty');
+ const sections=page.locator('.page-today .glance-panel');
+ await expect(sections).toHaveCount(3);
+ for(const section of await sections.all()){
+   expect(await section.evaluate(el=>parseFloat(getComputedStyle(el).borderTopWidth))).toBeGreaterThanOrEqual(1);
+ }
+ expect(await page.locator('.glance-grid').evaluate(el=>parseFloat(getComputedStyle(el).rowGap))).toBeGreaterThanOrEqual(12);
  await page.locator('.skip-to-content').focus();
  await page.keyboard.press('Enter');
  await expect(page.locator('#main-content')).toBeFocused();
@@ -99,6 +105,18 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
    const sheet=page.getByRole('dialog',{name:'Quick add task'});
    await expect(sheet).toBeVisible();
    await capture('mobile-quick-entry');
+   // Simulate a keyboard-reduced viewport while the field is focused.
+   const originalViewport=page.viewportSize();
+   const keyboardHeight=Math.floor(originalViewport.height*0.52);
+   const taskInput=sheet.getByRole('textbox',{name:'Task name and optional time'});
+   await taskInput.focus();
+   await page.setViewportSize({width:originalViewport.width,height:keyboardHeight});
+   await expect.poll(async()=>{const b=await taskInput.boundingBox();return !!b&&b.y>=0&&b.y+b.height<=keyboardHeight+1;}).toBe(true);
+   await expect.poll(async()=>{const b=await sheet.boundingBox();return !!b&&b.y>=-1&&b.y+b.height<=keyboardHeight+1;}).toBe(true);
+   await sheet.getByRole('button',{name:'Add task',exact:true}).scrollIntoViewIfNeeded();
+   await expect.poll(async()=>{const b=await sheet.getByRole('button',{name:'Add task',exact:true}).boundingBox();return !!b&&b.y>=0&&b.y+b.height<=keyboardHeight+1;}).toBe(true);
+   await capture('mobile-keyboard-reduced-viewport');
+   await page.setViewportSize(originalViewport);
    await expect(page.locator('.page-schedule')).toBeVisible();
    await sheet.getByRole('textbox',{name:'Task name and optional time'}).fill('QA mobile entry');
    await sheet.getByRole('button',{name:'Add task',exact:true}).click();
@@ -112,7 +130,7 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
    const sheetClose=listSheet.getByRole('button',{name:'Close unscheduled tasks'});
    await expect.poll(async()=>{const b=await sheetClose.boundingBox();return !!b&&b.y>=0&&b.y+b.height<=page.viewportSize().height;}).toBe(true);
    await expect.poll(()=>listSheet.locator('.planner-tools-scroll').evaluate(el=>el.scrollHeight>el.clientHeight)).toBe(true);
-   await listSheet.getByRole('button',{name:/QA populated task 4/}).click();
+   await listSheet.locator('button.task-main').filter({hasText:'QA populated task 4'}).click();
    await expect(page.getByRole('dialog',{name:'Edit task'})).toBeVisible();
    await expect(listSheet).toHaveCount(0);
    await page.getByRole('button',{name:'Close task form'}).click();
