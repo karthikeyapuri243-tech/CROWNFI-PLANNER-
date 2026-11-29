@@ -38,7 +38,8 @@ type Habit = { id:string; userId:string; name:string; emoji:string; goalType?:'b
 // Duration targets are legacy data; display them as simple daily check-ins without rewriting history.
 const quantityHabitUnits=['litres','pages','steps','sessions','reps'];
 const isQuantityHabit=(h:Habit)=>h.goalType!=='quit'&&h.trackingType==='measurable'&&quantityHabitUnits.includes(h.unit||'');
-type ScheduleBlock = { id:string; userId:string; title:string; startTime:string; endTime:string; repeat:'weekly'|'once'; days:number[]; date?:string; createdAt:string };
+type ScheduleBlock = { id:string; userId:string; title:string; startTime:string; endTime:string; repeat:'weekly'|'once'; days:number[]; date?:string; excludedDates?:string[]; createdAt:string };
+const blockOccursOn=(b:ScheduleBlock,date:string)=>!b.excludedDates?.includes(date)&&(b.repeat==='weekly'?b.days.includes(new Date(date+'T12:00:00').getDay()):b.date===date);
 type Checkin = { id:string; userId:string; habitId:string; date:string; completed:boolean; skipped?:boolean; slipped?:boolean; value?:number; timerStartedAt?:string; elapsedSeconds?:number };
 type Tab = 'more'|'fitness'|'today'|'schedule'|'tasks'|'upcoming'|'habits'|'progress'|'internship'|'internship-todo'|'internship-deadlines'|'settings';
 
@@ -254,7 +255,7 @@ function DashboardJump({label,onOpen}:{label:string;onOpen:()=>void}){
  return <button type="button" aria-label={label} title={label} onClick={onOpen} style={{position:'absolute',inset:0,zIndex:1,border:0,borderRadius:'inherit',background:'transparent',padding:0,cursor:'pointer',outlineOffset:3}}/>;
 }
 export default function App() {
-  const [deleteTarget,setDeleteTarget]=useState<{id:string;kind:'task'|'idea'|'internship'|'habit'|'commitment';title:string;recurring?:boolean}|null>(null);
+  const [deleteTarget,setDeleteTarget]=useState<{id:string;kind:'task'|'idea'|'internship'|'habit'|'commitment';title:string;recurring?:boolean;date?:string}|null>(null);
   const [deleteScope,setDeleteScope]=useState<'one'|'series'>('one');
   const [deleteBusy,setDeleteBusy]=useState(false);
   const [deleteError,setDeleteError]=useState('');
@@ -727,11 +728,7 @@ export default function App() {
     if (dueTime) {
       const start = timeToMinutes(dueTime);
       const finish = start + calculatedDuration;
-      const matchingBlocks = blocks.filter(b =>
-        b.repeat === 'weekly'
-          ? b.days.includes(new Date(plannedDate + 'T12:00:00').getDay())
-          : b.date === plannedDate
-      );
+      const matchingBlocks = blocks.filter(b=>blockOccursOn(b,plannedDate));
       const overlapsClass = matchingBlocks.some(b =>
         timeIntervalsOverlap(start,finish,timeToMinutes(b.startTime),timeToMinutes(b.endTime))
       );
@@ -767,6 +764,24 @@ export default function App() {
       setSavingTask(false);
     }
   };
+  const recurrenceBusy=useRef(new Set<string>());
+  const ensureNextOccurrence=async(t:Task)=>{
+    if(!t.repeat||t.repeat==='none'||!t.dueDate||t.listKind==='someday'||activeAccountRef.current!==t.userId)return false;
+    const nextDate=nextRepeatDate(t.dueDate,t.repeat,t.repeatDays);
+    if(t.lastGeneratedDate===nextDate)return false;
+    const start=t.dueTime?timeToMinutes(t.dueTime):0,end=start+(t.durationMinutes||60);
+    const conflict=!!t.dueTime&&(end>=1440||blocks.some(b=>blockOccursOn(b,nextDate)&&timeIntervalsOverlap(start,end,timeToMinutes(b.startTime),timeToMinutes(b.endTime)))||tasks.some(x=>!x.completed&&x.listKind!=='someday'&&!!x.dueTime&&(x.scheduledDate||x.dueDate)===nextDate&&timeIntervalsOverlap(start,end,timeToMinutes(x.dueTime),timeToMinutes(x.dueTime)+(x.durationMinutes||60))));
+    return createRecurringPlannerOccurrence(t.id,t.userId,nextDate,{title:t.title,notes:t.notes||'',colour:validTaskColour(t.colour),category:t.category||'',pinned:!!t.pinned,subtasks:(t.subtasks||[]).map(x=>({...x,done:false})),dueDate:nextDate,scheduledDate:conflict||!t.dueTime?'':nextDate,dueTime:conflict?'':t.dueTime||'',durationMinutes:t.durationMinutes||60,reminderMinutesBefore:!conflict&&t.dueTime?t.reminderMinutesBefore??null:null,priority:t.priority,repeat:t.repeat,repeatDays:t.repeatDays||[],completed:false});
+  };
+  // Materialize one missing occurrence at a time, including after missed days.
+  // Existing deterministic IDs and the transaction prevent duplicate generation across devices.
+  useEffect(()=>{
+    if(!user||!online||!allSyncReady||hasSyncIssue||deleteTarget||deleteBusy)return;
+    const candidate=tasks.find(t=>t.listKind!=='someday'&&t.repeat&&t.repeat!=='none'&&t.dueDate&&t.dueDate<=entryToday&&!recurrenceBusy.current.has(t.id)&&!t.lastGeneratedDate&&(!taskCompletionBusy.current.has(t.id)));
+    if(!candidate)return;
+    recurrenceBusy.current.add(candidate.id);
+    void ensureNextOccurrence(candidate).catch(error=>{console.error('KRAM recurrence reconciliation failed',error);setSmartMessage('Recurring task could not sync. Reopen KRAM or reconnect to retry.');}).finally(()=>recurrenceBusy.current.delete(candidate.id));
+  },[tasks,blocks,entryToday,user?.uid,online,allSyncReady,hasSyncIssue,deleteTarget,deleteBusy]);
   const toggleTask = async (t:Task) => {
     if(taskCompletionBusy.current.has(t.id))return;
     taskCompletionBusy.current.add(t.id);
@@ -787,21 +802,9 @@ export default function App() {
       triggerKramHaptic(vibrationEnabled,'success');
       showMomentumToast('Task completed',(!t.repeat||t.repeat==='none')?async()=>{if(activeAccountRef.current!==t.userId)return;try{await updatePlannerTask(t.id,{completed:false,completedAt:t.completedAt??null});showMomentumToast('Task reopened');}catch{showMomentumToast('Could not reopen task. Try again.');}}:undefined);
     }
-    if(nextCompleted&&t.listKind!=='someday'&&t.repeat&&t.repeat!=='none'&&t.dueDate) {
-      try{
-      const nextDate=nextRepeatDate(t.dueDate,t.repeat,t.repeatDays);
-      if(t.lastGeneratedDate!==nextDate) {
-        try {
-          const start=t.dueTime?timeToMinutes(t.dueTime):0,end=start+(t.durationMinutes||60);
-          const conflict=!!t.dueTime&&(end>=1440||blocks.some(b=>(b.repeat==='weekly'?b.days.includes(new Date(nextDate+'T12:00:00').getDay()):b.date===nextDate)&&timeIntervalsOverlap(start,end,timeToMinutes(b.startTime),timeToMinutes(b.endTime)))||tasks.some(x=>!x.completed&&x.listKind!=='someday'&&!!x.dueTime&&(x.scheduledDate||x.dueDate)===nextDate&&timeIntervalsOverlap(start,end,timeToMinutes(x.dueTime),timeToMinutes(x.dueTime)+(x.durationMinutes||60))));
-          const created=await createRecurringPlannerOccurrence(t.id,t.userId,nextDate,{title:t.title,notes:t.notes||'',colour:validTaskColour(t.colour),category:t.category||'',pinned:!!t.pinned,subtasks:(t.subtasks||[]).map(x=>({...x,done:false})),dueDate:nextDate,scheduledDate:conflict||!t.dueTime?'':nextDate,dueTime:conflict?'':t.dueTime||'',durationMinutes:t.durationMinutes||60,reminderMinutesBefore:!conflict&&t.dueTime?t.reminderMinutesBefore??null:null,priority:t.priority,repeat:t.repeat,repeatDays:t.repeatDays||[],completed:false});
-          setSmartMessage(created?'Task completed. Next occurrence added for '+prettyDate(nextDate,{month:'short',day:'numeric'})+(conflict?' · unscheduled because of a conflict.':'.'):'Task completed. The next occurrence already exists, so no duplicate was added.');
-        } catch(error) {
-          console.error('KRAM recurring task creation failed:',error);
-          setSmartMessage('Task completed, but the next recurring task could not be created. Please try again.');
-        }
-      }
-      }catch(error){console.error(error);setSmartMessage('Task completed. Check the repeat settings for the next occurrence.');}
+    if(nextCompleted&&t.repeat&&t.repeat!=='none'&&t.dueDate&&t.listKind!=='someday'){
+      try{const created=await ensureNextOccurrence(t);if(created)setSmartMessage('Next recurring task added.');}
+      catch(error){console.error('KRAM recurrence failed',error);setSmartMessage('Task completed. The next recurrence could not be saved; reconnect to retry.');}
     }
     }finally{taskCompletionBusy.current.delete(t.id);}
   };
@@ -817,7 +820,7 @@ export default function App() {
       const parsed=!someday?parsedQuick:{title:quickTaskTitle.trim(),time:'',duration:0};
       if(parsed.time){
         const start=timeToMinutes(parsed.time),finish=start+parsed.duration;
-        const blocked=blocks.some(b=>(b.repeat==='weekly'?b.days.includes(new Date(day+'T12:00:00').getDay()):b.date===day)&&timeIntervalsOverlap(start,finish,timeToMinutes(b.startTime),timeToMinutes(b.endTime)));
+        const blocked=blocks.some(b=>blockOccursOn(b,day)&&timeIntervalsOverlap(start,finish,timeToMinutes(b.startTime),timeToMinutes(b.endTime)));
         const occupied=tasks.some(t=>!t.completed&&t.listKind!=='someday'&&(t.scheduledDate||t.dueDate)===day&&t.dueTime&&timeIntervalsOverlap(start,finish,timeToMinutes(t.dueTime),timeToMinutes(t.dueTime)+(t.durationMinutes||60)));
         if(finish>=1440||blocked||occupied){setQuickTaskError(finish>=1440?'Choose a time that finishes before midnight.':'That time is occupied. Try a different time.');return;}
       }
@@ -835,7 +838,7 @@ export default function App() {
 
   useEffect(()=>{localStorage.setItem('KRAM-wake-hour',String(wakeHour));},[wakeHour]);
   useEffect(()=>{localStorage.setItem('KRAM-gym-time',gymTime);},[gymTime]);
-  const activeBlocks = useMemo(()=>blocks.filter(b=>b.repeat==='weekly'?b.days.includes(new Date(selectedDate+'T12:00:00').getDay()):b.date===selectedDate),[blocks,selectedDate]);
+  const activeBlocks = useMemo(()=>blocks.filter(b=>blockOccursOn(b,selectedDate)),[blocks,selectedDate]);
   const saveBlock = async (e:FormEvent) => {
     e.preventDefault();setBlockError('');
     if(!user||!blockTitle.trim()){setBlockError('Enter a name for this commitment.');return;}
@@ -870,14 +873,19 @@ export default function App() {
     const uid=user.uid;deletingRef.current=true;setDeleteBusy(true);setDeleteError('');
     try{
       let undoItem:DeletedPlannerTask|DeletedPlannerRoutine|undefined;
-      if(target.kind==='habit'||target.kind==='commitment')undoItem=await deletePlannerRoutineWithUndo(target.id,uid,target.kind);
+      if(target.kind==='commitment'&&target.recurring&&deleteScope==='one'){
+        const block=blocks.find(b=>b.id===target.id);if(!block)throw new Error('Commitment unavailable');
+        const day=target.date||selectedDate;
+        await updatePlannerBlock(block.id,{excludedDates:[...new Set([...(block.excludedDates||[]),day])]});
+        setDeleteTarget(null);showMomentumToast('Commitment removed for this day',async()=>{if(activeAccountRef.current!==uid)return;await updatePlannerBlock(block.id,{excludedDates:block.excludedDates||[]});showMomentumToast('Commitment restored');});return;
+      }else if(target.kind==='habit'||target.kind==='commitment')undoItem=await deletePlannerRoutineWithUndo(target.id,uid,target.kind);
       else if(target.kind==='internship')undoItem=await deletePlannerTaskWithUndo(target.id,uid);
       else if(!immediate&&target.recurring&&deleteScope==='series'){
         const task=tasks.find(t=>t.id===target.id);
         const root=tasks.filter(t=>target.id.startsWith(t.id+'_')&&t.repeat&&t.repeat!=='none').sort((a,b)=>a.id.length-b.id.length)[0]||task;
         const rootId=(root?.id||target.id).replace(/(?:_\d{4}-\d{2}-\d{2})+$/,'');
         await deletePlannerTaskSeries(user.uid,rootId);
-      }else if(target.recurring||/(?:_\d{4}-\d{2}-\d{2})$/.test(target.id))await deletePlannerTask(target.id);
+      }else if(target.recurring||/(?:_\d{4}-\d{2}-\d{2})$/.test(target.id)){const task=tasks.find(t=>t.id===target.id);if(task?.repeat&&task.repeat!=='none')await ensureNextOccurrence(task);await deletePlannerTask(target.id);}
       else undoItem=await deletePlannerTaskWithUndo(target.id,uid);
       if(activeAccountRef.current===uid){setDeleteTarget(null);setMomentumToast('');triggerKramHaptic(vibrationEnabled,'light');setDeletionNotice({uid,message:target.kind==='internship'?'Work deleted':target.kind==='idea'?'Idea deleted':target.kind==='habit'?'Habit deleted':target.kind==='commitment'?'Commitment deleted':target.recurring&&deleteScope==='series'?'Series deleted':'To-do deleted',item:undoItem});}
     }catch(error){console.error('KRAM delete failed',error);setDeleteError('Could not delete this item. Please try again.');if(immediate)showMomentumToast('Could not delete this item. Try again.');}
@@ -890,7 +898,7 @@ export default function App() {
   const toggleInternshipTask=async(task:Task)=>{if(workCompletionBusy.current.has(task.id))return;workCompletionBusy.current.add(task.id);setWorkPending(p=>[...p,task.id]);setInternshipError('');try{await updateInternshipTask(task.id,{completed:!task.completed},!task.completed);showMomentumToast(task.completed?'Work reopened':'Work completed');}catch(error){console.error(error);setInternshipError('Could not update this internship task. Please try again.');}finally{workCompletionBusy.current.delete(task.id);setWorkPending(p=>p.filter(id=>id!==task.id));}};
   const removeInternshipTask=(task:Task)=>requestDelete({id:task.id,kind:'internship',title:task.title});
   const handleDeleteHabit=(id:string)=>{const habit=habits.find(h=>h.id===id);if(habit)requestDelete({id,kind:'habit',title:habit.name});};
-  const handleDeleteBlock=(id:string)=>{const block=blocks.find(b=>b.id===id);if(block)requestDelete({id,kind:'commitment',title:block.title});};
+  const handleDeleteBlock=(id:string)=>{const block=blocks.find(b=>b.id===id);if(block)requestDelete({id,kind:'commitment',title:block.title,recurring:block.repeat==='weekly',date:selectedDate});};
   const toggleBlockDay=(day:number)=>setBlockDays(current=>current.includes(day)?current.filter(d=>d!==day):[...current,day].sort());
   const openNewTaskAt=(time:string)=>{openNewTask(selectedDate);setDueTime(time);setEndTime(minutesToTime(Math.min(1439,timeToMinutes(time)+30)));};
   const placeTaskAt=async(taskId:string,time:string)=>{
@@ -904,7 +912,7 @@ export default function App() {
     catch(error){console.error(error);setSmartMessage('Could not move this task. Please try again.');}
     setDragTaskId('');
   };
-  const copyDaySchedule=async()=>{if(!user||copyDayBusy)return;setCopyDayError('');if(!copyDayDate||copyDayDate===selectedDate){setCopyDayError('Choose a different day.');return;}if(!tasksLoaded||!allSyncReady||hasSyncIssue||!online){setCopyDayError('Connect and sync before copying.');return;}const source=todaysTasks.filter(t=>!!t.dueTime&&!t.completed);if(!source.length||source.length>100){setCopyDayError('Choose a day with 1–100 unfinished scheduled tasks.');return;}const occupied=[...tasks.filter(t=>t.listKind!=='someday'&&!t.completed&&!!t.dueTime&&(t.scheduledDate||t.dueDate)===copyDayDate).map(t=>({start:timeToMinutes(t.dueTime!),end:timeToMinutes(t.dueTime!)+(t.durationMinutes||60)})),...blocks.filter(b=>b.repeat==='weekly'?b.days.includes(new Date(copyDayDate+'T12:00:00').getDay()):b.date===copyDayDate).map(b=>({start:timeToMinutes(b.startTime),end:timeToMinutes(b.endTime)}))];for(const t of source){const start=timeToMinutes(t.dueTime!),end=start+(t.durationMinutes||30);if(end>=1440||occupied.some(x=>timeIntervalsOverlap(start,end,x.start,x.end))){setCopyDayError('Cannot copy: '+t.title+' conflicts with the destination. Choose another day.');return;}occupied.push({start,end});}setCopyDayBusy(true);try{await copyPlannerTasks(user.uid,source.map(t=>({title:t.title,notes:t.notes||'',priority:t.priority,colour:validTaskColour(t.colour),category:t.category||'',pinned:false,subtasks:(t.subtasks||[]).map(x=>({...x,done:false})),listKind:'todo',dueDate:'',scheduledDate:copyDayDate,dueTime:t.dueTime!,durationMinutes:t.durationMinutes||30,repeat:'none',reminderMinutesBefore:null,completed:false})));setCopyDayOpen(false);setSelectedDate(copyDayDate);showMomentumToast('Copied '+source.length+' scheduled tasks');}catch(error){console.error(error);setCopyDayError('Could not copy the schedule. Try again.');}finally{setCopyDayBusy(false);}};
+  const copyDaySchedule=async()=>{if(!user||copyDayBusy)return;setCopyDayError('');if(!copyDayDate||copyDayDate===selectedDate){setCopyDayError('Choose a different day.');return;}if(!tasksLoaded||!allSyncReady||hasSyncIssue||!online){setCopyDayError('Connect and sync before copying.');return;}const source=todaysTasks.filter(t=>!!t.dueTime&&!t.completed);if(!source.length||source.length>100){setCopyDayError('Choose a day with 1–100 unfinished scheduled tasks.');return;}const occupied=[...tasks.filter(t=>t.listKind!=='someday'&&!t.completed&&!!t.dueTime&&(t.scheduledDate||t.dueDate)===copyDayDate).map(t=>({start:timeToMinutes(t.dueTime!),end:timeToMinutes(t.dueTime!)+(t.durationMinutes||60)})),...blocks.filter(b=>blockOccursOn(b,copyDayDate)).map(b=>({start:timeToMinutes(b.startTime),end:timeToMinutes(b.endTime)}))];for(const t of source){const start=timeToMinutes(t.dueTime!),end=start+(t.durationMinutes||30);if(end>=1440||occupied.some(x=>timeIntervalsOverlap(start,end,x.start,x.end))){setCopyDayError('Cannot copy: '+t.title+' conflicts with the destination. Choose another day.');return;}occupied.push({start,end});}setCopyDayBusy(true);try{await copyPlannerTasks(user.uid,source.map(t=>({title:t.title,notes:t.notes||'',priority:t.priority,colour:validTaskColour(t.colour),category:t.category||'',pinned:false,subtasks:(t.subtasks||[]).map(x=>({...x,done:false})),listKind:'todo',dueDate:'',scheduledDate:copyDayDate,dueTime:t.dueTime!,durationMinutes:t.durationMinutes||30,repeat:'none',reminderMinutesBefore:null,completed:false})));setCopyDayOpen(false);setSelectedDate(copyDayDate);showMomentumToast('Copied '+source.length+' scheduled tasks');}catch(error){console.error(error);setCopyDayError('Could not copy the schedule. Try again.');}finally{setCopyDayBusy(false);}};
   const prepareBackup=async()=>{if(!user||backupBusy)return;const uid=user.uid;setBackupBusy(true);setBackupMessage('');setBackupText('');try{const data=await exportPlannerData(uid);if(activeAccountRef.current!==uid)return;setBackupText(JSON.stringify(data,null,2));setBackupMessage('Server data exported. This file contains private planner entries. Keep it somewhere safe.');}catch(error){console.error(error);if(activeAccountRef.current===uid)setBackupMessage('Could not read the server data. Connect and try again.');}finally{setBackupBusy(false);}};
   const downloadBackup=async()=>{if(!backupText)return;const file=new File([backupText],'KRAM-backup-'+todayKey()+'.json',{type:'application/json'});if(Capacitor.isNativePlatform()){try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'KRAM backup'});return;}}catch(error){if(error instanceof Error&&error.name==='AbortError')return;}setBackupMessage('File sharing is unavailable on this device. Select and copy the JSON below.');return;}const url=URL.createObjectURL(file);const link=document.createElement('a');link.href=url;link.download=file.name;link.click();window.setTimeout(()=>URL.revokeObjectURL(url),30000);};
   const changeBulkPin=async(pinned:boolean)=>{if(!user||bulkBusy)return;const ids=selectedTaskIds.filter(id=>tasks.some(t=>t.id===id&&t.userId===user.uid)).slice(0,100);if(!ids.length)return;setBulkBusy(true);try{await pinPlannerTasks(user.uid,ids,pinned);setSelectedTaskIds([]);setBulkMode(false);showMomentumToast(pinned?'Selected items pinned':'Selected items unpinned');}catch(error){console.error(error);setListError('Could not update selection.');}finally{setBulkBusy(false);}};
@@ -1140,7 +1148,7 @@ function PlannerCalendar({view,date,tasks,blocks,onSelect}:{view:'week'|'month';
  const last=new Date(base.getFullYear(),base.getMonth()+1,0,12);
  const count=view==='week'?7:Math.ceil((Math.round((last.getTime()-first.getTime())/86400000)+1)/7)*7;
  const days=Array.from({length:count},(_,i)=>{const d=new Date(first);d.setDate(d.getDate()+i);return d;});
- return <section className={'content-section planner-calendar '+view}><div className="calendar-weekdays">{['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=><span key={d}>{d}</span>)}</div><div className="calendar-days">{days.map(d=>{const key=dateKey(d);const entries=tasks.filter(t=>t.listKind!=='someday'&&(t.scheduledDate||t.dueDate)===key);const commitments=blocks.filter(b=>b.repeat==='weekly'?b.days.includes(d.getDay()):b.date===key);const total=entries.length+commitments.length;return <button type="button" key={key} className={'calendar-day'+(key===date?' selected':'')+(key===todayKey()?' today':'')+(view==='month'&&d.getMonth()!==base.getMonth()?' outside':'')} aria-label={prettyDate(key)+', '+total+' entries'} onClick={()=>onSelect(key)}><strong>{d.getDate()}</strong>{total>0&&<small>{total} <span>entries</span></small>}{view==='week'&&[...commitments.map(b=>b.title),...entries.map(t=>t.title)].slice(0,4).map((title,i)=><span className="calendar-entry" key={i}>{title}</span>)}{view==='week'&&total>4&&<small>+{total-4}</small>}</button>})}</div></section>;
+ return <section className={'content-section planner-calendar '+view}><div className="calendar-weekdays">{['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=><span key={d}>{d}</span>)}</div><div className="calendar-days">{days.map(d=>{const key=dateKey(d);const entries=tasks.filter(t=>t.listKind!=='someday'&&(t.scheduledDate||t.dueDate)===key);const commitments=blocks.filter(b=>blockOccursOn(b,key));const total=entries.length+commitments.length;return <button type="button" key={key} className={'calendar-day'+(key===date?' selected':'')+(key===todayKey()?' today':'')+(view==='month'&&d.getMonth()!==base.getMonth()?' outside':'')} aria-label={prettyDate(key)+', '+total+' entries'} onClick={()=>onSelect(key)}><strong>{d.getDate()}</strong>{total>0&&<small>{total} <span>entries</span></small>}{view==='week'&&[...commitments.map(b=>b.title),...entries.map(t=>t.title)].slice(0,4).map((title,i)=><span className="calendar-entry" key={i}>{title}</span>)}{view==='week'&&total>4&&<small>+{total-4}</small>}</button>})}</div></section>;
 }
 function TaskList({tasks,onToggle,onEdit,onDuplicate,onDelete,bulkMode=false,selectedIds=[],onSelect,showDate=false,emptyAction,someday=false,onSchedule,onPromote,onAddToday,movingId,emptyTitle}:{tasks:Task[];onToggle:(t:Task)=>void;onEdit:(t:Task)=>void;onDuplicate:(t:Task)=>void;onDelete:(id:string)=>void;bulkMode?:boolean;selectedIds?:string[];onSelect?:(id:string)=>void;showDate?:boolean;emptyAction:()=>void;someday?:boolean;onSchedule?:(t:Task)=>void;onPromote?:(t:Task)=>void;onAddToday?:(t:Task)=>void;movingId?:string|null;emptyTitle?:string}) {
  const osReduce = useReducedMotion();
