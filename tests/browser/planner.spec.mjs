@@ -16,6 +16,7 @@ test('signed-in task and habit management on desktop and mobile',async({page})=>
  await close.waitFor({state:'visible',timeout:10000}).catch(()=>{});
  if(await close.isVisible())await close.click();
  const nav=(name)=>page.locator('.nav-item:visible,.bottom-item:visible').filter({hasText:name}).first();
+ await expect(page.locator('.page-today')).toBeVisible();
  await nav('More').click();
  await page.locator('.more-links').getByRole('button',{name:'To-do',exact:true}).click();
  const quick=page.locator('.list-quick-add');
@@ -46,8 +47,18 @@ test('signed-in task and habit management on desktop and mobile',async({page})=>
  await page.getByRole('group',{name:'Planner view'}).getByRole('button',{name:'Month'}).click();
  await expect(page.locator('.calendar-days')).toBeVisible();
  await expect(page.locator('.calendar-day')).not.toHaveCount(0);
+ await page.getByRole('group',{name:'Planner view'}).getByRole('button',{name:'Day'}).click();
+ if(await page.locator('.planner-action-strip').getByRole('button',{name:/Unscheduled/}).isVisible()){await page.locator('.planner-action-strip').getByRole('button',{name:/Unscheduled/}).click();await expect(page.getByRole('dialog',{name:'Unscheduled tasks'})).toBeVisible();await page.getByRole('button',{name:'Close unscheduled tasks'}).click();}
  await nav('Today').click();
- await expect(page.getByRole('button',{name:'Add task',exact:true}).first()).toBeVisible();
+ await expect(page.locator('.today-actions').getByRole('button',{name:'Add task',exact:true})).toBeVisible();
+ const quickToday=page.locator('.today-quick-add');
+ const started=Date.now();
+ await quickToday.getByRole('textbox').fill('QA quick study 7pm 1h');
+ await expect(quickToday.locator('.quick-preview')).toContainText('60 min');
+ await quickToday.getByRole('button',{name:'Add',exact:true}).click();
+ await expect(page.locator('.glance-tasks .glance-row').filter({hasText:'QA quick study'})).toBeVisible();
+ console.log('Quick add automated interaction elapsed ms:',Date.now()-started);
+
  // Design system must retain its semantics and remain usable in either theme.
  await page.evaluate(()=>document.documentElement.classList.remove('kram-high-contrast'));
  await page.evaluate(()=>document.documentElement.classList.remove('dark'));
@@ -109,7 +120,8 @@ test('signed-in task and habit management on desktop and mobile',async({page})=>
        if(['To-do','Progress','Settings'].includes(name)){await nav('More').click();await page.locator('.more-links').getByRole('button',{name,exact:true}).click();}
        else if(name==='Workout'){await nav('Habits').click();await page.locator('.page-habits .page-heading').getByRole('button',{name:'Workout',exact:true}).click();}
        else await nav(name).click();
-       await expect(page.locator('.page-content')).toBeVisible();
+       const screen=({Today:'today',Planner:'schedule',Habits:'habits',More:'more','To-do':'tasks',Progress:'progress',Settings:'settings',Workout:'fitness'})[name];
+       await expect(page.locator('.page-'+screen)).toBeVisible();
        await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),{message:name+' '+width+' '+(dark?'dark':'light')}).toBe(true);
      }
    }
