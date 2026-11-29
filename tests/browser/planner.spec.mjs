@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 test('signed-in task and habit management on desktop and mobile',async({page})=>{
+ test.setTimeout(180000);
  const errors=[];
  page.on('pageerror',error=>errors.push(error.message));
  // Prevent the smoke test from accessing real remote Firebase or other external services.
@@ -25,7 +26,7 @@ test('signed-in task and habit management on desktop and mobile',async({page})=>
  await task.locator('.task-action-menu summary').click();
  await task.getByRole('button',{name:'Edit',exact:true}).click();
  const edit=page.getByRole('dialog',{name:'Edit task'});
- await edit.getByRole('textbox',{name:'To-do name'}).fill('QA revised');
+ await edit.getByRole('textbox',{name:'Idea',exact:true}).fill('QA revised');
  await edit.getByRole('button',{name:'Save changes'}).click();
  await expect(page.locator('.task-row').filter({hasText:'QA revised'})).toBeVisible();
  await nav('Habits').click();
@@ -99,7 +100,7 @@ test('signed-in task and habit management on desktop and mobile',async({page})=>
  await nav('More').click();
  await page.locator('.more-links').getByRole('button',{name:'Return to personal',exact:true}).click();
  // Check actual horizontal document overflow on each screen, at the requested sizes.
- test.setTimeout(180000);
+
  for(const width of [360,390,768,1024,1440]){
    await page.setViewportSize({width,height:900});
    for(const dark of [false,true]){
