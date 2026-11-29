@@ -498,3 +498,11 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
 .app-shell .page-schedule .timetable-week-strip .timetable-day:not(.selected) span{color:var(--muted)}
 .app-shell .page-schedule .timetable-hour-label,.app-shell .page-schedule .timeline-legend span{color:var(--muted)}
 .app-shell .page-schedule .timetable-open-slot svg{opacity:1}
+
+/* Audit fixes: measured contrast failures and unobstructed hourly add targets. */
+.app-shell .timetable-now-line span{background:#b4402f;color:#fff;font-size:11px;font-weight:600}
+.app-shell .timetable-event.task-event .timetable-event-main>span:not(.timeline-type-tag){color:var(--text);font-size:12px;line-height:1.3}
+.app-shell .timetable-hour-content>.timetable-open-slot{position:absolute;right:0;top:4px;width:44px;height:44px;min-width:44px;min-height:44px;z-index:7;padding:0;display:grid;place-items:center;border-radius:10px}
+.app-shell .timetable-hour-content>.timetable-open-slot:focus-visible{outline-offset:-3px}
+.app-shell .full-day-timeline :is(.task-event-span,.fixed-event-span){right:48px}
+.app-shell .full-day-timeline .timetable-open-slot svg{opacity:1}
