@@ -1,11 +1,14 @@
 import {test,expect} from '@playwright/test';
-test('signed-in task and habit management on desktop and mobile',async({page})=>{
+test('signed-in task and habit management on desktop and mobile',async({page},testInfo)=>{
+ const capture=async(name,fullPage=false)=>{await page.screenshot({path:testInfo.outputPath('review-'+name+'.png'),fullPage,animations:'disabled'});};
  test.setTimeout(180000);
  const errors=[];
  page.on('pageerror',error=>errors.push(error.message));
  // Prevent the smoke test from accessing real remote Firebase or other external services.
  await page.route('**/*',route=>{const url=new URL(route.request().url());return ['localhost','127.0.0.1'].includes(url.hostname)||['data:','blob:'].includes(url.protocol)?route.continue():route.abort();});
  await page.goto('/');
+ await expect(page.locator('.auth-form')).toBeVisible();
+ await capture('sign-in');
  await page.locator('.auth-tabs').getByRole('button',{name:'Create account'}).click();
  await page.getByPlaceholder('Name',{exact:true}).fill('KRAM QA');
  await page.getByPlaceholder('you@example.com').fill('qa-'+Date.now()+'-'+Math.random().toString(36).slice(2)+'@example.test');
@@ -21,6 +24,7 @@ test('signed-in task and habit management on desktop and mobile',async({page})=>
  if(await close.isVisible())await close.click();
  const nav=(name)=>page.locator('.nav-item:visible,.bottom-item:visible').filter({hasText:name}).first();
  await expect(page.locator('.page-today')).toBeVisible();
+ await capture('today-empty');
  await nav('More').click();
  await page.locator('.more-links').getByRole('button',{name:'To-do',exact:true}).click();
  const quick=page.locator('.list-quick-add');
@@ -64,6 +68,7 @@ test('signed-in task and habit management on desktop and mobile',async({page})=>
    await page.locator('.floating-add').click();
    const sheet=page.getByRole('dialog',{name:'Quick add task'});
    await expect(sheet).toBeVisible();
+   await capture('mobile-quick-entry');
    await expect(page.locator('.page-schedule')).toBeVisible();
    await sheet.getByRole('textbox',{name:'Task name and optional time'}).fill('QA mobile entry');
    await sheet.getByRole('button',{name:'Add task',exact:true}).click();
@@ -176,6 +181,11 @@ test('signed-in task and habit management on desktop and mobile',async({page})=>
        const screen=({Today:'today',Planner:'schedule',Habits:'habits',More:'more','To-do':'tasks',Progress:'progress',Settings:'settings',Workout:'fitness'})[name];
        await expect(page.locator('.page-'+screen)).toBeVisible();
        await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),{message:name+' '+width+' '+(dark?'dark':'light')}).toBe(true);
+       if((width===390&&testInfo.project.name==='mobile')||(width===1440&&testInfo.project.name==='desktop')){
+         await page.waitForTimeout(200);
+         await capture(screen+'-'+width+'-'+(dark?'dark':'light'));
+         if(screen==='today'||screen==='habits')await capture(screen+'-'+width+'-'+(dark?'dark':'light')+'-full',true);
+       }
      }
    }
  }
