@@ -112,8 +112,25 @@ test('signed-in task and habit management on desktop and mobile',async({page})=>
  await page.locator('.more-links').getByRole('button',{name:'Return to personal',exact:true}).click();
  // Check actual horizontal document overflow on each screen, at the requested sizes.
 
- for(const width of [360,390,768,1024,1440]){
+ for(const width of [360,390,768,1024,1100,1440]){
    await page.setViewportSize({width,height:900});
+   // Check the actual shell geometry, not merely the presence of CSS tokens.
+   if(width<768){
+     const bottom=page.locator('.floating-dock .bottom-nav');
+     await expect(bottom).toBeVisible();
+     await expect(bottom.locator('.bottom-item')).toHaveCount(4);
+     const bounds=await bottom.boundingBox();
+     expect(Math.abs(bounds.width-width)).toBeLessThanOrEqual(1);
+     expect(Math.abs(bounds.y+bounds.height-900)).toBeLessThanOrEqual(1);
+     const fab=await page.locator('.floating-add').boundingBox();
+     expect(Math.round(fab.width)).toBe(52);
+     expect(fab.y+fab.height).toBeLessThanOrEqual(bounds.y);
+     await expect(page.locator('.sidebar')).toBeHidden();
+   }else{
+     await expect(page.locator('.floating-dock')).toBeHidden();
+     const sidebar=await page.locator('.sidebar').boundingBox();
+     expect(Math.round(sidebar.width)).toBe(width>=1100?232:72);
+   }
    for(const dark of [false,true]){
      await page.evaluate(dark=>document.documentElement.classList.toggle('dark',dark),dark);
      for(const name of ['Today','Planner','Habits','More','To-do','Progress','Settings','Workout']){
