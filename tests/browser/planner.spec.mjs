@@ -219,20 +219,22 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
 
  for(const width of [360,390,768,1024,1100,1440]){
    await page.setViewportSize({width,height:900});
+   await nav('Today').click();
    // Check the actual shell geometry, not merely the presence of CSS tokens.
-   if(width<768){
+   if(width<=900){
      const bottom=page.locator('.floating-dock .bottom-nav');
      await expect(bottom).toBeVisible();
-     await expect(bottom.locator('.bottom-item')).toHaveCount(4);
+     await expect(bottom.locator('.bottom-item')).toHaveCount(6);
      const bounds=await bottom.boundingBox();
      const dock=await page.locator('.floating-dock').boundingBox();
      expect(Math.abs(dock.width-width)).toBeLessThanOrEqual(1);
      expect(Math.abs(bounds.y+bounds.height-900)).toBeLessThanOrEqual(1);
      const fab=await page.locator('.floating-add').boundingBox();
      expect(Math.round(fab.width)).toBe(52);
-     expect(fab.x).toBeGreaterThanOrEqual(bounds.x+bounds.width-1);
-     expect(fab.y).toBeGreaterThanOrEqual(dock.y);
-     expect(fab.y+fab.height).toBeLessThanOrEqual(dock.y+dock.height+1);
+     expect(fab.x).toBeGreaterThanOrEqual(0);
+     expect(fab.x+fab.width).toBeLessThanOrEqual(width+1);
+     expect(fab.y).toBeGreaterThanOrEqual(0);
+     expect(fab.y+fab.height).toBeLessThanOrEqual(bounds.y-1);
      for(const item of await bottom.locator('.bottom-item').all()){const b=await item.boundingBox();expect(b.width).toBeGreaterThanOrEqual(44);expect(b.height).toBeGreaterThanOrEqual(44);}
      await expect(page.locator('.sidebar')).toBeHidden();
    }else{
