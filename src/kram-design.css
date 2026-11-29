@@ -811,3 +811,29 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
  .app-shell .page-today .glance-grid .dashboard-empty{min-height:90px}
  .app-shell .page-today .dashboard-empty-icon{width:44px;height:44px}
 }
+
+/* Today — sunset and ocean palette, data-driven rings, illustrated details. */
+:root:not(.kram-high-contrast) .app-shell .page-today{--dash-indigo:#A73E66;--dash-teal:#087E82;--dash-blue:#2763B2;--dash-gold:#A66A13}
+:root.dark:not(.kram-high-contrast) .app-shell .page-today{--dash-indigo:#F8A5C2;--dash-teal:#77DDD4;--dash-blue:#9CC8FF;--dash-gold:#F5C477}
+:root:not(.kram-high-contrast) .app-shell .page-today .personalized-heading{background:linear-gradient(110deg,#192E59 0%,#3E5086 56%,#7D577C 100%);box-shadow:0 10px 24px #23375e20}
+.app-shell .page-today .personalized-heading{min-height:138px;display:flex;align-items:center}
+.app-shell .page-today .personalized-heading::before{width:156px;height:156px;right:36px;top:22px;border:0;background:linear-gradient(150deg,#FFD289,#F59B91);box-shadow:0 0 0 14px #ffffff12,0 0 0 32px #ffffff0b;opacity:.92}
+.app-shell .page-today .personalized-heading::after{width:360px;height:130px;right:-70px;top:100px;border:0;background:#172b53;transform:rotate(-12deg);border-radius:50%;box-shadow:-65px -12px 0 #334c7d}
+.app-shell .page-today .personal-heading-copy{max-width:70%}
+:root:not(.kram-high-contrast) .app-shell .page-today .today-progress-metric{background:linear-gradient(130deg,#A43762,#B8466F)}
+:root:not(.kram-high-contrast) .app-shell .page-today .today-progress-metric:nth-child(2){background:linear-gradient(130deg,#05646F,#087F82)}
+.app-shell .page-today .today-progress-metric{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto;align-content:center;align-items:center;gap:5px 8px;min-height:132px}
+.app-shell .page-today .today-progress-metric>span:first-child,.app-shell .page-today .today-progress-metric>strong,.app-shell .page-today .today-progress-metric>span:nth-child(3){grid-column:1;min-width:0}
+.app-shell .page-today .today-progress-metric>.dashboard-metric-ring{display:grid;place-items:center;grid-column:2;grid-row:1/4;align-self:center;justify-self:end}
+.app-shell .page-today .dashboard-metric-ring svg{width:clamp(46px,6vw,72px);height:auto;display:block}
+.app-shell .page-today .today-progress-metric::after{display:none}
+.app-shell .page-today .today-progress-streak{gap:8px 12px}
+.app-shell .page-today .today-progress-streak>span{padding:6px 10px;background:var(--surface2);border-radius:10px}
+.app-shell .page-today .glance-grid .glance-panel .section-heading h2 svg{background:color-mix(in srgb,var(--section-accent) 18%,var(--surface))}
+.app-shell .page-today .glance-grid .dashboard-empty-icon{border:1px solid color-mix(in srgb,var(--section-accent) 24%,var(--line));box-shadow:0 0 0 6px color-mix(in srgb,var(--section-accent) 5%,var(--surface))}
+:root:not(.kram-high-contrast) .app-shell .page-today .today-agenda .glance-row{border-inline-start:2px solid var(--dash-blue);margin-block:6px;padding-inline-start:8px}
+:root:not(.kram-high-contrast) .app-shell .page-today .today-secondary>.secondary-button{background:linear-gradient(110deg,color-mix(in srgb,#E9A23B 17%,var(--surface)),var(--surface))}
+:root.kram-high-contrast .app-shell .page-today .personalized-heading::before,:root.kram-high-contrast .app-shell .page-today .personalized-heading::after{display:none}
+@media(max-width:900px){.app-shell .page-today .personalized-heading{min-height:110px}.app-shell .page-today .personalized-heading::before{width:104px;height:104px;right:12px;top:20px}.app-shell .page-today .personalized-heading::after{right:-140px;top:82px}.app-shell .page-today .today-progress-metric{padding:12px;min-height:120px;gap:5px}}
+@media(max-width:400px){.app-shell .page-today .today-progress-metric>.dashboard-metric-ring svg{width:34px}.app-shell .page-today .today-progress-metric>strong{font-size:26px}.app-shell .page-today .personal-heading-copy{max-width:75%}}
+@media(prefers-reduced-motion:reduce){.app-shell .page-today .dashboard-metric-ring svg *{transition:none!important}}
