@@ -144,7 +144,7 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
  await page.getByRole('button',{name:'Quick add task',exact:true}).click();
  const quickToday=page.getByRole('dialog',{name:'Quick add task'});
  const started=Date.now();
- await quickToday.getByRole('textbox').fill('QA quick study 7pm 1h');
+ await quickToday.getByRole('textbox',{name:'Task name and optional time'}).fill('QA quick study 7pm 1h');
  await expect(quickToday.locator('.quick-preview')).toContainText('60 min');
  await quickToday.getByRole('button',{name:'Add task',exact:true}).click();
  await expect(page.locator('.glance-tasks .glance-row').filter({hasText:'QA quick study'})).toBeVisible();
@@ -243,7 +243,7 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
    for(const dark of [false,true]){
      await page.evaluate(dark=>document.documentElement.classList.toggle('dark',dark),dark);
      for(const name of ['Today','Planner','Habits','More','To-do','Progress','Settings','Workout']){
-       if(['To-do','Progress','Settings'].includes(name)){await nav('More').click();await page.locator('.more-links').getByRole('button',{name,exact:true}).click();}
+       if(name==='Settings'){await nav('More').click();await page.locator('.more-links').getByRole('button',{name,exact:true}).click();}
        else if(name==='Workout'){await nav('Habits').click();await page.locator('.page-habits .page-heading').getByRole('button',{name:'Workout',exact:true}).click();}
        else await nav(name).click();
        const screen=({Today:'today',Planner:'schedule',Habits:'habits',More:'more','To-do':'tasks',Progress:'progress',Settings:'settings',Workout:'fitness'})[name];
