@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {habitStarts,habitArchived,habitActiveOn,timeIntervalsOverlap,nextRepeatDate,nextQuitCheckin} from '../src/lib/plannerLogic.ts';
+import {habitStarts,habitArchived,habitActiveOn,timeIntervalsOverlap,nextRepeatDate,nextQuitCheckin,parseQuickTask} from '../src/lib/plannerLogic.ts';
 const habit={createdAt:'2026-11-01T12:00:00',startDate:'2026-11-03',endDate:'2026-11-30'};
 test('start and end dates are inclusive',()=>{
   assert.equal(habitActiveOn(habit,'2026-11-02'),false);
@@ -51,4 +51,11 @@ test('quit habit clean and slip outcomes are exclusive and reversible',()=>{
   assert.deepEqual(nextQuitCheckin(slip,'slip'),{completed:false,slipped:false,skipped:false});
   assert.deepEqual(nextQuitCheckin(slip,'clean'),clean);
   assert.deepEqual(nextQuitCheckin(clean,'clean'),{completed:false,slipped:false,skipped:false});
+});
+
+test('quick add parses time and duration with safe defaults',()=>{
+ assert.deepEqual(parseQuickTask('study SEO 7pm 1h'),{title:'study SEO',time:'19:00',duration:60});
+ assert.deepEqual(parseQuickTask('Walk 6:15 am 20m'),{title:'Walk',time:'06:15',duration:20});
+ assert.deepEqual(parseQuickTask('Read 12am'),{title:'Read',time:'00:00',duration:30});
+ assert.deepEqual(parseQuickTask('Read a book'),{title:'Read a book',time:'',duration:0});
 });
