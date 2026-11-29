@@ -30,6 +30,12 @@ test('signed-in task and habit management on desktop and mobile',async({page})=>
  await edit.getByRole('textbox',{name:'Idea',exact:true}).fill('QA revised');
  await edit.getByRole('button',{name:'Save changes'}).click();
  await expect(page.locator('.task-row').filter({hasText:'QA revised'})).toBeVisible();
+ const revised=page.locator('.task-row').filter({hasText:'QA revised'});
+ await revised.getByRole('button',{name:'Add QA revised to today',exact:true}).click();
+ await expect(page.locator('.task-date-section').filter({has:page.getByRole('heading',{name:'Today',exact:true})}).getByText('QA revised',{exact:true})).toBeVisible();
+ await page.locator('.momentum-toast').getByRole('button',{name:'Undo',exact:true}).click();
+ await expect(page.locator('.task-date-section').filter({has:page.getByRole('heading',{name:'Someday',exact:true})}).getByText('QA revised',{exact:true})).toBeVisible();
+
  await nav('Habits').click();
  await page.locator('.page-habits .page-heading').getByRole('button',{name:'Add habit',exact:true}).click();
  const habit=page.getByRole('dialog',{name:'New habit'});
@@ -109,6 +115,13 @@ test('signed-in task and habit management on desktop and mobile',async({page})=>
  await expect(quitRow).toContainText('1 slip day');
  await quitRow.getByRole('button',{name:'Stayed away',exact:true}).click();
  await expect(quitRow.getByRole('button',{name:'Stayed away · recorded',exact:true})).toHaveAttribute('aria-pressed','true');
+ await nav('Today').click();
+ const todayQuit=page.locator('.today-habit-row').filter({hasText:'QA quit habit'});
+ await expect(todayQuit.getByRole('button',{name:'Stayed away from QA quit habit'})).toHaveAttribute('aria-pressed','true');
+ await todayQuit.getByRole('button',{name:'Log slip for QA quit habit'}).click();
+ await expect(todayQuit.getByRole('button',{name:'Log slip for QA quit habit'})).toHaveAttribute('aria-pressed','true');
+ await expect(todayQuit.getByRole('button',{name:'Stayed away from QA quit habit'})).toHaveAttribute('aria-pressed','false');
+
  await nav('More').click();
  await page.locator('.more-links').getByRole('button',{name:'Internship workspace',exact:true}).click();
  await page.locator('.work-desk-actions').getByRole('button',{name:'Add deadline'}).click();
