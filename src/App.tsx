@@ -355,6 +355,12 @@ export default function App() {
   const [backupBusy,setBackupBusy]=useState(false);
   const [backupMessage,setBackupMessage]=useState('');
   const [online,setOnline]=useState(()=>navigator.onLine);
+  const [syncMetadata,setSyncMetadata]=useState<Record<string,{pending:boolean;cached:boolean}>>({});
+  const [queuedWriteError,setQueuedWriteError]=useState('');
+  const pendingWrites=Object.values(syncMetadata).some(x=>x.pending);
+  const cachedData=Object.values(syncMetadata).some(x=>x.cached);
+  useEffect(()=>{const failed=(event:Event)=>{if((event as CustomEvent).detail?.userId===activeAccountRef.current)setQueuedWriteError('A saved change was rejected by the server. Review your entries and retry while connected.');};window.addEventListener('kram-write-rejected',failed);return()=>window.removeEventListener('kram-write-rejected',failed);},[]);
+
   const [selectedTaskIds,setSelectedTaskIds]=useState<string[]>([]);
   const [bulkMode,setBulkMode]=useState(false);
   const [bulkBusy,setBulkBusy]=useState(false);
@@ -490,7 +496,7 @@ export default function App() {
     return()=>{disposed=true;void listener?.remove();};
   },[user?.uid,isLocked,blockLockSetup,blockLockDisable,mobileMenu,placePicker,bulkMode,workspaceMode,tab]);
 
-  useEffect(() => onAuthStateChanged(auth, u => {const uid=u?.uid||null;if(activeAccountRef.current!==uid){activeAccountRef.current=uid;setDeletionNotice(null);setDeleteTarget(null);setMomentumToast('');setToastUndo(null);setTasks([]);setInternshipTasks([]);setHabits([]);setBlocks([]);setCheckins([]);setTasksLoaded(false);setHabitsLoaded(false);setSyncError('');setSecondarySync({habits:'loading',checkins:'loading',blocks:'loading',work:'loading'});setInternshipError('');setWorkspaceMode('personal');setTab('today');setSelectedDate(todayKey());setTaskOpen(false);setQuickAddOpen(false);setQuickTaskTitle('');setWorkspaceSearchOpen(false);setWorkspaceSearchText('');setPlacePicker(null);setCopyDayOpen(false);setExportOpen(false);setBackupText('');setBulkMode(false);setSelectedTaskIds([]);setHabitOpen(false);setEditingHabit(null);setTaskFiltersOpen(false);setWorkFiltersOpen(false);setCompletedExpanded(false);setTaskQuery('');setPriorityFilter('All');setInternshipSearch('');setInternshipFilter('Open');setBlockOpen(false);setInternshipFormOpen(false);}const prefs=u?readPersonalPreferences(u.uid):{...defaultPersonalPreferences};setPersonalPrefs(prefs);setPersonalNameDraft(prefs.name);setPersonalPrefsError('');setUser(u);setAuthLoading(false); }),[]);
+  useEffect(() => onAuthStateChanged(auth, u => {const uid=u?.uid||null;if(activeAccountRef.current!==uid){activeAccountRef.current=uid;setDeletionNotice(null);setDeleteTarget(null);setMomentumToast('');setToastUndo(null);setTasks([]);setInternshipTasks([]);setHabits([]);setBlocks([]);setCheckins([]);setTasksLoaded(false);setHabitsLoaded(false);setSyncError('');setSyncMetadata({});setQueuedWriteError('');setSecondarySync({habits:'loading',checkins:'loading',blocks:'loading',work:'loading'});setInternshipError('');setWorkspaceMode('personal');setTab('today');setSelectedDate(todayKey());setTaskOpen(false);setQuickAddOpen(false);setQuickTaskTitle('');setWorkspaceSearchOpen(false);setWorkspaceSearchText('');setPlacePicker(null);setCopyDayOpen(false);setExportOpen(false);setBackupText('');setBulkMode(false);setSelectedTaskIds([]);setHabitOpen(false);setEditingHabit(null);setTaskFiltersOpen(false);setWorkFiltersOpen(false);setCompletedExpanded(false);setTaskQuery('');setPriorityFilter('All');setInternshipSearch('');setInternshipFilter('Open');setBlockOpen(false);setInternshipFormOpen(false);}const prefs=u?readPersonalPreferences(u.uid):{...defaultPersonalPreferences};setPersonalPrefs(prefs);setPersonalNameDraft(prefs.name);setPersonalPrefsError('');setUser(u);setAuthLoading(false); }),[]);
   const savePersonalPreferences=(patch:Partial<PersonalPreferences>)=>{
     if(!user)return;
     const next={...personalPrefs,...patch};
@@ -681,12 +687,13 @@ export default function App() {
   useEffect(() => { localStorage.setItem('KRAM-schedule-start',scheduleStart); localStorage.setItem('KRAM-schedule-end',scheduleEnd); },[scheduleStart,scheduleEnd]);
   useEffect(() => {
     if(!user) return;
-    const a=subscribePlannerTasks(user.uid,items=>{setTasks(items);setTasksLoaded(true);setSyncError('');},()=>{setTasksLoaded(false);setSyncError('Tasks could not sync. Check your internet connection and refresh the planner.');});
+    const metadata=(key:string)=>(pending:boolean,cached:boolean)=>setSyncMetadata(old=>old[key]?.pending===pending&&old[key]?.cached===cached?old:{...old,[key]:{pending,cached}});
+    const a=subscribePlannerTasks(user.uid,items=>{setTasks(items);setTasksLoaded(true);setSyncError('');},()=>{setTasksLoaded(false);setSyncError('Tasks could not sync. Check your internet connection and refresh the planner.');},metadata('tasks'));
     const mark=(key:string,status:'ready'|'error')=>setSecondarySync(prev=>prev[key]===status?prev:{...prev,[key]:status});
-    const b=subscribePlannerHabits(user.uid,items=>{setHabits(items);setHabitsLoaded(true);mark('habits','ready');},()=>{setHabitsLoaded(false);mark('habits','error');});
-    const c=subscribePlannerCheckins(user.uid,items=>{setCheckins(items);mark('checkins','ready');},undefined,()=>mark('checkins','error'));
-    const d=subscribePlannerBlocks(user.uid,items=>{setBlocks(items);mark('blocks','ready');},()=>mark('blocks','error'));
-    const work=subscribeInternshipTasks(user.uid,items=>{setInternshipTasks(items);setInternshipError('');mark('work','ready');},()=>{setInternshipError('Work could not sync. Check your internet connection.');mark('work','error');});
+    const b=subscribePlannerHabits(user.uid,items=>{setHabits(items);setHabitsLoaded(true);mark('habits','ready');},()=>{setHabitsLoaded(false);mark('habits','error');},metadata('habits'));
+    const c=subscribePlannerCheckins(user.uid,items=>{setCheckins(items);mark('checkins','ready');},undefined,()=>mark('checkins','error'),metadata('checkins'));
+    const d=subscribePlannerBlocks(user.uid,items=>{setBlocks(items);mark('blocks','ready');},()=>mark('blocks','error'),metadata('blocks'));
+    const work=subscribeInternshipTasks(user.uid,items=>{setInternshipTasks(items);setInternshipError('');mark('work','ready');},()=>{setInternshipError('Work could not sync. Check your internet connection.');mark('work','error');},metadata('work'));
     return () => {a();b();c();d();work();};
   },[user]);
 
@@ -776,12 +783,12 @@ export default function App() {
   // IDs prevent duplicates across devices. Bound catch-up per account/day to avoid runaway writes.
   useEffect(()=>{recurrenceAttempts.current.clear();},[user?.uid,entryToday,online]);
   useEffect(()=>{
-    if(!user||!online||!tasksLoaded||secondarySync.blocks!=='ready'||syncError)return;
+    if(!user||!online||cachedData||pendingWrites||!tasksLoaded||secondarySync.blocks!=='ready'||syncError)return;
     const pending=tasks.filter(t=>t.userId===user.uid&&t.listKind!=='someday'&&t.repeat&&t.repeat!=='none'&&t.dueDate&&t.dueDate<=entryToday&&!t.lastGeneratedDate&&!recurrenceAttempts.current.has(t.id));
     if(!pending.length||recurrenceAttempts.current.size>=60)return;
     const t=pending[0];recurrenceAttempts.current.add(t.id);
     void ensureNextOccurrence(t).catch(error=>{console.error('Recurring task sync failed',error);setSmartMessage('A recurring task could not sync. Reconnect or reload to retry.');});
-  },[user?.uid,online,tasksLoaded,secondarySync.blocks,syncError,tasks,entryToday,blocks]);
+  },[user?.uid,online,cachedData,pendingWrites,tasksLoaded,secondarySync.blocks,syncError,tasks,entryToday,blocks]);
   const toggleTask = async (t:Task) => {
     if(taskCompletionBusy.current.has(t.id))return;
     taskCompletionBusy.current.add(t.id);
@@ -802,7 +809,7 @@ export default function App() {
       triggerKramHaptic(vibrationEnabled,'success');
       showMomentumToast('Task completed',(!t.repeat||t.repeat==='none')?async()=>{if(activeAccountRef.current!==t.userId)return;try{await updatePlannerTask(t.id,{completed:false,completedAt:t.completedAt??null});showMomentumToast('Task reopened');}catch{showMomentumToast('Could not reopen task. Try again.');}}:undefined);
     }
-    if(nextCompleted&&t.listKind!=='someday'&&t.repeat&&t.repeat!=='none'&&t.dueDate){
+    if(nextCompleted&&online&&t.listKind!=='someday'&&t.repeat&&t.repeat!=='none'&&t.dueDate){
       try{await ensureNextOccurrence(t);}
       catch(error){console.error('KRAM recurring task creation failed:',error);setSmartMessage('Task completed, but its next occurrence could not sync. Reopen KRAM when connected.');}
     }
@@ -869,6 +876,7 @@ export default function App() {
   const handleDeleteTask=(id:string)=>{const task=tasks.find(t=>t.id===id);if(!task)return;requestDelete({id,kind:task.listKind==='someday'?'idea':'task',title:task.title,recurring:!!task.repeat&&task.repeat!=='none'});};
   const confirmDelete=async(immediate?:NonNullable<typeof deleteTarget>)=>{
     const target=immediate||deleteTarget;if(!target||!user||deletingRef.current||undoBusyRef.current)return;
+    if(!online){setDeleteError('Connect to the internet before deleting.');showMomentumToast('Connect to delete safely');return;}
     const uid=user.uid;deletingRef.current=true;setDeleteBusy(true);setDeleteError('');
     try{
       let undoItem:DeletedPlannerTask|DeletedPlannerRoutine|undefined;
@@ -1059,7 +1067,7 @@ export default function App() {
     {deletionNotice?.uid===user.uid?<div className="momentum-toast deletion-notice" style={{zIndex:85,pointerEvents:'auto'}}><span role="status">{deletionNotice.message}</span>{deletionNotice.item&&<button type="button" className="undo-delete-button" style={{background:'var(--green)',color:'var(--surface)',fontWeight:750}} disabled={undoBusy} onClick={()=>void undoDeletion()}>{undoBusy?'Restoring…':'Undo'}</button>}<button type="button" className="notice-close" disabled={undoBusy} aria-label="Dismiss message" onClick={()=>setDeletionNotice(null)}><X size={17}/></button></div>:momentumToast&&<div key={momentumToastKey} className="momentum-toast" role="status"><span>{momentumToast}</span>{toastUndo&&<button type="button" className="undo-delete-button" onClick={()=>{const action=toastUndo;setToastUndo(null);void action();}}>Undo</button>}</div>}
    <main className="main-area" id="main-content" tabIndex={-1} inert={modalVisible&&!plannerToolsOpen}>
       <header className="topbar"><div className="mobile-brand"><b>kram.</b></div><div className="top-actions">{(hasSyncIssue||!online||!allSyncReady||!entryReady)&&<span className="sync-icon" role="status" aria-label={hasSyncIssue?'Sync issue':!online?'Offline':'Syncing'} title={hasSyncIssue?'Sync issue':!online?'Offline':'Syncing'}>{!online||hasSyncIssue?<Info size={19}/>:<Clock3 size={19}/>}</span>}<button type="button" className="icon-button workspace-search-trigger" aria-label="Search workspace" title="Search workspace" onClick={()=>{setWorkspaceSearchText('');setWorkspaceSearchOpen(true);}}><Search size={21}/></button></div></header>
-      {!online&&<div className="sync-error-banner" role="status">Offline · changes may need to sync when you reconnect.</div>}{hasSyncIssue&&<div className="sync-error-banner" role="alert">{syncError||"Some planner data could not sync. Check your connection and reload KRAM."}</div>}{mobileMenu&&<div className="mobile-menu-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setMobileMenu(false)}}><aside className="mobile-menu-drawer"><div className="mobile-menu-heading"><div><strong>KRAM</strong><span>YOUR WORKSPACE</span></div><button className="icon-button" onClick={()=>setMobileMenu(false)} aria-label="Close menu"><X size={20}/></button></div>{navItems.map(([id,label,Icon])=><button key={id} className={activeNav===id?'mobile-menu-item active':'mobile-menu-item'} aria-current={activeNav===id?'page':undefined} onClick={()=>{setTab(id);setMobileMenu(false)}}><Icon size={19}/>{label}{id==='tasks'&&<small>{tasks.filter(t=>t.listKind!=='someday'&&!t.completed).length}</small>}</button>)}<div className="mobile-menu-footer"><span>Signed in as</span><strong>{user.email}</strong></div></aside></div>}
+      {(!online||pendingWrites||cachedData)&&<div className="sync-error-banner" role="status">{!online?'Offline · edits are queued on this device.':pendingWrites?'Saving changes · waiting for server confirmation.':'Loading saved data · connecting to server.'}</div>}{queuedWriteError&&<div className="sync-error-banner" role="alert">{queuedWriteError}<button type="button" aria-label="Dismiss sync warning" onClick={()=>setQueuedWriteError('')}>Dismiss</button></div>}{hasSyncIssue&&<div className="sync-error-banner" role="alert">{syncError||"Some planner data could not sync. Check your connection and reload KRAM."}</div>}{mobileMenu&&<div className="mobile-menu-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setMobileMenu(false)}}><aside className="mobile-menu-drawer"><div className="mobile-menu-heading"><div><strong>KRAM</strong><span>YOUR WORKSPACE</span></div><button className="icon-button" onClick={()=>setMobileMenu(false)} aria-label="Close menu"><X size={20}/></button></div>{navItems.map(([id,label,Icon])=><button key={id} className={activeNav===id?'mobile-menu-item active':'mobile-menu-item'} aria-current={activeNav===id?'page':undefined} onClick={()=>{setTab(id);setMobileMenu(false)}}><Icon size={19}/>{label}{id==='tasks'&&<small>{tasks.filter(t=>t.listKind!=='someday'&&!t.completed).length}</small>}</button>)}<div className="mobile-menu-footer"><span>Signed in as</span><strong>{user.email}</strong></div></aside></div>}
       <AnimatePresence mode="wait" initial={false}><motion.div className={'page-content kram-motion-page page-'+tab} key={workspaceMode+'-'+tab} {...pageMotion}>
         {tab==='more'&&<><div className="page-heading"><h1>More</h1></div><div className="more-links">{(workspaceMode==='personal'?[['tasks','To-do',ListTodo],['progress','Progress',TrendingUp],['settings','Settings',Settings]]:[['settings','Settings',Settings]]).map(([id,label,Icon])=>{const Glyph=Icon as typeof Settings;return <button type="button" key={String(id)} onClick={()=>openDashboardTab(id as Tab)}><Glyph size={22}/><span>{String(label)}</span><ChevronRight size={18}/></button>})}<button type="button" onClick={()=>{const work=workspaceMode==='personal';setWorkspaceMode(work?'internship':'personal');setTab(work?'internship':'today');setSelectedDate(todayKey());}}><BriefcaseBusiness size={22}/><span>{workspaceMode==='personal'?'Internship workspace':'Return to personal'}</span><ChevronRight size={18}/></button></div>{installPrompt&&!Capacitor.isNativePlatform()&&<button type="button" className="secondary-button" onClick={async()=>{const prompt=installPrompt;try{await prompt.prompt();await prompt.userChoice;}finally{setInstallPrompt(null);}}}><Smartphone size={18}/> Install KRAM</button>}<details className="more-help"><summary>Keyboard shortcuts</summary><p>N — add task · T — Today · / — search</p></details></>}{tab==='fitness'&&<FitnessGuide key={user.uid} uid={user.uid} today={dateKey(clockNow)} gymTime={gymTime}/>}
         {tab==='today'&&<><div className="page-heading personalized-heading"><div className="personal-heading-copy"><h1>{selectedDate===entryToday?(personalPrefs.greeting?greetingText:'Your day.'):prettyDate(selectedDate,{weekday:'long'})+'.'}</h1><p className="personal-daily-message">{prettyDate(selectedDate)}{selectedDate===entryToday&&personalPrefs.encouragement&&dailyMessage?' · '+dailyMessage:''}</p></div></div>
