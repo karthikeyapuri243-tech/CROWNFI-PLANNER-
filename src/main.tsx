@@ -32,6 +32,8 @@ if (Capacitor.isNativePlatform()) {
 // Keep this outside React so keyboard resize does not re-render the planner.
 const rootStyle=document.documentElement.style;
 let viewportFrame=0;
+let restingHeight=0;
+let restingWidth=0;
 const refreshVisibleViewport=()=>{
   if(viewportFrame)cancelAnimationFrame(viewportFrame);
   viewportFrame=requestAnimationFrame(()=>{
@@ -39,12 +41,18 @@ const refreshVisibleViewport=()=>{
     const viewport=window.visualViewport;
     // Do not change the sheet's layout when the user pinch-zooms.
     const useVisual=viewport&&Math.abs(viewport.scale-1)<0.02;
-    rootStyle.setProperty('--kram-visible-height',Math.round(useVisual?viewport.height:window.innerHeight)+'px');
+    const visibleHeight=Math.round(useVisual?viewport.height:window.innerHeight);
     rootStyle.setProperty('--kram-visible-top',Math.max(0,Math.round(useVisual?viewport.offsetTop:0))+'px');
     const focused=document.activeElement;
     const typing=focused instanceof HTMLElement&&focused.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=range]):not([type=date]):not([type=time])');
     const card=typing?focused.closest<HTMLElement>('.modal-card'):null;
+    const mobile=window.matchMedia('(max-width:900px)').matches;
+    if(!card||Math.abs(window.innerWidth-restingWidth)>80){restingHeight=visibleHeight;restingWidth=window.innerWidth;}
+    const fallback=!!card&&mobile&&Capacitor.getPlatform()==='android'&&visibleHeight>restingHeight*0.8;
+    // Some Android edge-to-edge WebViews do not report IME occlusion. Reserve the upper portion until resize is reported.
+    rootStyle.setProperty('--kram-visible-height',(fallback?Math.floor(visibleHeight*0.42):visibleHeight)+'px');
     document.documentElement.classList.toggle('kram-sheet-input-focused',!!card);
+    document.documentElement.classList.toggle('kram-ime-fallback',fallback);
     if(!card||!(focused instanceof HTMLElement)||!window.matchMedia('(max-width:900px)').matches)return;
     const bounds=card.getBoundingClientRect();
     const field=focused.getBoundingClientRect();
