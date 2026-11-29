@@ -40,3 +40,19 @@ export function parseQuickTask(raw:string){
  const h=hour%12+(match[4].toLowerCase()==='pm'?12:0);
  return {title:match[1].trim(),time:String(h).padStart(2,'0')+':'+String(minute).padStart(2,'0'),duration};
 }
+
+// A weekly commitment can omit one date without deleting the series.
+export type DatedCommitment={repeat:'weekly'|'once';days:number[];date?:string;excludedDates?:string[]};
+export function commitmentOccursOn(block:DatedCommitment,date:string){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||block.excludedDates?.includes(date))return false;
+ return block.repeat==='weekly'?block.days.includes(new Date(date+'T12:00:00').getDay()):block.date===date;
+}
+// Compare both date and time; old completed tasks never block new commitments.
+export function commitmentConflictsWithTask(block:DatedCommitment & {startTime:string;endTime:string},task:{completed:boolean;listKind?:string;scheduledDate?:string;dueDate:string;dueTime?:string;durationMinutes?:number},fromDate:string){
+ if(task.completed||task.listKind==='someday'||!task.dueTime)return false;
+ const date=task.scheduledDate||task.dueDate;
+ if(!date||(block.repeat==='weekly'&&date<fromDate)||!commitmentOccursOn(block,date))return false;
+ const mins=(time:string)=>{const [h,m]=time.split(':').map(Number);return h*60+m;};
+ const start=mins(task.dueTime);
+ return timeIntervalsOverlap(mins(block.startTime),mins(block.endTime),start,start+(task.durationMinutes||60));
+}
