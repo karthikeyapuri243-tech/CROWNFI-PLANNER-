@@ -574,3 +574,13 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
 .app-shell .header-workspace-switch[aria-checked=true] .workspace-toggle-track{background:var(--green-soft)}
 .app-shell .header-workspace-switch[aria-checked=true] .workspace-toggle-thumb{transform:translateX(22px)}
 .app-shell .topbar .top-actions{margin-left:0}
+
+
+/* Today: unmistakable section boundaries, including when sections are empty. */
+.app-shell .page-today .glance-grid{gap:16px}
+.app-shell .page-today .glance-panel{background:var(--surface);border:1px solid color-mix(in srgb,var(--text) 23%,var(--surface));border-radius:14px;padding:0 12px 8px;overflow:hidden}
+.app-shell .page-today .glance-panel .section-heading{margin:0 -12px 4px;padding:0 12px;border-radius:0;border-bottom:1px solid var(--line);min-height:48px;background:var(--surface2)}
+.app-shell .page-today .glance-tasks .section-heading{background:color-mix(in srgb,#64748b 14%,var(--surface))}
+.app-shell .page-today .today-agenda .section-heading{background:color-mix(in srgb,#6366a9 17%,var(--surface))}
+.app-shell .page-today .glance-habits .section-heading{background:color-mix(in srgb,#a87637 17%,var(--surface))}
+.app-shell .page-today .gita-compact{border:1px solid color-mix(in srgb,#a87637 55%,var(--surface));border-radius:14px;margin:0 0 16px}
