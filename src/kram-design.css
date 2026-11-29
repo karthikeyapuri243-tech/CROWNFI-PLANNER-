@@ -133,7 +133,7 @@
 .app-shell .desktop-planner-grid{display:flex;flex-direction:column;min-width:0}
 .app-shell .desktop-planner-grid .schedule-section{order:-1;min-width:0}
 .app-shell .desktop-planner-tools{min-width:0}
-@media(max-width:767px){
+@media(max-width:900px){
  .app-shell .sidebar{display:none!important}
  .app-shell .main-area{margin-left:0!important;width:100%!important}
  .app-shell .floating-dock{display:flex!important;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom))}
@@ -141,7 +141,7 @@
  .app-shell .topbar{padding-top:max(8px,env(safe-area-inset-top))}
  .app-shell .modal-card{border-radius:20px 20px 0 0;max-width:100%}
 }
-@media(min-width:768px){
+@media(min-width:901px){
  .app-shell .sidebar{display:flex!important;position:fixed;inset:0 auto 0 0;width:var(--sidebar-icon-w)!important;padding:16px 10px}
  .app-shell .main-area{margin-left:var(--sidebar-icon-w)!important;width:calc(100% - var(--sidebar-icon-w))!important}
  .app-shell .sidebar .brand{justify-content:center;padding:0 0 24px}
@@ -202,7 +202,7 @@
 .app-shell .now-next-card p{color:#EDEFE8;margin:0 0 12px;font-size:14px}
 .app-shell .now-next-card .primary-button{background:var(--saffron);color:#1F2A24}
 .app-shell .today-quick-add{position:sticky;bottom:76px;z-index:10}
-@media(min-width:768px){.app-shell .today-quick-add{bottom:12px}}
+@media(min-width:901px){.app-shell .today-quick-add{bottom:12px}}
 @media(prefers-reduced-motion:reduce){.app-shell *, .app-shell *::before,.app-shell *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
 /* Final calm palette and touch/overflow safeguards. */
@@ -230,7 +230,7 @@
 .app-shell .progress-wins{background:var(--tasks);padding:18px;border-radius:16px;border:1px solid var(--line)}
 .app-shell .progress-wins h2{margin:0 0 8px;font-size:20px}
 .app-shell .progress-wins p{margin:0;line-height:1.6}
-@media(max-width:767px){
+@media(max-width:900px){
  .app-shell .page-content{overflow-wrap:anywhere}
  .app-shell .floating-dock .bottom-item{flex:1;min-width:0}
  .app-shell .floating-dock .bottom-item span:not(.dock-selection){font-size:11px}
@@ -249,12 +249,12 @@
 @keyframes kram-tools-in{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
 .app-shell .task-date-section .task-row{touch-action:pan-y}
 .app-shell .task-action-popover button{min-height:44px}
-@media(min-width:768px){.app-shell .planner-tools-overlay{align-items:center;padding:24px}.app-shell .planner-tools-sheet{border-radius:16px}}
-@media(max-width:767px){.app-shell .timetable-week-strip .timetable-day span{max-width:1ch;overflow:hidden;white-space:nowrap}}
+@media(min-width:901px){.app-shell .planner-tools-overlay{align-items:center;padding:24px}.app-shell .planner-tools-sheet{border-radius:16px}}
+@media(max-width:900px){.app-shell .timetable-week-strip .timetable-day span{max-width:1ch;overflow:hidden;white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){.app-shell .planner-tools-sheet{animation:none}}
 
 /* Legacy mobile rules hid explicit page actions behind the floating add button. */
-@media(max-width:767px){
+@media(max-width:900px){
  .app-shell .page-habits .page-heading>.primary-button,.app-shell .page-schedule .page-heading>.primary-button,.app-shell .page-tasks .page-heading .desktop-list-add{display:inline-flex;min-width:44px;min-height:44px;align-items:center;justify-content:center}
 }
 .app-shell .daily-reminder-setting{display:grid;gap:10px;padding:14px 0}
@@ -282,7 +282,7 @@ body{font-family:var(--font-ui);font-size:var(--text-body);line-height:1.5;backg
 .app-shell .now-next-card,.app-shell .modal-card{box-shadow:var(--shadow-raise)}
 .app-shell button:not(:disabled){transition:background-color var(--dur) var(--ease),color var(--dur) var(--ease),transform var(--dur) var(--ease)}
 .app-shell .sidebar{background:var(--surface);border-right:1px solid var(--line);box-sizing:border-box}
-@media(max-width:767px){
+@media(max-width:900px){
  .app-shell .main-area{padding-bottom:0}
  .app-shell .page-content{padding:var(--space-4) max(var(--space-4),env(safe-area-inset-right)) calc(var(--nav-h) + env(safe-area-inset-bottom) + 76px) max(var(--space-4),env(safe-area-inset-left))}
  .app-shell .floating-dock{position:fixed;inset:auto 0 0;height:calc(var(--nav-h) + env(safe-area-inset-bottom));display:block!important;pointer-events:none;z-index:35}
@@ -294,7 +294,7 @@ body{font-family:var(--font-ui);font-size:var(--text-body);line-height:1.5;backg
  .app-shell .floating-dock .floating-add{position:fixed;right:max(var(--space-4),env(safe-area-inset-right));bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + var(--space-3));width:52px;height:52px;min-width:52px;min-height:52px;flex:none;border-radius:50%;background:var(--saffron);color:var(--on-saffron);box-shadow:var(--shadow-raise);pointer-events:auto}
  .app-shell .today-quick-add{bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 72px)}
 }
-@media(min-width:768px){
+@media(min-width:901px){
  .app-shell .page-content{padding:var(--space-5) var(--space-4) var(--space-6)}
  .app-shell .floating-dock{display:none!important}
 }
@@ -317,7 +317,7 @@ body{font-family:var(--font-ui);font-size:var(--text-body);line-height:1.5;backg
 .app-shell .today-quick-add{position:static;margin:0 0 var(--space-4)}
 .app-shell .today-quick-add .quick-add-submit{min-height:44px;min-width:52px}
 .app-shell .today-quick-add input{font-size:16px}
-@media(max-width:767px){
+@media(max-width:900px){
  .app-shell .topbar{height:auto;min-height:52px;padding-top:max(4px,env(safe-area-inset-top));padding-bottom:4px}
  .app-shell .page-heading{margin-bottom:var(--space-3)}
  .app-shell .page-today .date-switch{margin-bottom:var(--space-2)}
@@ -352,7 +352,7 @@ body{font-family:var(--font-ui);font-size:var(--text-body);line-height:1.5;backg
 .app-shell .task-date-section .todo-list-row:has(.direct-add-today)>.task-action-menu{grid-column:4;grid-row:1}
 .app-shell .today-habit-row .today-row-action[aria-pressed=true] svg,.app-shell .habit-check.checked svg,.app-shell .task-check[aria-pressed=true] svg{animation:kram-check-pop var(--dur) var(--ease)}
 @keyframes kram-check-pop{0%{transform:scale(.8)}65%{transform:scale(1.13)}100%{transform:scale(1)}}
-@media(max-width:767px){.app-shell .task-date-section .todo-list-row:has(.direct-add-today){gap:4px;padding-inline:4px}}
+@media(max-width:900px){.app-shell .task-date-section .todo-list-row:has(.direct-add-today){gap:4px;padding-inline:4px}}
 @media(prefers-reduced-motion:reduce){.app-shell .today-row-action svg,.app-shell .habit-check svg,.app-shell .task-check svg{animation:none!important}}
 
 /* Actionable toast must receive input on every viewport, not only phones. */
@@ -401,7 +401,7 @@ body{font-family:var(--font-ui);font-size:var(--text-body);line-height:1.5;backg
 .auth-page .auth-submit{background:var(--saffron);color:var(--on-saffron);border:0;border-radius:var(--radius-ctl)}
 .auth-page .auth-mobile-intro{display:none}
 .auth-page :is(button,input):focus-visible{outline:2px solid var(--forest);outline-offset:2px}
-@media(max-width:767px){
+@media(max-width:900px){
  .auth-page .auth-main{padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));align-items:center}
  .auth-page .auth-form-wrap{padding:16px}
  .auth-page .auth-mobile-intro{display:flex;justify-content:space-between;gap:6px;margin:8px 0 20px;padding:10px;border-radius:12px;background:var(--tasks);color:var(--ink)}
@@ -431,7 +431,7 @@ body{font-family:var(--font-ui);font-size:var(--text-body);line-height:1.5;backg
 .app-shell .page-today .glance-grid{grid-template-columns:minmax(0,1fr);gap:var(--space-2)}
 .app-shell .page-today .glance-panel .today-task-title{font-weight:500}
 .app-shell .page-today .today-secondary{margin-top:var(--space-3)}
-@media(max-width:767px){.app-shell .page-today .today-progress-card{padding:12px}.app-shell .page-today .now-next-card{padding:12px}.app-shell .page-today .glance-panel .section-heading h2{font-size:17px}}
+@media(max-width:900px){.app-shell .page-today .today-progress-card{padding:12px}.app-shell .page-today .now-next-card{padding:12px}.app-shell .page-today .glance-panel .section-heading h2{font-size:17px}}
 
 /* Usability and accessibility: focus, generous hit areas and non-overlapping navigation. */
 .app-shell .skip-to-content{position:fixed;top:8px;left:8px;z-index:160;transform:translateY(-160%);padding:12px 16px;border-radius:12px;background:var(--surface);color:var(--text);border:2px solid var(--forest)}
@@ -456,7 +456,7 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
 .app-shell .today-progress-metric>span,.app-shell .today-progress-streak{font-size:var(--text-caption)}
 .app-shell .task-action-menu summary{list-style:none}
 .app-shell .today-section-link{min-height:44px}
-@media(max-width:767px){
+@media(max-width:900px){
  /* Four destinations plus a separate Add action in a reserved slot. Nothing floats over the list. */
  .app-shell .floating-dock{display:grid!important;grid-template-columns:minmax(0,1fr) 56px;align-items:start;gap:4px;padding:0 max(8px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px,env(safe-area-inset-left));box-sizing:border-box;background:var(--surface);border-top:1px solid var(--line);pointer-events:auto}
  .app-shell .floating-dock .bottom-nav{position:static;inset:auto;width:100%;height:calc(var(--nav-h) - 1px);padding:4px 0;border:0;background:transparent;align-items:stretch;box-sizing:border-box}
@@ -488,7 +488,7 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
 .app-shell .main-area[inert] .momentum-toast{display:none}
 .app-shell .timetable-event .timetable-complete{min-width:28px;min-height:28px}
 .app-shell .timetable-event-main:focus-visible,.app-shell .timetable-complete:focus-visible{outline-offset:-2px}
-@media(max-width:767px){.app-shell .full-day-timeline{height:clamp(260px,calc(100dvh - 385px),540px);max-height:540px}}
+@media(max-width:900px){.app-shell .full-day-timeline{height:clamp(260px,calc(100dvh - 385px),540px);max-height:540px}}
 
 /* Correct the visible dark-mode active destination contrast and planner control sizing. */
 :root.dark:not(.kram-high-contrast) .app-shell .sidebar .nav-item.active{color:var(--text);background:var(--surface2)}
@@ -540,7 +540,7 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
 .app-shell .planner-tools-sheet .task-row-actions button{width:44px;height:44px;min-height:44px;min-width:44px}
 .app-shell .planner-tools-sheet .task-main small{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
 .app-shell .timetable-event.task-event-overdue{border-left:3px solid var(--now)}
-@media(max-width:767px){
+@media(max-width:900px){
  .app-shell .topbar{padding-inline:12px}
  .app-shell .topbar .mobile-brand{flex:0 0 auto}
  .app-shell .topbar .top-actions{margin-left:0;gap:2px}
@@ -608,7 +608,7 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
 
 /* A single contextual add action per viewport; retain readable dates in the task row. */
 .app-shell .desktop-universal-add{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;background:var(--surface2);border-radius:12px}
-@media(max-width:767px){.app-shell .desktop-universal-add{display:none}.app-shell .floating-dock .floating-add{display:flex;align-items:center;justify-content:center}}
+@media(max-width:900px){.app-shell .desktop-universal-add{display:none}.app-shell .floating-dock .floating-add{display:flex;align-items:center;justify-content:center}}
 .app-shell .today-task-deadline{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:3px}
 .app-shell .glance-row .today-task-title{text-align:left;min-width:0;white-space:normal}
 
@@ -664,4 +664,18 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
  .app-shell .schedule-date-row{margin-block:6px}
  .app-shell .floating-dock .bottom-item>span:not(.dock-selection){font-size:clamp(10px,2.9vw,12px);line-height:1.2}
  .app-shell .floating-dock .bottom-item>svg{width:21px;height:21px}
+}
+
+/* One shell breakpoint: mobile/tablet navigation is mutually exclusive with desktop sidebar. */
+@media(max-width:900px){
+ .app-shell .sidebar{display:none!important}
+ .app-shell .main-area{margin-left:0!important;width:100%!important;min-width:0;max-width:100%}
+ .app-shell .mobile-brand{display:flex}
+ .app-shell .desktop-universal-add{display:none!important}
+ .app-shell .floating-dock .bottom-nav{box-sizing:border-box;grid-template-columns:repeat(6,minmax(0,1fr))}
+ .app-shell.internship-mode .floating-dock .bottom-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(min-width:901px){
+ .app-shell .floating-dock{display:none!important}
+ .app-shell .sidebar{display:flex!important}
 }
