@@ -780,3 +780,27 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
  .app-shell .page-internship .work-overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 }
 @media(max-width:900px){.app-shell .page-content:not(.page-today)>.page-heading{padding:12px 14px}.app-shell .page-progress :is(.progress-summary-card,.entry-streak-progress,.chart-section){padding:12px}.app-shell .page-habits .habit-kind-card{padding:10px}}
+
+/* Vibrant palette, with contrast-safe ink and restrained neutral reading surfaces. */
+:root:not(.dark):not(.kram-high-contrast){--paper:#F5F6FC;--card:#FFFFFF;--ink:#18233D;--muted:#526078;--line:#DCE2F0;--forest:#5146D8;--saffron:#FFB52E;--tasks:#DDE5FF;--lavender:#E6DEFF;--peach:#FFE2CB;--rose:#FFD9E8}
+:root.dark:not(.kram-high-contrast){--paper:#111527;--card:#1B2238;--ink:#F4F5FF;--muted:#B9C4DF;--line:#36415C;--forest:#A9A4FF;--saffron:#FFBF50;--tasks:#303768;--lavender:#403268;--peach:#54372D;--rose:#51304C}
+:root:not(.dark):not(.kram-high-contrast) .app-shell.internship-mode{--bg:#FFF4F0;--surface:#FFFFFF;--surface2:#FFE5DD;--text:#392039;--muted:#735266;--line:#F3D6D2;--green:#B83D65;--green-soft:#FCDCE9;--work-accent:#B83D65;--work-accent-ink:#fff}
+:root.dark:not(.kram-high-contrast) .app-shell.internship-mode{--bg:#211527;--surface:#302137;--surface2:#482B47;--text:#FFF2F7;--muted:#D3B8CD;--line:#5D3C58;--green:#FF96B8;--green-soft:#562B49;--work-accent:#FF96B8;--work-accent-ink:#351629}
+:root:not(.dark):not(.kram-high-contrast) .app-shell .page-today{--task-accent:#175AD9;--schedule-accent:#7739DB;--habit-accent:#C35416;--wisdom-accent:#A76A00}
+:root:not(.dark):not(.kram-high-contrast) .app-shell .page-tasks{--page-accent:#175AD9}
+:root:not(.dark):not(.kram-high-contrast) .app-shell .page-schedule{--page-accent:#7739DB}
+:root:not(.dark):not(.kram-high-contrast) .app-shell :is(.page-habits,.page-fitness){--page-accent:#C35416}
+:root:not(.dark):not(.kram-high-contrast) .app-shell .page-progress{--page-accent:#007E79}
+:root:not(.dark):not(.kram-high-contrast) .app-shell :is(.page-more,.page-settings){--page-accent:#4659A7}
+:root:not(.dark):not(.kram-high-contrast) .app-shell :is(.page-internship,.page-internship-todo,.page-internship-deadlines){--page-accent:#B83D65}
+:root:not(.kram-high-contrast) .app-shell .page-content:not(.page-today)>.page-heading{background:linear-gradient(120deg,color-mix(in srgb,var(--page-accent) 28%,var(--surface)),color-mix(in srgb,var(--page-accent) 7%,var(--surface)))}
+:root:not(.kram-high-contrast) .app-shell .page-today .personalized-heading{background:linear-gradient(110deg,color-mix(in srgb,var(--schedule-accent) 24%,var(--surface)),color-mix(in srgb,var(--task-accent) 15%,var(--surface)),color-mix(in srgb,var(--wisdom-accent) 18%,var(--surface)))}
+:root:not(.kram-high-contrast) .app-shell .page-today .glance-grid .glance-panel .section-heading{background:color-mix(in srgb,var(--section-accent) 23%,var(--surface))}
+:root:not(.kram-high-contrast) .app-shell .page-today .today-progress-metric{background:color-mix(in srgb,var(--metric) 17%,var(--surface))}
+:root:not(.kram-high-contrast) .app-shell .page-tasks .task-list .task-row{border-inline-start-color:var(--page-accent);background:color-mix(in srgb,var(--page-accent) 4%,var(--surface))}
+:root:not(.kram-high-contrast) .app-shell .page-tasks .task-list .task-row[data-task-colour]:not([data-task-colour="default"]){border-inline-start-color:var(--task-colour)}
+:root:not(.kram-high-contrast) .app-shell .page-progress .progress-summary-grid>div{background:color-mix(in srgb,#3478F6 22%,var(--surface))}
+:root:not(.kram-high-contrast) .app-shell .page-progress .progress-summary-grid>div:nth-child(2){background:color-mix(in srgb,#FF923E 24%,var(--surface))}
+:root:not(.kram-high-contrast) .app-shell .sidebar .nav-item.active{background:var(--green-soft);color:var(--green)}
+:root:not(.kram-high-contrast) .app-shell .header-workspace-switch[aria-checked=true] .workspace-toggle-track{background:#B83D65}
+:root:not(.kram-high-contrast) .app-shell .header-workspace-switch[aria-checked=false] .workspace-toggle-track{background:#5146D8}
