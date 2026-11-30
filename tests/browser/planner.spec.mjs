@@ -215,6 +215,36 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
  await page.getByRole('button',{name:'Close search'}).click();
  await nav('More').click();
  await workspace.click();
+ // Exercise synced notes and verify account export includes the saved note.
+ await nav('More').click();
+ await page.locator('.more-links').getByRole('button',{name:'Notes',exact:true}).click();
+ await page.getByRole('button',{name:'New note',exact:true}).click();
+ await page.getByRole('textbox',{name:'Note title'}).fill('QA private note');
+ await page.getByRole('textbox',{name:'Note text'}).fill('First line\nSecond line');
+ await page.getByRole('button',{name:'Save note',exact:true}).click();
+ await page.getByRole('button',{name:'Edit note: QA private note',exact:true}).click();
+ await expect(page.getByRole('textbox',{name:'Note text'})).toHaveValue('First line\nSecond line');
+ await page.getByRole('textbox',{name:'Note text'}).fill('Updated note body');
+ await page.getByRole('button',{name:'Save note',exact:true}).click();
+ await page.getByRole('textbox',{name:'Search notes'}).fill('Updated note body');
+ await expect(page.getByRole('button',{name:'Edit note: QA private note',exact:true})).toBeVisible();
+ await nav('More').click();
+ await page.locator('.more-links').getByRole('button',{name:'Settings',exact:true}).click();
+ await page.getByRole('button',{name:'Export all data',exact:true}).click();
+ const exportDialog=page.getByRole('dialog',{name:'Export planner data'});
+ await exportDialog.getByRole('button',{name:'Prepare export',exact:true}).click();
+ await expect(exportDialog.getByRole('button',{name:'Download backup',exact:true})).toBeVisible({timeout:15000});
+ await exportDialog.getByText('View JSON',{exact:true}).click();
+ const raw=await exportDialog.getByRole('textbox',{name:'Backup JSON'}).inputValue();
+ const backup=JSON.parse(raw);
+ expect(backup.collections.plannerV2Checkins.some(r=>r.recordType==='note'&&r.title==='QA private note'&&r.body==='Updated note body')).toBe(true);
+ expect(backup.devicePreferences.appearance).toBeTruthy();
+ await exportDialog.getByRole('button',{name:'Close export',exact:true}).click();
+ await nav('More').click();
+ await page.locator('.more-links').getByRole('button',{name:'Notes',exact:true}).click();
+ await page.getByRole('button',{name:'Delete note: QA private note',exact:true}).click();
+ await page.locator('.note-delete-confirm').getByRole('button',{name:'Delete',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Edit note: QA private note',exact:true})).toHaveCount(0);
  // Review each preset with actual populated screens in both appearance modes.
  // Validate individual card bounds as well as document overflow: a global
  // scroll-width check alone misses clipped or overlapping inner cards.
