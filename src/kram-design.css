@@ -962,3 +962,88 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
  :root[data-kram-visual=midnight] .app-shell .page-today .glance-grid>.glance-habits{grid-column:2}
 }
 @media(max-width:900px){.app-shell .topbar .quick-appearance{min-width:44px;min-height:44px;padding:0}.app-shell .visual-theme-grid{gap:8px}.app-shell .visual-theme-choice{padding:8px}.app-shell .theme-mini{padding:6px}}
+
+/* Full visual layout presets — shared controls, distinct page compositions.
+   Preserve dock geometry, timeline positions, touch sizes and source order. */
+:root[data-kram-visual=studio] .app-shell .page-content{max-width:880px}
+:root[data-kram-visual=studio] .app-shell .page-heading{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px}
+:root[data-kram-visual=studio] .app-shell .page-today .personalized-heading{padding:16px 0;border-radius:0;border:0;background:transparent}
+:root[data-kram-visual=studio] .app-shell .page-today .today-progress-card{padding:12px;border-radius:8px;box-shadow:none}
+:root[data-kram-visual=studio] .app-shell .page-today .today-progress-metric{min-height:94px}
+:root[data-kram-visual=studio] .app-shell .page-today .glance-grid>.glance-panel{border-radius:8px;border-top-width:1px}
+:root[data-kram-visual=studio] .app-shell .page-today .glance-panel .section-heading h2 svg{padding:3px;background:transparent}
+:root[data-kram-visual=studio] .app-shell .page-today .dashboard-empty-icon{box-shadow:none;border-radius:8px}
+:root[data-kram-visual=studio] .app-shell .page-tasks .task-date-section{margin-block:22px}
+:root[data-kram-visual=studio] .app-shell .page-tasks .task-list{border:0;border-top:1px solid var(--line);border-radius:0;padding:0;background:transparent}
+:root[data-kram-visual=studio] .app-shell .page-tasks .task-row{border-radius:0;border-bottom:1px solid var(--line)}
+:root[data-kram-visual=studio] .app-shell .page-habits .habit-list{gap:0;border-top:1px solid var(--line)}
+:root[data-kram-visual=studio] .app-shell .page-habits .habit-kind-card{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px 4px;background:transparent}
+:root[data-kram-visual=studio] .app-shell .page-habits .habit-emoji{border-radius:8px}
+:root[data-kram-visual=studio] .app-shell .page-schedule .schedule-section{border-radius:8px;padding:12px}
+:root[data-kram-visual=studio] .app-shell .page-progress :is(.chart-section,.entry-streak-progress,.progress-summary-card){border-radius:8px;box-shadow:none}
+:root[data-kram-visual=studio] .app-shell .page-settings .settings-section{border-radius:8px;box-shadow:none}
+:root[data-kram-visual=studio] .app-shell .nav-item{border-radius:6px}
+:root[data-kram-visual=studio] .app-shell .bottom-item{border-radius:6px}
+:root[data-kram-visual=forest] .app-shell .page-heading:not(.personalized-heading){padding:18px 20px;border-radius:24px;background:var(--surface);border:1px solid var(--line)}
+:root[data-kram-visual=forest] .app-shell .page-today .today-progress-card{border-radius:28px;padding:18px}
+:root[data-kram-visual=forest] .app-shell .page-today .today-progress-metric{border-radius:22px;min-height:140px}
+:root[data-kram-visual=forest] .app-shell .page-today .gita-compact{border-radius:26px}
+:root[data-kram-visual=forest] .app-shell .page-today .glance-grid .dashboard-empty-icon{border-radius:50%}
+:root[data-kram-visual=forest] .app-shell .page-tasks .task-list{display:grid;gap:10px;background:transparent;border:0;padding:0}
+:root[data-kram-visual=forest] .app-shell .page-tasks .task-row{padding:12px 10px;border:1px solid var(--line);border-radius:22px;background:var(--surface);min-width:0}
+:root[data-kram-visual=forest] .app-shell .page-habits .habit-kind-card{border-radius:24px;padding:16px}
+:root[data-kram-visual=forest] .app-shell .page-habits .habit-emoji{border-radius:50%}
+:root[data-kram-visual=forest] .app-shell .page-habits .habit-week-strip{border-radius:24px;padding:10px}
+:root[data-kram-visual=forest] .app-shell .page-schedule .desktop-planner-tools .content-section{border-radius:24px}
+:root[data-kram-visual=forest] .app-shell .page-progress :is(.chart-section,.entry-streak-progress,.progress-summary-card,.weekly-review){border-radius:26px;padding:18px}
+:root[data-kram-visual=forest] .app-shell .nav-item{border-radius:24px}
+:root[data-kram-visual=forest] .app-shell .bottom-item{border-radius:20px}
+:root[data-kram-visual=forest] .app-shell .more-links>button{border-radius:24px;background:var(--surface)}
+:root[data-kram-visual=midnight] .app-shell .page-heading:not(.personalized-heading){padding:12px 0;border-bottom:2px solid var(--line)}
+:root[data-kram-visual=midnight] .app-shell .page-heading h1{letter-spacing:-.055em}
+:root[data-kram-visual=midnight] .app-shell .page-today .today-progress-card{border-radius:10px;padding:12px}
+:root[data-kram-visual=midnight] .app-shell .page-today .glance-panel .section-heading{min-height:48px}
+:root[data-kram-visual=midnight] .app-shell .page-today .glance-panel .dashboard-empty{min-height:80px}
+:root[data-kram-visual=midnight] .app-shell .page-today .gita-compact{border-radius:8px}
+:root[data-kram-visual=midnight] .app-shell .page-tasks .task-list{padding:0 8px;border-radius:8px}
+:root[data-kram-visual=midnight] .app-shell .page-tasks .task-row{min-height:56px}
+:root[data-kram-visual=midnight] .app-shell .page-habits .habit-kind-card{padding:10px;border-radius:8px}
+:root[data-kram-visual=midnight] .app-shell .page-habits .habit-week-strip{border-radius:8px}
+:root[data-kram-visual=midnight] .app-shell .page-progress :is(.chart-section,.entry-streak-progress,.progress-summary-card,.weekly-review){border-radius:8px;padding:14px}
+:root[data-kram-visual=midnight] .app-shell .page-settings .settings-section{border-radius:8px}
+:root[data-kram-visual=midnight] .app-shell .nav-item{border-radius:5px}
+:root[data-kram-visual=midnight] .app-shell .bottom-item{border-radius:5px}
+:root[data-kram-visual=midnight]:not(.kram-high-contrast) .app-shell .sidebar{background:var(--surface2)}
+:root[data-kram-visual=studio] .app-shell .work-overview-grid{grid-template-columns:1fr}
+:root[data-kram-visual=forest] .app-shell .work-glance{border-radius:24px}
+:root[data-kram-visual=midnight] .app-shell .work-glance{border-radius:8px}
+:root[data-kram-visual=forest] .app-shell .work-desk-summary>button{border-radius:24px}
+:root[data-kram-visual=studio] .app-shell .work-desk-summary>button{border-radius:8px}
+:root[data-kram-visual=midnight] .app-shell .work-desk-summary>button{border-radius:8px}
+:root[data-kram-visual=forest] .app-shell .modal-card{border-radius:26px}
+:root[data-kram-visual=studio] .app-shell .modal-card,:root[data-kram-visual=midnight] .app-shell .modal-card{border-radius:12px}
+@media(min-width:1100px){
+ :root[data-kram-visual=studio] .app-shell .page-schedule{max-width:1120px}
+ :root[data-kram-visual=studio] .app-shell .desktop-planner-grid{grid-template-columns:minmax(280px,28%) minmax(0,1fr)}
+ :root[data-kram-visual=forest] .app-shell .desktop-planner-grid{grid-template-columns:minmax(320px,40%) minmax(0,1fr);gap:24px}
+ :root[data-kram-visual=forest] .app-shell .page-tasks .task-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+ :root[data-kram-visual=midnight] .app-shell .desktop-planner-grid{grid-template-columns:minmax(280px,31%) minmax(0,1fr);gap:12px}
+ :root[data-kram-visual=midnight] .app-shell .page-tasks .task-date-section{border:1px solid var(--line);border-radius:10px;padding:12px;margin:0}
+ :root[data-kram-visual=midnight] .app-shell .page-tasks .task-date-section>.task-list{border:0}
+ :root[data-kram-visual=midnight] .app-shell .page-tasks .task-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+ :root[data-kram-visual=midnight] .app-shell .page-tasks .task-groups>:not(.task-date-section){grid-column:1/-1}
+ :root[data-kram-visual=midnight] .app-shell .page-habits .habit-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+ :root[data-kram-visual=midnight] .app-shell .page-progress{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+ :root[data-kram-visual=forest] .app-shell .page-progress{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+ :root[data-kram-visual=forest] .app-shell .page-progress>.chart-section{grid-column:1/-1}
+ :root[data-kram-visual=midnight] .app-shell .page-settings{max-width:1120px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+ :root[data-kram-visual=midnight] .app-shell .page-settings>.page-heading,:root[data-kram-visual=midnight] .app-shell .page-settings>.appearance-settings{grid-column:1/-1}
+}
+@media(max-width:900px){
+ :root[data-kram-visual=forest] .app-shell .page-today .today-progress-metric{min-height:108px}
+ :root[data-kram-visual=forest] .app-shell .page-heading:not(.personalized-heading){padding:12px}
+ :root[data-kram-visual=forest] .app-shell .page-habits .habit-kind-card{padding:12px}
+ :root[data-kram-visual=studio] .app-shell .page-today .dashboard-empty{flex-wrap:wrap}
+ :root[data-kram-visual=midnight] .app-shell .page-today .glance-grid>.glance-panel{padding-inline:10px}
+ :root[data-kram-visual=midnight] .app-shell .page-today .today-progress-card{padding:10px}
+}
