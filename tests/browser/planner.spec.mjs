@@ -3,7 +3,7 @@ import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
 test('signed-in task and habit management on desktop and mobile',async({page},testInfo)=>{
  const capture=async(name,fullPage=false)=>{await page.screenshot({path:testInfo.outputPath('review-'+name+'.png'),fullPage,animations:'disabled'});};
- test.setTimeout(300000);
+ test.setTimeout(600000);
  const accessibility=[];
  const audit=async(name)=>{await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});const result=await page.evaluate(async()=>await window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}}));accessibility.push({screen:name,violations:result.violations.map(v=>({id:v.id,impact:v.impact,help:v.help,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))});};
  const errors=[];
@@ -215,10 +215,27 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
  await page.getByRole('button',{name:'Close search'}).click();
  await nav('More').click();
  await workspace.click();
- // Review each theme at a phone or desktop viewport with real content in both modes.
+ // Review each preset with actual populated screens in both appearance modes.
+ // Validate individual card bounds as well as document overflow: a global
+ // scroll-width check alone misses clipped or overlapping inner cards.
+ const assertThemeGeometry=async(label)=>{
+   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),{message:label+' document width'}).toBe(true);
+   await expect.poll(()=>page.evaluate(()=>{
+     const content=document.querySelector('.page-today');
+     if(!content)return false;
+     const outer=content.getBoundingClientRect();
+     const cards=[...content.querySelectorAll('.today-progress-card,.glance-panel,.now-next-card,.gita-compact')].filter(el=>el.getClientRects().length).map(el=>el.getBoundingClientRect());
+     if(cards.some(r=>r.width<=0||r.left<outer.left-2||r.right>outer.right+2))return false;
+     for(let i=0;i<cards.length;i++)for(let j=i+1;j<cards.length;j++){
+       const a=cards[i],b=cards[j];
+       if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>2&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2)return false;
+     }
+     return true;
+   }),{message:label+' dashboard card geometry'}).toBe(true);
+ };
  const themeViewport=testInfo.project.name==='mobile'?{width:360,height:780}:{width:1440,height:900};
  await page.setViewportSize(themeViewport);
- for(const [name,preset,first] of [['Studio','studio','glance-tasks'],['Forest','forest','glance-habits'],['Midnight','midnight','today-agenda'],['Paper','paper','today-agenda'],['Atlas','atlas','glance-tasks'],['Sunset','sunset','glance-tasks']]){
+ for(const [name,preset,first] of [['Studio','studio','glance-tasks'],['Forest','forest','glance-tasks'],['Midnight','midnight','today-agenda'],['Paper','paper','today-agenda'],['Atlas','atlas','glance-tasks'],['Sunset','sunset','glance-tasks']]){
    await nav('More').click();
    await page.locator('.more-links').getByRole('button',{name:'Settings',exact:true}).click();
    await page.locator('.visual-theme-choice').filter({hasText:name}).click();
@@ -227,8 +244,16 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
      await page.getByRole('group',{name:'Theme',exact:true}).getByRole('button',{name:mode==='light'?'Light':'Dark',exact:true}).click();
      await nav('Today').click();
      await expect(page.locator('.page-today .glance-grid > .glance-panel').first()).toHaveClass(new RegExp(first));
-     await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
-     await capture('theme-'+preset+'-'+mode+'-today');
+     await assertThemeGeometry(preset+' '+mode);
+     if(preset==='forest'){
+       const progressBox=await page.locator('.forest-primary > .today-progress-card').boundingBox();
+       const prioritiesBox=await page.locator('.forest-primary > .glance-tasks').boundingBox();
+       const scheduleBox=await page.locator('.forest-secondary > .today-agenda').boundingBox();
+       expect(prioritiesBox.y).toBeGreaterThanOrEqual(progressBox.y+progressBox.height-1);
+       expect(Math.abs(prioritiesBox.x-progressBox.x)).toBeLessThanOrEqual(2);
+       if(themeViewport.width>=1100)expect(Math.abs(scheduleBox.y-progressBox.y)).toBeLessThanOrEqual(2);
+     }
+     await capture('theme-'+preset+'-'+mode+'-today',true);
      for(const screen of ['Planner','To-do','Habits','Progress']){
        await nav(screen).click();
        await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),{message:preset+' '+mode+' '+screen}).toBe(true);
