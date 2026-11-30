@@ -246,12 +246,17 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
      await expect(page.locator('.page-today .glance-grid > .glance-panel').first()).toHaveClass(new RegExp(first));
      await assertThemeGeometry(preset+' '+mode);
      if(preset==='forest'){
-       const progressBox=await page.locator('.forest-primary > .today-progress-card').boundingBox();
-       const prioritiesBox=await page.locator('.forest-primary > .glance-tasks').boundingBox();
-       const scheduleBox=await page.locator('.forest-secondary > .today-agenda').boundingBox();
-       expect(prioritiesBox.y).toBeGreaterThanOrEqual(progressBox.y+progressBox.height-1);
-       expect(Math.abs(prioritiesBox.x-progressBox.x)).toBeLessThanOrEqual(2);
-       if(themeViewport.width>=1100)expect(Math.abs(scheduleBox.y-progressBox.y)).toBeLessThanOrEqual(2);
+       // Read all three rectangles in the same rendering frame. Separate
+       // boundingBox calls can sample different points of the page entrance animation.
+       await expect.poll(()=>page.evaluate(()=>{
+         const progress=document.querySelector('.forest-primary > .today-progress-card')?.getBoundingClientRect();
+         const priorities=document.querySelector('.forest-primary > .glance-tasks')?.getBoundingClientRect();
+         const schedule=document.querySelector('.forest-secondary > .today-agenda')?.getBoundingClientRect();
+         if(!progress||!priorities||!schedule)return false;
+         return priorities.top>=progress.bottom-1
+           && Math.abs(priorities.left-progress.left)<=2
+           && (window.innerWidth<1100||Math.abs(schedule.top-progress.top)<=2);
+       }),{message:'Forest priorities below progress and desktop schedule aligned'}).toBe(true);
      }
      await capture('theme-'+preset+'-'+mode+'-today',true);
      for(const screen of ['Planner','To-do','Habits','Progress']){
