@@ -1101,3 +1101,106 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
  .app-shell .forest-dashboard .today-secondary{grid-template-columns:1fr}
  .app-shell .midnight-dashboard .midnight-schedule-first>.today-agenda{min-height:110px}
 }
+
+/* Paper: an editorial daily notebook. Atlas: a modular, action-led workspace. */
+:root[data-kram-visual=paper]:not(.dark):not(.kram-high-contrast){--paper:#F7F1E7;--card:#FFFDF7;--ink:#332C25;--muted:#6F6153;--line:#DED2BF;--forest:#78573B;--saffron:#92682E}
+:root.dark[data-kram-visual=paper]:not(.kram-high-contrast){--paper:#211E1A;--card:#2D2822;--ink:#F4E9D8;--muted:#C9BBA8;--line:#514539;--forest:#E4BC91;--saffron:#E7BF78}
+:root[data-kram-visual=atlas]:not(.dark):not(.kram-high-contrast){--paper:#E9F1F7;--card:#FFFFFF;--ink:#17334A;--muted:#536C80;--line:#CDDFEA;--forest:#135C88;--saffron:#A6412F}
+:root.dark[data-kram-visual=atlas]:not(.kram-high-contrast){--paper:#101E2A;--card:#1B3040;--ink:#E4F3FC;--muted:#B2C9D8;--line:#395465;--forest:#88D0FA;--saffron:#FFA790}
+:root[data-kram-visual=paper]:not(.kram-high-contrast) .app-shell:not(.internship-mode),
+:root[data-kram-visual=atlas]:not(.kram-high-contrast) .app-shell:not(.internship-mode){--brand:var(--forest)}
+:root[data-kram-visual=paper]:not(.kram-high-contrast) .app-shell .page-today{--dash-indigo:var(--forest);--dash-blue:var(--forest);--dash-teal:var(--saffron)}
+:root[data-kram-visual=atlas]:not(.kram-high-contrast) .app-shell .page-today{--dash-indigo:var(--forest);--dash-blue:var(--forest);--dash-teal:var(--saffron)}
+.app-shell .theme-mini-paper{grid-template-columns:1fr 1fr;grid-template-rows:12px 18px 18px 18px}
+.app-shell .theme-mini-paper i:nth-child(2){grid-row:2/4}
+.app-shell .theme-mini-paper i:nth-child(5){grid-column:1/-1}
+.app-shell .theme-mini-paper i{border-radius:1px}
+.app-shell .theme-mini-atlas{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:18px 24px 24px}
+.app-shell .theme-mini-atlas i:nth-child(2){grid-column:1/3}
+.app-shell .theme-mini-atlas i:last-child{grid-column:2/4}
+.app-shell .theme-dashboard :is(.paper-spread,.paper-main,.paper-margin,.atlas-utilities,.atlas-board){min-width:0;display:grid;gap:12px;align-content:start}
+.app-shell .paper-dashboard .paper-spread,.app-shell .atlas-dashboard .atlas-utilities{grid-template-columns:minmax(0,1fr)}
+.app-shell .paper-dashboard .paper-main,.app-shell .atlas-dashboard .atlas-board{grid-template-columns:minmax(0,1fr)}
+.app-shell .theme-dashboard :is(.paper-main,.atlas-board)>.glance-panel{grid-column:auto;grid-row:auto}
+:root[data-kram-visual=paper]:not(.kram-high-contrast) .app-shell .paper-dashboard .personalized-heading{background:transparent;box-shadow:none;border:0;border-bottom:2px solid var(--line);border-radius:0}
+:root[data-kram-visual=paper]:not(.kram-high-contrast) .app-shell .paper-dashboard .personalized-heading :is(h1,p){color:var(--text)}
+.app-shell .paper-dashboard .personalized-heading{min-height:0;padding:16px 0}
+.app-shell .paper-dashboard .personalized-heading::before,.app-shell .paper-dashboard .personalized-heading::after{display:none}
+.app-shell .paper-dashboard .personal-heading-copy{max-width:100%}
+:root[data-kram-visual=paper] .app-shell .page-heading h1{font-family:Georgia,serif;letter-spacing:-.025em;font-weight:600}
+.app-shell .paper-dashboard .paper-main>.glance-panel{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding-inline:0;box-shadow:none}
+.app-shell .paper-dashboard .paper-main .section-heading{border:0}
+.app-shell .paper-dashboard .paper-main .dashboard-empty{min-height:76px;flex-direction:row;flex-wrap:wrap;justify-content:flex-start}
+.app-shell .paper-dashboard .paper-main .dashboard-empty-action{margin-left:auto}
+.app-shell .paper-dashboard .paper-margin>.today-progress-card{margin:0;border-radius:6px;box-shadow:none}
+:root[data-kram-visual=paper]:not(.kram-high-contrast) .app-shell .page-today .today-progress-metric,
+:root[data-kram-visual=paper]:not(.kram-high-contrast) .app-shell .page-today .today-progress-metric:nth-child(2){background:var(--surface2);border:1px solid var(--line);color:var(--text)}
+:root[data-kram-visual=paper]:not(.kram-high-contrast) .app-shell .page-today .today-progress-metric :is(strong,small,span,svg){color:var(--text)}
+.app-shell .paper-dashboard .today-progress-metric{border-radius:4px;min-height:92px}
+.app-shell .paper-dashboard .today-progress-metrics{grid-template-columns:minmax(0,1fr)}
+.app-shell .paper-dashboard .gita-compact{border-radius:6px}
+:root[data-kram-visual=paper] .app-shell .page-tasks .task-list{background:transparent;border:0;border-radius:0;padding:0}
+:root[data-kram-visual=paper] .app-shell .page-tasks .task-row{border-radius:0;border-bottom:1px solid var(--line)}
+:root[data-kram-visual=paper] .app-shell .page-habits .habit-kind-card{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
+:root[data-kram-visual=paper] .app-shell :is(.settings-section,.schedule-section,.chart-section,.entry-streak-progress,.work-glance,.weekly-review){border-radius:6px}
+:root[data-kram-visual=paper] .app-shell .nav-item{border-radius:4px}
+:root[data-kram-visual=paper] .app-shell .page-content{max-width:940px}
+:root[data-kram-visual=atlas]:not(.kram-high-contrast) .app-shell .atlas-dashboard .personalized-heading{background:linear-gradient(120deg,#103D5C,#166C94);border-radius:12px;box-shadow:none}
+.app-shell .atlas-dashboard .personalized-heading{min-height:100px}
+.app-shell .atlas-dashboard .personalized-heading::before,.app-shell .atlas-dashboard .personalized-heading::after{display:none}
+.app-shell .atlas-dashboard .personal-heading-copy{max-width:100%}
+.app-shell .atlas-dashboard .atlas-utilities>.today-progress-card{margin:0}
+:root[data-kram-visual=atlas]:not(.kram-high-contrast) .app-shell .page-today .today-progress-metric{background:linear-gradient(130deg,#134F78,#176B9C)}
+:root[data-kram-visual=atlas]:not(.kram-high-contrast) .app-shell .page-today .today-progress-metric:nth-child(2){background:linear-gradient(130deg,#963D2D,#AC4B37)}
+.app-shell .atlas-dashboard .today-progress-metric{border-radius:10px;min-height:112px}
+.app-shell .atlas-dashboard .atlas-board>.glance-panel{border-radius:12px;box-shadow:none}
+:root[data-kram-visual=atlas]:not(.kram-high-contrast) .app-shell .atlas-dashboard .atlas-board .section-heading{background:color-mix(in srgb,var(--section-accent) 9%,var(--surface))}
+.app-shell .atlas-dashboard .atlas-board .section-heading{margin-inline:-12px;padding-inline:12px}
+.app-shell .atlas-dashboard .atlas-utilities .today-secondary{display:grid;gap:8px;align-content:start}
+.app-shell .atlas-dashboard .atlas-utilities .today-secondary>button{min-height:52px}
+:root[data-kram-visual=atlas] .app-shell .page-tasks .task-groups{display:grid;gap:12px}
+:root[data-kram-visual=atlas] .app-shell .page-tasks .task-date-section{min-width:0;border:1px solid var(--line);background:var(--surface);padding:10px;border-radius:12px;margin:0}
+:root[data-kram-visual=atlas] .app-shell .page-tasks .task-date-section>.task-list{border:0;padding:0}
+:root[data-kram-visual=atlas] .app-shell .page-habits .habit-kind-card{border-radius:12px}
+:root[data-kram-visual=atlas] .app-shell :is(.settings-section,.schedule-section,.chart-section,.work-glance,.weekly-review){border-radius:12px}
+:root[data-kram-visual=atlas] .app-shell .nav-item{border-radius:10px}
+@media(min-width:1100px){
+ .app-shell .paper-dashboard .paper-spread{grid-template-columns:minmax(0,1fr) minmax(240px,32%);align-items:start}
+ .app-shell .atlas-dashboard .atlas-utilities{grid-template-columns:minmax(0,1fr) minmax(210px,28%);align-items:start}
+ .app-shell .atlas-dashboard .atlas-utilities>.today-progress-card{grid-row:span 2}
+ .app-shell .atlas-dashboard .atlas-board{grid-template-columns:repeat(3,minmax(0,1fr))}
+ :root[data-kram-visual=atlas] .app-shell .page-tasks .task-groups{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+ :root[data-kram-visual=atlas] .app-shell .page-tasks .task-groups>:not(.task-date-section){grid-column:1/-1}
+ :root[data-kram-visual=atlas] .app-shell .page-habits .habit-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+ :root[data-kram-visual=paper] .app-shell .page-schedule{max-width:1120px}
+ :root[data-kram-visual=paper] .app-shell .page-progress{grid-template-columns:minmax(0,1fr)}
+}
+/* Alignment pass: protect long titles, controls and theme cards on narrow devices. */
+.app-shell .visual-theme-grid{align-items:stretch}
+.app-shell .visual-theme-choice{height:100%;justify-content:flex-start;overflow-wrap:anywhere}
+.app-shell .visual-theme-choice .theme-mini{min-height:92px}
+.app-shell .theme-dashboard .glance-grid .glance-panel{min-width:0}
+.app-shell .theme-dashboard .glance-grid .section-heading{flex-wrap:wrap;min-width:0}
+.app-shell .theme-dashboard .glance-grid .section-heading h2{min-width:0;overflow-wrap:anywhere}
+.app-shell .theme-dashboard .glance-grid .today-section-link{min-height:44px;max-width:100%;white-space:normal}
+.app-shell .theme-dashboard .today-progress-metric>strong{min-width:0;overflow-wrap:anywhere}
+.app-shell .theme-dashboard .today-progress-streak{flex-wrap:wrap}
+.app-shell .theme-dashboard .glance-name,.app-shell .task-main,.app-shell .habit-info{min-width:0;overflow-wrap:anywhere}
+.app-shell .theme-dashboard .glance-row time{flex-shrink:0}
+.app-shell .theme-dashboard .dashboard-empty-action{max-width:100%;white-space:normal}
+.app-shell .theme-dashboard .today-quit-actions{flex-wrap:wrap}
+@media(max-width:900px){
+ .app-shell .paper-dashboard .paper-margin,.app-shell .atlas-dashboard .atlas-utilities{gap:12px}
+ .app-shell .atlas-dashboard .atlas-board>.glance-panel{padding-inline:12px}
+ .app-shell .theme-dashboard .glance-grid{gap:12px}
+ .app-shell .theme-dashboard .dashboard-empty{flex-wrap:wrap}
+ .app-shell .theme-dashboard .glance-grid .section-heading{min-height:52px}
+ .app-shell .visual-theme-grid{gap:10px}
+ .app-shell .visual-theme-choice{min-height:132px}
+}
+@media(max-width:380px){
+ .app-shell .theme-dashboard .today-quit-actions{width:100%;justify-content:flex-start}
+ .app-shell .theme-dashboard .glance-habits .today-habit-row:has(.today-quit-actions){flex-wrap:wrap}
+ .app-shell .theme-dashboard .glance-grid .section-heading h2{font-size:14px}
+ .app-shell .theme-dashboard .glance-grid .today-section-link{font-size:11px}
+}
