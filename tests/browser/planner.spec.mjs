@@ -215,16 +215,29 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
  await page.getByRole('button',{name:'Close search'}).click();
  await nav('More').click();
  await workspace.click();
- // Visual themes must change the dashboard content structure.
- for(const [name,preset,first] of [['Studio','studio','glance-tasks'],['Forest','forest','glance-habits'],['Midnight','midnight','today-agenda'],['Sunset','sunset','glance-tasks']]){
+ // Review each theme at a phone or desktop viewport with real content in both modes.
+ const themeViewport=testInfo.project.name==='mobile'?{width:360,height:780}:{width:1440,height:900};
+ await page.setViewportSize(themeViewport);
+ for(const [name,preset,first] of [['Studio','studio','glance-tasks'],['Forest','forest','glance-habits'],['Midnight','midnight','today-agenda'],['Paper','paper','today-agenda'],['Atlas','atlas','glance-tasks'],['Sunset','sunset','glance-tasks']]){
    await nav('More').click();
    await page.locator('.more-links').getByRole('button',{name:'Settings',exact:true}).click();
    await page.locator('.visual-theme-choice').filter({hasText:name}).click();
    await expect(page.locator('html')).toHaveAttribute('data-kram-visual',preset);
-   await nav('Today').click();
-   await expect(page.locator('.page-today .glance-grid > .glance-panel').first()).toHaveClass(new RegExp(first));
-   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+   for(const mode of ['light','dark']){
+     await page.getByRole('group',{name:'Theme',exact:true}).getByRole('button',{name:mode==='light'?'Light':'Dark',exact:true}).click();
+     await nav('Today').click();
+     await expect(page.locator('.page-today .glance-grid > .glance-panel').first()).toHaveClass(new RegExp(first));
+     await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+     await capture('theme-'+preset+'-'+mode+'-today');
+     for(const screen of ['Planner','To-do','Habits','Progress']){
+       await nav(screen).click();
+       await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),{message:preset+' '+mode+' '+screen}).toBe(true);
+     }
+     await nav('More').click();
+     await page.locator('.more-links').getByRole('button',{name:'Settings',exact:true}).click();
+   }
  }
+ await page.getByRole('group',{name:'Theme',exact:true}).getByRole('button',{name:'Light',exact:true}).click();
  // Check actual horizontal document overflow on each screen, at the requested sizes.
 
  for(const width of [360,390,768,1024,1100,1440]){
