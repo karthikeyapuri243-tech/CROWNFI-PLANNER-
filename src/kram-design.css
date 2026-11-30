@@ -1204,3 +1204,41 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
  .app-shell .theme-dashboard .glance-grid .section-heading h2{font-size:14px}
  .app-shell .theme-dashboard .glance-grid .today-section-link{font-size:11px}
 }
+
+/* Final layout audit: explicit tracks override legacy generic grid rules.
+   Every visual preset uses one column on narrow screens; desktop templates
+   opt into additional tracks only when the available content width allows. */
+:root[data-kram-visual=forest] .app-shell .page-today .forest-routine{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+:root[data-kram-visual=forest] .app-shell .page-today .forest-column{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-content:start;min-width:0;margin:0}
+:root[data-kram-visual=forest] .app-shell .page-today .forest-column>*{grid-column:1;grid-row:auto;min-width:0;margin-block:0}
+:root[data-kram-visual=forest]:not(.kram-high-contrast) .app-shell .page-today .forest-secondary>.glance-habits{background:color-mix(in srgb,var(--forest) 9%,var(--surface))}
+:root[data-kram-visual=midnight] .app-shell .page-today .midnight-schedule-first>.glance-panel{grid-column:auto;grid-row:auto}
+:root[data-kram-visual=atlas] .app-shell .page-today .atlas-utilities>.today-progress-card{grid-row:auto}
+.app-shell .theme-dashboard :is(.studio-workspace,.forest-routine,.midnight-workspace,.paper-spread,.atlas-utilities,.atlas-board){align-items:start}
+.app-shell .theme-dashboard :is(.studio-side,.midnight-insights,.paper-margin,.atlas-utilities)>*{min-width:0;max-width:100%}
+.app-shell .theme-dashboard .glance-panel .glance-name{white-space:normal;overflow-wrap:anywhere;min-width:0}
+.app-shell .theme-dashboard .glance-panel .glance-row{min-width:0}
+.app-shell .theme-dashboard .glance-panel .section-heading{gap:6px}
+.app-shell .theme-dashboard .glance-panel .section-heading h2{flex:1 1 auto}
+.app-shell .theme-dashboard .glance-panel .today-section-link{flex:0 1 auto}
+.app-shell .theme-dashboard .today-progress-metric{min-width:0}
+.app-shell .theme-dashboard .today-secondary>button{min-width:0;white-space:normal}
+@media(min-width:1100px){
+ :root[data-kram-visual=forest] .app-shell .page-today .forest-routine{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ :root[data-kram-visual=midnight] .app-shell .page-today .midnight-schedule-first>.today-agenda{grid-column:1/-1}
+ :root[data-kram-visual=atlas] .app-shell .page-today .atlas-utilities:has(>.now-next-card){grid-template-columns:minmax(0,1fr) minmax(210px,30%)}
+ :root[data-kram-visual=atlas] .app-shell .page-today .atlas-utilities:has(>.now-next-card)>.today-progress-card{grid-row:span 2}
+ :root[data-kram-visual=atlas] .app-shell .page-today .atlas-board>.glance-panel{grid-column:auto;grid-row:auto}
+ :root[data-kram-visual=forest] .app-shell .page-tasks .task-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+ :root[data-kram-visual=midnight] .app-shell .page-tasks .task-groups,
+ :root[data-kram-visual=atlas] .app-shell .page-tasks .task-groups{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+}
+@media(max-width:1099px){
+ :root[data-kram-visual] .app-shell .page-today .theme-dashboard .glance-grid{grid-template-columns:minmax(0,1fr)}
+ :root[data-kram-visual] .app-shell .page-today .theme-dashboard .glance-grid>.glance-panel{grid-column:1;grid-row:auto}
+}
+@media(max-width:900px){
+ .app-shell .theme-dashboard .today-progress-metrics{gap:8px}
+ .app-shell .theme-dashboard .today-progress-streak{gap:8px}
+ .app-shell .visual-theme-choice .theme-choice-label{flex-wrap:wrap}
+}
