@@ -1245,7 +1245,7 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
 
 /* Notes share the existing responsive planner design system. */
 .app-shell .page-notes .page-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.app-shell .page-notes .page-heading .primary-button{min-height:44px;white-space:nowrap}
+.app-shell .page-notes .page-heading>.primary-button{display:inline-flex;min-height:44px;white-space:nowrap;margin:0;flex-shrink:0}
 .app-shell .notes-search{width:100%;margin-bottom:16px;min-height:44px;box-sizing:border-box}
 .app-shell .notes-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;align-items:stretch}
 .app-shell .note-card{display:flex;flex-direction:column;align-items:stretch;min-width:0;position:relative;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;gap:8px}
@@ -1267,3 +1267,5 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
 :root[data-kram-visual=forest] .app-shell .note-card,:root[data-kram-visual=forest] .app-shell .note-editor{border-radius:24px}
 :root[data-kram-visual=midnight] .app-shell .note-card,:root[data-kram-visual=atlas] .app-shell .note-card{border-radius:10px}
 @media(max-width:900px){.app-shell .notes-grid{grid-template-columns:1fr}.app-shell .note-editor{padding:12px}.app-shell .note-editor input,.app-shell .note-editor textarea{font-size:16px}.app-shell .notes-editor-actions>button{flex:1}}
+
+@media(max-width:900px){.app-shell .page-notes{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 20px)}}
