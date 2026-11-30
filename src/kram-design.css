@@ -891,3 +891,74 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
  .app-shell .modal-card :is(input:not([type=checkbox]):not([type=radio]),textarea,select){font-size:16px}
 }
 @media(max-width:360px){.app-shell .page-today .today-progress-metric{grid-template-columns:minmax(0,1fr);gap:4px}.app-shell .page-today .today-progress-metric>.dashboard-metric-ring{grid-column:1;grid-row:4;justify-self:start}.app-shell .weekly-review-grid{grid-template-columns:1fr}}
+
+/* User-selectable visual identities. Sunset preserves the current default.
+   Mode and preset are independent, and high contrast keeps its own colour tokens. */
+.app-shell .quick-appearance{flex-shrink:0;display:inline-grid;place-items:center;min-width:44px;min-height:44px}
+.app-shell .visual-theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}
+.app-shell .visual-theme-choice{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:10px;text-align:left;min-width:0;min-height:110px;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:14px}
+.app-shell .visual-theme-choice[aria-pressed=true]{outline:2px solid var(--green);outline-offset:-2px}
+.app-shell .visual-theme-choice small{font-size:12px;color:var(--muted);white-space:normal}
+.app-shell .theme-choice-label{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.app-shell .theme-mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:26px 15px 15px;gap:5px;padding:9px;min-width:0;background:var(--mini-bg);border-radius:10px;border:1px solid var(--line)}
+.app-shell .theme-mini i{display:block;background:var(--mini-ink);border-radius:4px;opacity:.82}
+.app-shell .theme-mini i:first-child{grid-column:1/-1;background:var(--mini-ink);opacity:1}
+.app-shell .theme-mini i:nth-child(3),.app-shell .theme-mini i:nth-child(5){background:var(--mini-accent)}
+.app-shell .theme-mini-studio{grid-template-columns:1fr 1fr;grid-template-rows:14px 14px 14px 14px}
+.app-shell .theme-mini-studio i:nth-child(4),.app-shell .theme-mini-studio i:nth-child(5){grid-column:1/-1}
+.app-shell .theme-mini-forest i{border-radius:9px}
+.app-shell .theme-mini-forest i:first-child{grid-column:auto;grid-row:1/3}
+.app-shell .theme-mini-midnight{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:20px 20px 20px}
+.app-shell .theme-mini-midnight i:first-child{grid-column:1/3}
+.app-shell .theme-mini-midnight i:last-child{grid-column:1/-1}
+:root[data-kram-visual=studio]:not(.dark):not(.kram-high-contrast){--paper:#F3F5FA;--card:#FFFFFF;--ink:#18243B;--muted:#54627B;--line:#DCE2EE;--forest:#485BD1;--saffron:#485BD1}
+:root.dark[data-kram-visual=studio]:not(.kram-high-contrast){--paper:#131A29;--card:#202A3D;--ink:#EDF2FF;--muted:#B1BCD2;--line:#374359;--forest:#A9B9FF;--saffron:#A9B9FF}
+:root[data-kram-visual=forest]:not(.dark):not(.kram-high-contrast){--paper:#EDF4E9;--card:#F9FCF7;--ink:#18382B;--muted:#4F6859;--line:#D1E0CF;--forest:#225B43;--saffron:#986327;--lavender:#DCE9D6;--peach:#F8ECD8}
+:root.dark[data-kram-visual=forest]:not(.kram-high-contrast){--paper:#11251C;--card:#203B2E;--ink:#E9F7EC;--muted:#B6CFBB;--line:#3E5547;--forest:#9BDAA9;--saffron:#EDC38A}
+:root[data-kram-visual=midnight]:not(.dark):not(.kram-high-contrast){--paper:#F0EDF8;--card:#FFFFFF;--ink:#25223D;--muted:#635B7A;--line:#E1D9EC;--forest:#6245BB;--saffron:#946119}
+:root.dark[data-kram-visual=midnight]:not(.kram-high-contrast){--paper:#101525;--card:#1D253A;--ink:#EDEBFF;--muted:#B8B8D4;--line:#38415C;--forest:#C0ADFF;--saffron:#F1C36B}
+:root[data-kram-visual=studio]:not(.kram-high-contrast) .app-shell:not(.internship-mode){--brand:var(--forest)}
+:root[data-kram-visual=forest]:not(.kram-high-contrast) .app-shell:not(.internship-mode){--brand:var(--forest)}
+:root[data-kram-visual=midnight]:not(.kram-high-contrast) .app-shell:not(.internship-mode){--brand:var(--forest)}
+:root[data-kram-visual=studio]:not(.kram-high-contrast) .app-shell .page-today{--dash-indigo:var(--forest);--dash-blue:var(--forest);--dash-teal:var(--forest)}
+:root[data-kram-visual=forest]:not(.kram-high-contrast) .app-shell .page-today{--dash-indigo:var(--forest);--dash-blue:var(--forest);--dash-teal:var(--saffron)}
+:root[data-kram-visual=midnight]:not(.kram-high-contrast) .app-shell .page-today{--dash-indigo:var(--forest);--dash-blue:var(--forest);--dash-teal:var(--saffron)}
+:root[data-kram-visual=studio]:not(.kram-high-contrast) .app-shell .page-today .personalized-heading{background:var(--surface);border:1px solid var(--line);box-shadow:none}
+:root[data-kram-visual=studio]:not(.kram-high-contrast) .app-shell .page-today .personalized-heading :is(h1,p){color:var(--text)}
+:root[data-kram-visual=studio] .app-shell .page-today .personalized-heading::before,:root[data-kram-visual=studio] .app-shell .page-today .personalized-heading::after{display:none}
+:root[data-kram-visual=studio] .app-shell .page-today .personalized-heading{min-height:90px;border-radius:12px}
+:root[data-kram-visual=studio] .app-shell .page-today .personal-heading-copy{max-width:100%}
+:root[data-kram-visual=studio]:not(.kram-high-contrast) .app-shell .page-today .today-progress-metric{background:var(--surface2);border:1px solid var(--line);color:var(--text);border-radius:10px}
+:root[data-kram-visual=studio]:not(.kram-high-contrast) .app-shell .page-today .today-progress-metric :is(strong,small,span,svg){color:var(--text)}
+:root[data-kram-visual=studio]:not(.kram-high-contrast) .app-shell .page-today .dashboard-metric-ring svg{color:var(--forest)}
+:root[data-kram-visual=studio] .app-shell .page-today .glance-grid{grid-template-columns:minmax(0,1fr)}
+:root[data-kram-visual=studio] .app-shell .page-today .glance-grid>.glance-panel{grid-column:auto;border-radius:10px;box-shadow:none}
+:root[data-kram-visual=studio] .app-shell .page-today .dashboard-empty{flex-direction:row;min-height:76px;justify-content:flex-start;text-align:left}
+:root[data-kram-visual=studio] .app-shell .page-today .dashboard-empty-action{margin-left:auto}
+:root[data-kram-visual=studio] .app-shell :is(.task-list,.habit-kind-card,.schedule-section,.progress-summary-card){border-radius:10px;box-shadow:none}
+:root[data-kram-visual=forest]:not(.kram-high-contrast) .app-shell .page-today .personalized-heading{background:linear-gradient(110deg,#183D2D,#347352)}
+:root[data-kram-visual=forest] .app-shell .page-today .personalized-heading::before{background:linear-gradient(145deg,#F3D8A3,#B4C18C)}
+:root[data-kram-visual=forest] .app-shell .page-today .personalized-heading::after{background:#173E2E;box-shadow:-65px -12px 0 #427857}
+:root[data-kram-visual=forest]:not(.kram-high-contrast) .app-shell .page-today .today-progress-metric{background:linear-gradient(125deg,#225B43,#367957)}
+:root[data-kram-visual=forest]:not(.kram-high-contrast) .app-shell .page-today .today-progress-metric:nth-child(2){background:linear-gradient(125deg,#845323,#A46B35)}
+:root[data-kram-visual=forest] .app-shell :is(.personalized-heading,.today-progress-card,.glance-panel,.habit-kind-card,.schedule-section,.progress-summary-card,.settings-section){border-radius:26px}
+:root[data-kram-visual=forest] .app-shell .page-today .glance-grid>.glance-panel{border-radius:24px}
+:root[data-kram-visual=midnight]:not(.kram-high-contrast) .app-shell .page-today .personalized-heading{background:linear-gradient(115deg,#202A40,#473773 75%,#6044A0)}
+:root[data-kram-visual=midnight] .app-shell .page-today .personalized-heading::before{background:linear-gradient(145deg,#EAD2FF,#A98BE7)}
+:root[data-kram-visual=midnight] .app-shell .page-today .personalized-heading::after{background:#202A40;box-shadow:-65px -12px 0 #394263}
+:root[data-kram-visual=midnight]:not(.kram-high-contrast) .app-shell .page-today .today-progress-metric{background:linear-gradient(125deg,#50369F,#6748BC)}
+:root[data-kram-visual=midnight]:not(.kram-high-contrast) .app-shell .page-today .today-progress-metric:nth-child(2){background:linear-gradient(125deg,#76501A,#986826)}
+:root[data-kram-visual=midnight] .app-shell .page-today .personalized-heading{min-height:100px;border-radius:12px}
+:root[data-kram-visual=midnight] .app-shell .page-today .today-progress-metric{min-height:104px;border-radius:12px}
+:root[data-kram-visual=midnight] .app-shell .page-today .glance-grid>.glance-panel{border-radius:12px}
+:root[data-kram-visual=midnight] .app-shell :is(.task-list,.habit-kind-card,.schedule-section,.progress-summary-card){border-radius:12px}
+@media(min-width:901px){
+ :root[data-kram-visual=forest] .app-shell .page-today .glance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ :root[data-kram-visual=forest] .app-shell .page-today .glance-grid>.glance-habits{grid-column:1/-1}
+ :root[data-kram-visual=forest] .app-shell .page-habits .habit-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+ :root[data-kram-visual=studio] .app-shell .page-progress{grid-template-columns:minmax(0,1fr);max-width:860px}
+ :root[data-kram-visual=midnight] .app-shell .page-today .glance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ :root[data-kram-visual=midnight] .app-shell .page-today .glance-grid>.glance-tasks{grid-row:span 2}
+ :root[data-kram-visual=midnight] .app-shell .page-today .glance-grid>.glance-habits{grid-column:2}
+}
+@media(max-width:900px){.app-shell .topbar .quick-appearance{min-width:44px;min-height:44px;padding:0}.app-shell .visual-theme-grid{gap:8px}.app-shell .visual-theme-choice{padding:8px}.app-shell .theme-mini{padding:6px}}
