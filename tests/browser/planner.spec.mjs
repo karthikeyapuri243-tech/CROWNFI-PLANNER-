@@ -215,6 +215,16 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
  await page.getByRole('button',{name:'Close search'}).click();
  await nav('More').click();
  await workspace.click();
+ // Visual themes must change the dashboard content structure.
+ for(const [name,preset,first] of [['Studio','studio','glance-tasks'],['Forest','forest','glance-habits'],['Midnight','midnight','today-agenda'],['Sunset','sunset','glance-tasks']]){
+   await nav('More').click();
+   await page.locator('.more-links').getByRole('button',{name:'Settings',exact:true}).click();
+   await page.locator('.visual-theme-choice').filter({hasText:name}).click();
+   await expect(page.locator('html')).toHaveAttribute('data-kram-visual',preset);
+   await nav('Today').click();
+   await expect(page.locator('.page-today .glance-grid > .glance-panel').first()).toHaveClass(new RegExp(first));
+   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+ }
  // Check actual horizontal document overflow on each screen, at the requested sizes.
 
  for(const width of [360,390,768,1024,1100,1440]){
