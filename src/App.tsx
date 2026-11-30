@@ -16,17 +16,17 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 
 // Release notes belong to this revision only. Replace this list (never append old releases)
 // whenever KRAM_UPDATE_REVISION changes.
-const KRAM_UPDATE_REVISION = '2026-11-30.03';
-type VisualTheme='sunset'|'studio'|'forest'|'midnight';
-const visualThemes=[{id:'sunset',name:'Sunset',description:'Expressive bento',colors:['#192E59','#A43762','#087F82']},{id:'studio',name:'Studio',description:'Clean, spacious lists',colors:['#F3F5FA','#485BD1','#87A2E7']},{id:'forest',name:'Forest',description:'Organic, rounded cards',colors:['#DBE9D6','#225B43','#B0783C']},{id:'midnight',name:'Midnight',description:'Compact, editorial grid',colors:['#202A40','#7652CC','#D69A37']}] as const;
+const KRAM_UPDATE_REVISION = '2026-11-30.04';
+type VisualTheme='sunset'|'studio'|'forest'|'midnight'|'paper'|'atlas';
+const visualThemes=[{id:'sunset',name:'Sunset',description:'Expressive bento',colors:['#192E59','#A43762','#087F82']},{id:'studio',name:'Studio',description:'Clean, spacious lists',colors:['#F3F5FA','#485BD1','#87A2E7']},{id:'forest',name:'Forest',description:'Organic, rounded cards',colors:['#DBE9D6','#225B43','#B0783C']},{id:'midnight',name:'Midnight',description:'Compact, editorial grid',colors:['#202A40','#7652CC','#D69A37']},{id:'paper',name:'Paper',description:'Journal-style daily agenda',colors:['#F7F1E7','#78573B','#B9A386']},{id:'atlas',name:'Atlas',description:'Modular project workspace',colors:['#DDEBF6','#135C88','#D76045']}] as const;
 type Appearance={visual:VisualTheme;theme:'light'|'dark'|'system';accent:'default'|'violet'|'blue'|'amber'|'rose'|'teal';size:'small'|'standard'|'large';font:'system'|'rounded'|'readable';contrast:boolean;motion:boolean};
 const appearanceDefaults:Appearance={visual:'sunset',theme:'light',accent:'default',size:'standard',font:'system',contrast:false,motion:false};
 const readAppearance=():Appearance=>{try{const a=JSON.parse(localStorage.getItem('KRAM-appearance')||'null');if(!a)return {...appearanceDefaults,theme:localStorage.getItem('KRAM-theme')==='dark'?'dark':'light'};return {visual:visualThemes.some(t=>t.id===a.visual)?a.visual:'sunset',theme:['light','dark','system'].includes(a.theme)?a.theme:'light',accent:['default','violet','blue','amber','rose','teal'].includes(a.accent)?a.accent:'default',size:['small','standard','large'].includes(a.size)?a.size:'standard',font:['system','rounded','readable'].includes(a.font)?a.font:'system',contrast:a.contrast===true,motion:a.motion===true};}catch{return {...appearanceDefaults};}};
 const appearanceAccents=[{id:'default',name:'Charcoal',swatch:'#333136'},{id:'violet',name:'Violet',swatch:'#66518e'},{id:'blue',name:'Blue',swatch:'#315f99'},{id:'amber',name:'Amber',swatch:'#8a542e'},{id:'rose',name:'Rose',swatch:'#9a4768'},{id:'teal',name:'Teal',swatch:'#346e67'}] as const;
 const KRAM_UPDATE_NOTES = [
-  'Distinct task-first, habit-first and schedule-first dashboards, including mobile.',
-  'Quick light and dark mode switch in the header.',
-  'Theme preferences are saved on this device.'
+  'Paper journal and Atlas modular workspace themes.',
+  'Mobile theme layouts, aligned controls and adaptive content grids.',
+  'Improved theme selection previews.'
 ];
 type ListKind = 'todo'|'someday';
 type TaskColour='default'|'violet'|'blue'|'amber'|'rose'|'teal';
@@ -1160,6 +1160,8 @@ export default function App() {
               
             </section></>;
  const extras=<><section className="today-secondary" aria-label="Daily extras"><button type="button" className="secondary-button focus-launch" onClick={()=>setTab('focus')}><Clock3 size={19}/><span>Focus session</span><ChevronRight size={18}/></button><button type="button" className="secondary-button" style={{width:'100%',justifyContent:'space-between',height:'auto',minHeight:48,marginBottom:12,whiteSpace:'normal',textAlign:'left'}} onClick={()=>setTab('fitness')}><span style={{display:'flex',alignItems:'center',gap:10}}><Dumbbell size={19}/><span>Today's workout</span></span><ChevronRight size={18}/></button></section></>;
+ if(appearance.visual==='paper')return <div className="theme-dashboard paper-dashboard"><div className="paper-masthead">{heading}{dateControl}</div>{message}{wisdom}<div className="paper-spread"><div className="glance-grid paper-main">{agenda}{priorities}{habitPanel}</div><aside className="paper-margin" aria-label="Daily overview">{nowNext}{progress}{extras}</aside></div></div>;
+ if(appearance.visual==='atlas')return <div className="theme-dashboard atlas-dashboard"><div className="atlas-header">{heading}{dateControl}</div>{message}<div className="atlas-utilities">{progress}{nowNext}{extras}</div><div className="glance-grid atlas-board">{priorities}{habitPanel}{agenda}</div>{wisdom}</div>;
  if(appearance.visual==='studio')return <div className="theme-dashboard studio-dashboard">{heading}{dateControl}{message}<div className="studio-workspace"><div className="glance-grid studio-primary">{priorities}{agenda}{habitPanel}</div><aside className="studio-side" aria-label="Daily overview">{nowNext}{progress}{wisdom}{extras}</aside></div></div>;
  if(appearance.visual==='forest')return <div className="theme-dashboard forest-dashboard">{heading}{dateControl}{wisdom}{message}<div className="forest-routine">{progress}<div className="glance-grid forest-habit-first">{habitPanel}{priorities}{agenda}</div></div>{nowNext}{extras}</div>;
  if(appearance.visual==='midnight')return <div className="theme-dashboard midnight-dashboard">{heading}{dateControl}{message}<div className="midnight-workspace"><div className="midnight-agenda">{nowNext}<div className="glance-grid midnight-schedule-first">{agenda}{priorities}{habitPanel}</div></div><aside className="midnight-insights" aria-label="Daily overview">{progress}{extras}{wisdom}</aside></div></div>;
