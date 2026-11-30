@@ -1047,3 +1047,57 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
  :root[data-kram-visual=midnight] .app-shell .page-today .glance-grid>.glance-panel{padding-inline:10px}
  :root[data-kram-visual=midnight] .app-shell .page-today .today-progress-card{padding:10px}
 }
+
+/* True dashboard templates, with source order matching the reading order. */
+.app-shell .theme-dashboard,.app-shell .theme-dashboard :is(.studio-workspace,.studio-primary,.studio-side,.forest-routine,.midnight-workspace,.midnight-agenda,.midnight-insights){min-width:0}
+.app-shell .theme-dashboard .glance-grid{margin:0;gap:12px}
+.app-shell .theme-dashboard :is(.studio-side,.midnight-insights,.midnight-agenda){display:grid;gap:12px;align-content:start}
+.app-shell .theme-dashboard :is(.studio-side,.midnight-insights)>.today-progress-card{margin:0}
+.app-shell .theme-dashboard :is(.studio-side,.midnight-insights)>.gita-compact{margin:0}
+.app-shell .theme-dashboard .today-secondary{margin:0}
+.app-shell .theme-dashboard .today-secondary>button{margin-bottom:0!important}
+.app-shell .studio-dashboard .studio-workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+.app-shell .studio-dashboard .studio-primary{display:grid;grid-template-columns:minmax(0,1fr)}
+.app-shell .studio-dashboard .studio-primary>.glance-panel{grid-column:auto;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;padding-inline:0}
+.app-shell .studio-dashboard .studio-primary .section-heading{border-bottom:0}
+.app-shell .studio-dashboard .studio-primary .dashboard-empty{min-height:64px;justify-content:flex-start}
+.app-shell .studio-dashboard .studio-side{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.app-shell .studio-dashboard .studio-side .today-progress-metrics{grid-template-columns:minmax(0,1fr)}
+.app-shell .studio-dashboard .studio-side .today-progress-card{background:transparent;border:0;padding:0}
+.app-shell .studio-dashboard .studio-side .today-progress-metric{min-height:82px}
+:root:not(.kram-high-contrast) .app-shell .studio-dashboard .today-progress-metric:nth-child(2){background:var(--surface2)}
+.app-shell .forest-dashboard .forest-routine{display:grid;gap:14px}
+.app-shell .forest-dashboard .forest-habit-first{display:grid;grid-template-columns:minmax(0,1fr)}
+.app-shell .forest-dashboard .forest-habit-first>.glance-habits{grid-column:1/-1}
+:root:not(.kram-high-contrast) .app-shell .forest-dashboard .forest-habit-first>.glance-habits{background:color-mix(in srgb,var(--forest) 9%,var(--surface))}
+.app-shell .forest-dashboard .glance-habits .section-heading{min-height:62px}
+.app-shell .forest-dashboard .glance-habits .glance-row{padding:10px 4px;border-bottom:1px solid var(--line)}
+.app-shell .forest-dashboard .today-progress-card{margin:0}
+.app-shell .forest-dashboard .today-secondary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.app-shell .forest-dashboard .today-secondary>button{height:100%!important;min-width:0}
+.app-shell .midnight-dashboard .midnight-workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+.app-shell .midnight-dashboard .midnight-schedule-first{display:grid;grid-template-columns:minmax(0,1fr)}
+.app-shell .midnight-dashboard .midnight-schedule-first>.glance-panel{grid-column:auto;grid-row:auto}
+.app-shell .midnight-dashboard .midnight-schedule-first>.today-agenda{min-height:180px}
+.app-shell .midnight-dashboard .midnight-schedule-first>.today-agenda .glance-row{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:8px}
+.app-shell .midnight-dashboard .midnight-agenda .now-next-card{margin:0}
+.app-shell .midnight-dashboard .midnight-insights .today-progress-metrics{grid-template-columns:minmax(0,1fr)}
+.app-shell .midnight-dashboard .midnight-insights .today-progress-metric{min-height:90px}
+.app-shell .midnight-dashboard .midnight-insights .today-progress-streak{flex-wrap:wrap}
+@media(min-width:1100px){
+ .app-shell .studio-dashboard .studio-workspace{grid-template-columns:minmax(0,1fr) minmax(240px,35%)}
+ .app-shell .forest-dashboard .forest-routine{grid-template-columns:minmax(250px,34%) minmax(0,1fr);align-items:start}
+ .app-shell .forest-dashboard .forest-habit-first{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .app-shell .forest-dashboard .today-progress-metrics{grid-template-columns:minmax(0,1fr)}
+ .app-shell .forest-dashboard .today-progress-streak{flex-wrap:wrap}
+ .app-shell .midnight-dashboard .midnight-workspace{grid-template-columns:minmax(0,1fr) minmax(260px,34%)}
+ .app-shell .midnight-dashboard .midnight-schedule-first{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .app-shell .midnight-dashboard .midnight-schedule-first>.today-agenda{grid-column:1/-1}
+}
+@media(max-width:900px){
+ .app-shell .studio-dashboard .studio-side{padding:12px}
+ .app-shell .studio-dashboard .studio-primary>.glance-panel{padding:0 0 6px}
+ .app-shell .forest-dashboard .forest-habit-first>.glance-panel{grid-column:auto}
+ .app-shell .forest-dashboard .today-secondary{grid-template-columns:1fr}
+ .app-shell .midnight-dashboard .midnight-schedule-first>.today-agenda{min-height:110px}
+}
