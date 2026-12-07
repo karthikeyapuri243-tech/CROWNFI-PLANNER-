@@ -1333,3 +1333,15 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
 :root[data-kram-visual="cyber-lime"]:not(.kram-high-contrast) .app-shell:not(.internship-mode) .page-today .personalized-heading::after{background:#0B1405;box-shadow:-65px -12px 0 #1F3D0D}
 :root[data-kram-visual="cyber-lime"]:not(.kram-high-contrast) .app-shell:not(.internship-mode) .page-today .today-progress-metric{background:linear-gradient(125deg,#0B1405,#1F3D0D);color:#EAFED6}
 :root[data-kram-visual="cyber-lime"]:not(.kram-high-contrast) .app-shell:not(.internship-mode) .page-today .today-progress-metric :is(strong,small,span,svg){color:#EAFED6}
+
+
+/* Page-local creation actions work independently of the floating dock. */
+.app-shell :is(.page-tasks,.page-habits,.page-schedule,.page-internship-todo,.page-internship-deadlines) .page-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.app-shell .page-heading .creation-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;min-width:0;max-width:100%}
+.app-shell .page-heading .page-create-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;max-width:100%;padding:8px 12px;white-space:nowrap;flex-shrink:0;margin:0}
+.app-shell .page-heading .creation-actions>.icon-button{min-width:44px;min-height:44px;flex-shrink:0}
+@media(max-width:420px){
+ .app-shell .page-heading .creation-actions{gap:6px;justify-content:flex-start}
+ .app-shell .page-heading .creation-actions>.secondary-button{min-height:44px;padding-inline:10px}
+ .app-shell .page-heading .page-create-button{font-size:13px}
+}
