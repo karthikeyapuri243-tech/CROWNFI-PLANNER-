@@ -1388,3 +1388,10 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
  .app-shell .header-workspace-switch{gap:4px}
  .app-shell .top-actions{gap:4px}
 }
+
+.app-shell .first-use-guide{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;margin-block:4px 12px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.app-shell .first-use-guide>div{flex:1 1 220px;min-width:0}
+.app-shell .first-use-guide strong{font-size:15px;color:var(--text)}
+.app-shell .first-use-guide p{margin:5px 0 0;font-size:13px;color:var(--muted);line-height:1.5}
+.app-shell .first-use-guide .primary-button{min-height:44px;gap:6px;white-space:normal;text-align:left}
+@media(max-width:420px){.app-shell .first-use-guide .primary-button{width:100%;justify-content:space-between}}
