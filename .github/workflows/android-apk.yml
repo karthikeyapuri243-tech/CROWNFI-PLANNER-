@@ -28,10 +28,36 @@ permissions:
   contents: write
 
 jobs:
+  prepare-dependencies:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Repair audited dependency lockfile
+        run: |
+          npm audit fix --package-lock-only --ignore-scripts --audit-level=high
+          git diff --exit-code -- package.json
+          npm audit --package-lock-only --audit-level=high
+          npm audit --package-lock-only --omit=dev --audit-level=high
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kram-audited-lock
+          path: package-lock.json
+          if-no-files-found: error
+          retention-days: 7
   browser-checks:
+    needs: prepare-dependencies
     uses: ./.github/workflows/browser-tests.yml
+    with:
+      use_repaired_lock: true
   build-android:
-    needs: browser-checks
+    needs: [prepare-dependencies, browser-checks]
     runs-on: ubuntu-latest
     steps:
       - name: Restrict publishing to main
@@ -72,11 +98,11 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - name: Refresh dependency lock for test builds
-        if: ${{ steps.release.outputs.version == '' }}
-        run: |
-          npm install --package-lock-only --ignore-scripts --no-audit
-          npm audit fix --package-lock-only --ignore-scripts || echo "Some advisories remain; review the audit report."
+      - name: Download the same audited lockfile used by browser checks
+        uses: actions/download-artifact@v4
+        with:
+          name: kram-audited-lock
+          path: .
       - name: Install locked dependencies
         run: npm ci
       - name: Run planner regression tests
@@ -226,22 +252,22 @@ jobs:
         run: npm audit --audit-level=high
         continue-on-error: ${{ steps.release.outputs.version == '' }}
       - name: Persist tested dependency lockfile
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.release.outputs.version == '' }}
+        id: release-source
+        if: ${{ github.ref == 'refs/heads/main' }}
         run: |
-          if git diff --quiet -- package-lock.json; then
-            echo "Lockfile unchanged."
-          else
-            git fetch origin main
-            if [ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]; then
-              echo "Newer changes exist; do not modify main."
-              exit 0
-            fi
+          git fetch origin main
+          if [ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]; then
+            echo "Main changed during this build. Refusing to publish a stale release."
+            exit 1
+          fi
+          if ! git diff --quiet -- package-lock.json; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add package-lock.json
-            git commit -m "Refresh KRAM dependency lock after test build"
+            git commit -m "Persist security-audited KRAM dependency lock"
             git push origin HEAD:main
           fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Prepare versioned APK
         run: |
           if [ -f KRAM-RELEASE-VERSION ]; then
@@ -263,7 +289,7 @@ jobs:
         with:
           tag_name: v${{ steps.release.outputs.version }}
           name: KRAM v${{ steps.release.outputs.version }}
-          target_commitish: ${{ github.sha }}
+          target_commitish: ${{ steps.release-source.outputs.sha }}
           files: ${{ env.KRAM_APK_FILE }}
           generate_release_notes: true
           fail_on_unmatched_files: true
