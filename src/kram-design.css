@@ -1351,7 +1351,7 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
 .app-shell .page-heading>div:first-child{min-width:0}
 .app-shell .page-heading:not(.personalized-heading) h1{overflow-wrap:normal;word-break:normal;white-space:normal}
 .app-shell .page-heading .creation-actions{flex-shrink:0}
-.app-shell .header-workspace-switch{display:inline-flex;align-items:center;gap:6px;width:auto;min-width:0;min-height:44px;padding-inline:4px}
+.app-shell .header-workspace-switch{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;width:auto;min-width:0;min-height:44px;padding-inline:4px}
 .app-shell .workspace-mode-label{font-size:12px;font-weight:600;color:var(--text);white-space:nowrap}
 .app-shell .more-profile{display:flex;align-items:center;gap:12px;padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-bottom:16px}
 .app-shell .more-profile>div{flex:1;min-width:0;display:grid;gap:3px}
@@ -1367,11 +1367,11 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
 @media(max-width:900px){
  .app-shell .page-heading:not(.personalized-heading){flex-wrap:wrap;gap:12px}
  .app-shell .page-heading:not(.personalized-heading) h1{font-size:clamp(25px,7vw,34px);line-height:1.15}
- .app-shell :is(.habit-page-heading,.task-page-heading)>div:first-child{flex:1 0 100%;min-width:0}
- .app-shell :is(.habit-page-heading,.task-page-heading) .creation-actions{flex:1 0 100%;justify-content:flex-start;gap:8px}
- .app-shell :is(.habit-page-heading,.task-page-heading) .page-create-button{margin-left:auto;order:2}
- .app-shell .bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
- .app-shell.internship-mode .bottom-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .app-shell :is(.page-habits,.page-tasks) :is(.habit-page-heading,.task-page-heading)>div:first-child{flex:1 0 100%;min-width:0}
+ .app-shell :is(.page-habits,.page-tasks) :is(.habit-page-heading,.task-page-heading) .creation-actions{flex:1 0 100%;justify-content:flex-start;gap:8px}
+ .app-shell :is(.page-habits,.page-tasks) :is(.habit-page-heading,.task-page-heading) .page-create-button{margin-left:auto;order:2}
+ .app-shell .floating-dock .bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .app-shell.internship-mode .floating-dock .bottom-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
  .app-shell .bottom-nav .bottom-item{min-width:44px;min-height:44px;gap:4px}
  .app-shell .bottom-nav .bottom-item>span:not(.dock-selection){font-size:11px}
  .app-shell .page-today .personalized-heading{min-height:96px}
