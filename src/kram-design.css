@@ -1345,3 +1345,53 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
  .app-shell .page-heading .creation-actions>.secondary-button{min-height:44px;padding-inline:10px}
  .app-shell .page-heading .page-create-button{font-size:13px}
 }
+
+
+/* Public beta: stable page hierarchy and compact mobile chrome. */
+.app-shell .page-heading>div:first-child{min-width:0}
+.app-shell .page-heading:not(.personalized-heading) h1{overflow-wrap:normal;word-break:normal;white-space:normal}
+.app-shell .page-heading .creation-actions{flex-shrink:0}
+.app-shell .header-workspace-switch{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;width:auto;min-width:0;min-height:44px;padding-inline:4px}
+.app-shell .workspace-mode-label{font-size:12px;font-weight:600;color:var(--text);white-space:nowrap}
+.app-shell .more-profile{display:flex;align-items:center;gap:12px;padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-bottom:16px}
+.app-shell .more-profile>div{flex:1;min-width:0;display:grid;gap:3px}
+.app-shell .more-profile small{color:var(--muted);overflow-wrap:anywhere;font-size:12px}
+.app-shell .more-profile .profile-avatar{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--green-soft);color:var(--green);font-size:20px;font-weight:700;flex:none}
+.app-shell .more-profile .icon-button{flex:none}
+.app-shell .settings-jump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;grid-column:1/-1}
+.app-shell .settings-jump button{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px;color:var(--text);font:inherit;font-size:13px;cursor:pointer}
+.app-shell .page-settings .settings-section{scroll-margin-top:88px}
+.app-shell .compact-history-empty{display:grid;justify-items:start;gap:8px;padding:14px 0;color:var(--muted)}
+.app-shell .compact-history-empty p{margin:0;font-size:13px}
+.app-shell .compact-history-empty .secondary-button{min-height:44px}
+@media(max-width:900px){
+ .app-shell .page-heading:not(.personalized-heading){flex-wrap:wrap;gap:12px}
+ .app-shell .page-heading:not(.personalized-heading) h1{font-size:clamp(25px,7vw,34px);line-height:1.15}
+ .app-shell :is(.page-habits,.page-tasks) :is(.habit-page-heading,.task-page-heading)>div:first-child{flex:1 0 100%;min-width:0}
+ .app-shell :is(.page-habits,.page-tasks) :is(.habit-page-heading,.task-page-heading) .creation-actions{flex:1 0 100%;justify-content:flex-start;gap:8px}
+ .app-shell :is(.page-habits,.page-tasks) :is(.habit-page-heading,.task-page-heading) .page-create-button{margin-left:auto;order:2}
+ .app-shell .floating-dock .bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .app-shell.internship-mode .floating-dock .bottom-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .app-shell .bottom-nav .bottom-item{min-width:44px;min-height:44px;gap:4px}
+ .app-shell .bottom-nav .bottom-item>span:not(.dock-selection){font-size:11px}
+ .app-shell .page-today .personalized-heading{min-height:96px}
+ .app-shell .page-today .today-progress-metric{min-height:100px}
+ .app-shell .page-today .dashboard-empty{min-height:64px}
+ .app-shell .page-today .glance-panel{padding:12px}
+ .app-shell .page-today :is(.glance-panel,.today-progress-card){box-shadow:none}
+ .app-shell .page-today .compact-empty-glance .dashboard-empty-icon{width:32px;height:32px}
+ .app-shell .page-today .compact-empty-glance .dashboard-empty-icon svg{width:18px;height:18px}
+ .app-shell .page-content{scroll-margin-top:72px}
+}
+@media(max-width:360px){
+ .app-shell .workspace-mode-label{font-size:11px}
+ .app-shell .header-workspace-switch{gap:4px}
+ .app-shell .top-actions{gap:4px}
+}
+
+.app-shell .first-use-guide{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;margin-block:4px 12px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.app-shell .first-use-guide>div{flex:1 1 220px;min-width:0}
+.app-shell .first-use-guide strong{font-size:15px;color:var(--text)}
+.app-shell .first-use-guide p{margin:5px 0 0;font-size:13px;color:var(--muted);line-height:1.5}
+.app-shell .first-use-guide .primary-button{min-height:44px;gap:6px;white-space:normal;text-align:left}
+@media(max-width:420px){.app-shell .first-use-guide .primary-button{width:100%;justify-content:space-between}}

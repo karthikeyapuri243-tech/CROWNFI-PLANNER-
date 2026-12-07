@@ -62,4 +62,26 @@ test('reliability: recurring records, queued writes and account extras survive s
  const fitness=backup.collections.plannerV2Checkins.find(x=>x.recordType==='fitness-day');
  expect(fitness.exerciseDone).toEqual({'QA exercise A':false,'QA exercise B':true});
  expect(backup.collections.plannerV2Checkins.find(x=>x.recordType==='account-preferences').preferences.gymTime).toBe('16:30');
+ // A second account on the same device must not inherit the previous account's records.
+ const owner=await page.evaluate(async()=>{const {auth}=await import('/src/lib/firebase.ts');const uid=auth.currentUser.uid;await auth.signOut();return uid;});
+ await expect(page.locator('.auth-page')).toBeVisible();
+ await page.locator('.auth-tabs').getByRole('button',{name:'Create account'}).click();
+ await page.getByPlaceholder('Name',{exact:true}).fill('Second QA user');
+ await page.getByPlaceholder('you@example.com').fill('second-'+Date.now()+'-'+Math.random().toString(36).slice(2)+'@example.test');
+ await page.getByPlaceholder('At least 6 characters').fill('demo-password-only');
+ await page.locator('.auth-submit').click();
+ await expect(page.locator('.app-shell')).toBeVisible({timeout:30000});
+ const foreignTaskId=backup.collections.plannerV2Tasks.find(x=>x.title==='QA queued offline').id;
+ const isolation=await page.evaluate(async({owner,foreignTaskId})=>{
+  const {auth}=await import('/src/lib/firebase.ts');
+  const store=await import('/src/lib/plannerDb.ts');
+  const own=await store.exportPlannerData(auth.currentUser.uid);
+  let exportDenied=false;try{await store.exportPlannerData(owner);}catch(error){exportDenied=error.message==='Account changed'||error.code==='permission-denied';}
+  let writeDenied=false;try{await store.pinPlannerTasks(auth.currentUser.uid,[foreignTaskId],true);}catch(error){writeDenied=error.code==='permission-denied';}
+  return {uid:auth.currentUser.uid,ownTasks:own.collections.plannerV2Tasks.length,exportDenied,writeDenied};
+ },{owner,foreignTaskId});
+ expect(isolation.uid).not.toBe(owner);
+ expect(isolation.ownTasks).toBe(0);
+ expect(isolation.exportDenied).toBe(true);
+ expect(isolation.writeDenied).toBe(true);
 });
