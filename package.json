@@ -40,6 +40,9 @@
     "vite-plugin-pwa": "^0.21.1"
   },
   "overrides": {
-    "@grpc/grpc-js": "1.13.6"
+    "@grpc/grpc-js": "1.13.6",
+    "@capacitor/cli": {
+      "tar": "8.1.3"
+    }
   }
 }
