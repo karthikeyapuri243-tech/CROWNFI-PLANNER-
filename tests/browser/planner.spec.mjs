@@ -32,6 +32,7 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
  await close.waitFor({state:'visible',timeout:10000}).catch(()=>{});
  if(await close.isVisible())await close.click();
  const nav=(name)=>page.locator('.nav-item:visible,.bottom-item:visible').filter({hasText:name}).first();
+ const navigateProgress=async()=>{if(await nav('Progress').isVisible())await nav('Progress').click();else{await nav('More').click();await page.locator('.more-links').getByRole('button',{name:'Progress',exact:true}).click();}};
  await expect(page.locator('.page-today')).toBeVisible();
  const wisdom=page.locator('.page-today > .gita-compact');
  await expect(wisdom).toBeVisible();
@@ -321,7 +322,7 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
      }
      await capture('theme-'+preset+'-'+mode+'-today',true);
      for(const screen of ['Planner','To-do','Habits','Progress']){
-       await nav(screen).click();
+       if(screen==='Progress')await navigateProgress();else await nav(screen).click();
        await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),{message:preset+' '+mode+' '+screen}).toBe(true);
      }
      await nav('More').click();
@@ -338,7 +339,7 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
    if(width<=900){
      const bottom=page.locator('.floating-dock .bottom-nav');
      await expect(bottom).toBeVisible();
-     await expect(bottom.locator('.bottom-item')).toHaveCount(6);
+     await expect(bottom.locator('.bottom-item')).toHaveCount(5);
      const bounds=await bottom.boundingBox();
      const dock=await page.locator('.floating-dock').boundingBox();
      expect(Math.abs(dock.width-width)).toBeLessThanOrEqual(1);
@@ -362,9 +363,11 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
      for(const name of ['Today','Planner','Habits','More','To-do','Progress','Settings','Workout']){
        if(name==='Settings'){await nav('More').click();await page.locator('.more-links').getByRole('button',{name,exact:true}).click();}
        else if(name==='Workout'){await nav('Habits').click();await page.locator('.page-habits .page-heading').getByRole('button',{name:'Workout',exact:true}).click();}
+       else if(name==='Progress')await navigateProgress();
        else await nav(name).click();
        const screen=({Today:'today',Planner:'schedule',Habits:'habits',More:'more','To-do':'tasks',Progress:'progress',Settings:'settings',Workout:'fitness'})[name];
        await expect(page.locator('.page-'+screen)).toBeVisible();
+       if(name==='Habits'||name==='To-do')await expect.poll(()=>page.locator('.page-'+screen+' .page-heading h1').evaluate(el=>el.getBoundingClientRect().height<=parseFloat(getComputedStyle(el).lineHeight)*1.2)).toBe(true);
        await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),{message:name+' '+width+' '+(dark?'dark':'light')}).toBe(true);
        if((width===390&&testInfo.project.name==='mobile')||(width===1440&&testInfo.project.name==='desktop')){
          await page.waitForTimeout(200);
