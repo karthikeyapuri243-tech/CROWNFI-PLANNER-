@@ -166,6 +166,19 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
  await page.getByRole('button',{name:'Quick add task',exact:true}).click();
  await page.getByRole('dialog',{name:'Quick add task'}).getByRole('button',{name:'More options'}).click();
  const newTask=page.getByRole('dialog',{name:'New task'});
+
+ // Task composer: optional details, explicit schedule clearing and reminder gating.
+ const scheduleSummary=newTask.locator('summary').filter({hasText:/^Schedule/});
+ await expect(scheduleSummary).toContainText('Not scheduled');
+ await expect(newTask.locator('.composer-more')).not.toHaveAttribute('open','');
+ await scheduleSummary.click();
+ await newTask.getByLabel('Start',{exact:true}).fill('12:00');
+ await expect(newTask.getByLabel('End',{exact:true})).toHaveValue('12:30');
+ await newTask.getByRole('button',{name:'Remove schedule',exact:true}).click();
+ await expect(scheduleSummary).toContainText('Not scheduled');
+ await newTask.locator('.composer-more > summary').click();
+ await newTask.locator('summary').filter({hasText:/^Reminder & repeat/}).click();
+ await expect(newTask.getByLabel(/Reminder/)).toBeDisabled();
  await newTask.getByRole('textbox',{name:'To-do name'}).fill('QA dashboard task');
  await newTask.getByRole('button',{name:'Add to-do',exact:true}).click();
  const todayRow=page.locator('.glance-tasks .glance-row').filter({hasText:'QA dashboard task'});
