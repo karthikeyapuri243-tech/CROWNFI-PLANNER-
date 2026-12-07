@@ -16,7 +16,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 
 // Release notes belong to this revision only. Replace this list (never append old releases)
 // whenever KRAM_UPDATE_REVISION changes.
-const KRAM_UPDATE_REVISION = '2026-12-07.09';
+const KRAM_UPDATE_REVISION = '2026-12-08.10';
 type VisualTheme='sunset'|'studio'|'forest'|'midnight'|'paper'|'atlas'|'emerald'|'sapphire'|'cyber-lime';
 const visualThemes=[{id:'sunset',name:'Sunset',description:'Expressive bento',colors:['#192E59','#A43762','#087F82']},{id:'studio',name:'Studio',description:'Clean, spacious lists',colors:['#F3F5FA','#485BD1','#87A2E7']},{id:'forest',name:'Forest',description:'Organic, rounded cards',colors:['#DBE9D6','#225B43','#B0783C']},{id:'midnight',name:'Midnight',description:'Compact, editorial grid',colors:['#202A40','#7652CC','#D69A37']},{id:'paper',name:'Paper',description:'Journal-style daily agenda',colors:['#F7F1E7','#78573B','#B9A386']},{id:'atlas',name:'Atlas',description:'Modular project workspace',colors:['#DDEBF6','#135C88','#D76045']},{id:'emerald',name:'Midnight Emerald',description:'Rich green palette',colors:['#071D16','#D6F7E8','#5EBE97']},{id:'sapphire',name:'Royal Sapphire',description:'Premium blue palette',colors:['#091747','#E6F0FF','#3B82F6']},{id:'cyber-lime',name:'Cyber Lime',description:'Modern neon palette',colors:['#0B1405','#EAFED6','#8FD728']}] as const;
 type Appearance={visual:VisualTheme;theme:'light'|'dark'|'system';accent:'default'|'violet'|'blue'|'amber'|'rose'|'teal';size:'small'|'standard'|'large';font:'system'|'rounded'|'readable';contrast:boolean;motion:boolean};
