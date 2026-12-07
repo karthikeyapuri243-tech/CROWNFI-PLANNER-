@@ -1269,3 +1269,26 @@ html{scroll-padding-top:76px;scroll-padding-bottom:calc(80px + env(safe-area-ins
 @media(max-width:900px){.app-shell .notes-grid{grid-template-columns:1fr}.app-shell .note-editor{padding:12px}.app-shell .note-editor input,.app-shell .note-editor textarea{font-size:16px}.app-shell .notes-editor-actions>button{flex:1}}
 
 @media(max-width:900px){.app-shell .page-notes{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 20px)}}
+
+
+/* Task composer: quick capture first, secondary settings on demand. */
+.app-shell .task-composer .sheet-step-content{display:grid;gap:12px;min-width:0}
+.app-shell .task-composer .entry-hero{min-height:56px;padding:8px 12px;background:var(--surface2);border:1px solid var(--line);border-radius:14px;color:var(--text)}
+.app-shell .task-composer .entry-title-label input{font-size:16px;min-height:44px}
+.app-shell .task-composer .entry-segments{margin-bottom:4px}
+.app-shell .task-composer .entry-options,.app-shell .task-composer .composer-more{border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--surface)}
+.app-shell .task-composer .entry-options>summary,.app-shell .task-composer .composer-more>summary{display:flex;align-items:center;justify-content:flex-start;gap:9px;min-height:48px;padding:8px 0;cursor:pointer;list-style:none;color:var(--text);font-size:14px}
+.app-shell .task-composer summary::-webkit-details-marker{display:none}
+.app-shell .task-composer .entry-options>summary:before,.app-shell .task-composer .composer-more>summary:before{content:none;display:none}
+.app-shell .task-composer .entry-options>summary>span,.app-shell .task-composer .composer-more>summary>span{margin:0;color:var(--text);font-size:13px;font-weight:600;flex:1;min-width:0}
+.app-shell .task-composer .entry-options>summary>small{font-size:11px;color:var(--muted);text-align:right;max-width:45%;overflow-wrap:anywhere}
+.app-shell .task-composer .entry-options>summary>svg,.app-shell .task-composer .composer-chevron{flex-shrink:0}
+.app-shell .task-composer .composer-chevron{color:var(--muted)}
+.app-shell .task-composer details[open]>summary>.composer-chevron{transform:rotate(90deg)}
+.app-shell .task-composer .entry-options-fields{padding:4px 0 12px}
+.app-shell .task-composer .composer-more{border-color:transparent;background:transparent;padding:0}
+.app-shell .task-composer .composer-more>summary{padding:0 4px}
+.app-shell .task-composer .composer-more-body{display:grid;gap:8px;padding-top:4px}
+.app-shell .task-composer .composer-clear{border:0;background:transparent;color:var(--text);text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:8px;text-align:left;font:inherit;cursor:pointer}
+.app-shell .modal-card.task-composer .modal-actions.entry-actions{grid-template-columns:minmax(0,1fr);position:sticky;bottom:0;background:var(--surface);padding-top:8px;z-index:1}
+.app-shell .task-composer summary:focus-visible,.app-shell .task-composer .composer-clear:focus-visible{outline:2px solid currentColor;outline-offset:2px}
