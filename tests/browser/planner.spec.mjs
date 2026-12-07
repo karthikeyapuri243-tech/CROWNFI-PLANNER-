@@ -59,10 +59,20 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
  await page.keyboard.press('Enter');
  await expect(page.locator('#main-content')).toBeFocused();
  await nav('To-do').click();
- await page.getByRole('button',{name:'Quick add task',exact:true}).click();
- const quick=page.getByRole('dialog',{name:'Quick add task'});
- await quick.getByRole('textbox',{name:'Task name and optional time'}).fill('QA task');
- await quick.getByRole('button',{name:'Add task',exact:true}).click();
+ const listAdd=page.locator('.page-tasks .page-heading').getByRole('button',{name:'Add task',exact:true});
+ await expect(listAdd).toBeVisible();
+ await listAdd.click();
+ const listForm=page.getByRole('dialog',{name:'New task'});
+ await listForm.getByRole('textbox',{name:'To-do name',exact:true}).fill('QA unscheduled task');
+ await listForm.getByRole('button',{name:'Add to-do',exact:true}).click();
+ const unscheduled=page.locator('.task-date-section').filter({has:page.getByRole('heading',{name:'Unscheduled',exact:true})});
+ await expect(unscheduled.getByText('QA unscheduled task',{exact:true})).toBeVisible();
+ await expect(page.locator('.page-tasks')).toBeVisible();
+ await listAdd.click();
+ const ideaForm=page.getByRole('dialog',{name:'New task'});
+ await ideaForm.getByRole('button',{name:'Someday',exact:true}).click();
+ await ideaForm.getByRole('textbox',{name:'Idea',exact:true}).fill('QA task');
+ await ideaForm.getByRole('button',{name:'Save idea',exact:true}).click();
  const task=page.locator('.task-row').filter({hasText:'QA task'});
  await expect(task).toBeVisible();
  await task.locator('.task-action-menu summary').click();
@@ -78,7 +88,10 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
  await expect(page.locator('.task-date-section').filter({has:page.getByRole('heading',{name:'Someday',exact:true})}).getByText('QA revised',{exact:true})).toBeVisible();
 
  await nav('Habits').click();
- await page.getByRole('button',{name:'Add habit',exact:true}).click();
+ await page.getByRole('button',{name:'Previous week',exact:true}).click();
+ const habitAdd=page.locator('.page-habits .page-heading').getByRole('button',{name:'Add habit',exact:true});
+ await expect(habitAdd).toBeVisible();
+ await habitAdd.click();
  const habit=page.getByRole('dialog',{name:'New habit'});
  await habit.getByRole('textbox',{name:'Habit name'}).fill('QA habit');
  await habit.getByRole('button',{name:'Add habit',exact:true}).click();
@@ -91,6 +104,9 @@ test('signed-in task and habit management on desktop and mobile',async({page},te
  await editHabit.getByRole('button',{name:'Save changes'}).click();
  await expect(page.locator('.habit-kind-card').filter({hasText:'QA habit edited'})).toBeVisible();
  await nav('Planner').click();
+ await page.locator('.page-schedule .page-heading').getByRole('button',{name:'Add task',exact:true}).click();
+ await expect(page.getByRole('dialog',{name:'Quick add task'})).toBeVisible();
+ await page.getByRole('button',{name:'Close quick add',exact:true}).click();
  const timeline=page.getByRole('region',{name:'Daily timeline'});
  await expect(timeline).toBeVisible();
  await expect.poll(()=>timeline.evaluate(el=>el.scrollHeight>el.clientHeight&&el.scrollTop>0),{message:'Timeline has a usable internal scroll area and starts at wake/current time'}).toBe(true);
